@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ideias"
+categoria = "Página 1: “martelo maior”. Página 2: “muito maior”."
+nome = "Caderno de ideias"
+descricao = "Cada turno começa com uma melhoria à sua escolha."
+valor = 20.0

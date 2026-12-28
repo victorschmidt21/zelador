@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jogo/pecas/pilar.gd" id="1_qe30b"]
+[ext_resource type="Resource" path="res://dados/pecas/pilar.tres" id="2_gu0h0"]
+[ext_resource type="Script" path="res://jogo/pecas/peca_desenho.gd" id="3_8emab"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_y6h0k"]
+radius = 21.0
+
+[node name="Pilar" type="StaticBody2D" unique_id=1702160765]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1_qe30b")
+tipo = &"pilar"
+dados = ExtResource("2_gu0h0")
+
+[node name="Colisao" type="CollisionShape2D" parent="." unique_id=711038091]
+shape = SubResource("CircleShape2D_y6h0k")
+
+[node name="Desenho" type="Node2D" parent="." unique_id=107661931]
+script = ExtResource("3_8emab")

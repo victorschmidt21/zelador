@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DadosArqueira" format=3]
+
+[ext_resource type="Script" path="res://jogo/herois/arqueira/dados_arqueira.gd" id="1_xuw1r"]
+
+[resource]
+script = ExtResource("1_xuw1r")
+nome = "Arqueira"
+plural = "Arqueiras"
+vida = 30.0
+velocidade = 90.0
+raio = 18.0
+golpe_preparo = 0.85
+golpe_recarga = 1.7
+custo = 3
+desde = 1

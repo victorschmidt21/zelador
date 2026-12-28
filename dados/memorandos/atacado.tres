@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"atacado"
+categoria = "Memorando"
+nome = "Compra no atacado"
+descricao = "Os heróis têm 40% mais vida.|Toda vitória rende uma melhoria a mais."
+valor = 1.4

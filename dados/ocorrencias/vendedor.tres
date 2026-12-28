@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DadosOcorrencia" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_ocorrencia.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+titulo = "Vendedor de enciclopédias"
+texto = "“O senhor já ouviu falar do volume 14?”"
+rotulos = PackedStringArray("Fazer uma troca", "Comprar o volume 14", "Bater a porta")
+efeitos = PackedStringArray("perde_melhoria:1 melhoria:2", "gorjeta:-10 melhoria:1", "gorjeta:3")

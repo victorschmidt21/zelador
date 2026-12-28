@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosFeito" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_feito.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"perigo"
+ordem = 11
+nome = "Periculosidade três"
+condicao = "Vença um turno com periculosidade 3 ou mais."
+postal = "Volto segunda. Ou na outra. Deixe a luz acesa e o piso seco."
+vales = 10
+libera = PackedStringArray("enfeite:trofeu")

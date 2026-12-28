@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DadosPeca" format=3]
+
+[ext_resource type="Script" path="res://jogo/pecas/dados_peca.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Mola"
+descricao = "devolve o martelo para a sua mão, mais forte, e joga longe quem estiver perto"
+raio = 26.0
+recarga = 2.5
+alcance = 95.0
+multiplicador = 1.5

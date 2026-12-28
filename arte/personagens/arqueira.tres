@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="DadosBoneco" format=3]
+
+[ext_resource type="Script" path="res://jogo/nucleo/dados_boneco.gd" id="1"]
+[ext_resource type="Texture2D" path="res://arte/personagens/arqueira.png" id="2"]
+[ext_resource type="Texture2D" path="res://arte/personagens/arqueira_relevo.png" id="3"]
+
+[sub_resource type="CanvasTexture" id="t"]
+diffuse_texture = ExtResource("2")
+normal_texture = ExtResource("3")
+
+[resource]
+script = ExtResource("1")
+textura = SubResource("t")
+escala = 4.0
+partes = {
+&"arma": [Rect2(0, 0, 111, 285), Vector2(-11.25, -35.25), Vector2(0.00, 0.00)],
+&"aljava": [Rect2(115, 0, 109, 211), Vector2(-27.25, -40.50), Vector2(-8.00, -4.00)],
+&"capa": [Rect2(228, 0, 153, 191), Vector2(-40.75, -52.50), Vector2(-9.00, -40.00)],
+&"cabeca": [Rect2(385, 0, 183, 181), Vector2(-22.50, -51.75), Vector2(1.00, -13.00)],
+&"tronco": [Rect2(572, 0, 131, 151), Vector2(-15.75, -18.50), Vector2(0.00, 14.00)],
+&"braco_t": [Rect2(707, 0, 68, 105), Vector2(-17.00, -15.25), Vector2(-7.00, -9.00)],
+&"perna_t": [Rect2(779, 0, 64, 101), Vector2(-12.00, 1.50), Vector2(-5.00, 8.00)],
+&"perna_f": [Rect2(847, 0, 64, 101), Vector2(-2.00, 1.50), Vector2(5.00, 8.00)],
+&"flecha": [Rect2(0, 289, 212, 61), Vector2(-26.25, -7.25), Vector2(0.00, 0.00)],
+&"braco": [Rect2(216, 289, 122, 59), Vector2(-7.00, -7.00), Vector2(0.00, 0.00)],
+&"olhos": [Rect2(342, 289, 91, 51), Vector2(-4.25, -32.75), Vector2(0.00, 0.00)],
+&"olhos_fecha": [Rect2(437, 289, 91, 47), Vector2(-4.25, -33.25), Vector2(0.00, 0.00)],
+&"olhos_dor": [Rect2(532, 289, 91, 45), Vector2(-4.25, -31.75), Vector2(0.00, 0.00)]
+}
+ombro = Vector2(6.0, -8.0)

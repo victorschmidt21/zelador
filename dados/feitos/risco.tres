@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosFeito" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_feito.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"risco"
+ordem = 9
+nome = "Adicional de risco"
+condicao = "Vença 3 invasões com risco no mesmo turno."
+postal = "Fiz o passeio de helicóptero. Eu era o helicóptero."
+vales = 5
+libera = PackedStringArray("memorando:inquietas")

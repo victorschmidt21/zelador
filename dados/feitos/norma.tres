@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosFeito" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_feito.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"norma"
+ordem = 1
+nome = "Tudo em ordem"
+condicao = "Vença Dona Norma."
+postal = "Uma moça chamada Norma perguntou da masmorra no aeroporto. Eu disse que nunca vi."
+vales = 4
+libera = PackedStringArray("martelo:bumerangue")

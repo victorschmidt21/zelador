@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DadosLadino" format=3]
+
+[ext_resource type="Script" path="res://jogo/herois/ladino/dados_ladino.gd" id="1_1rupo"]
+
+[resource]
+script = ExtResource("1_1rupo")
+nome = "Ladino"
+plural = "Ladinos"
+vida = 32.0
+velocidade = 145.0
+raio = 18.0
+golpe_distancia = 105.0
+golpe_preparo = 0.38
+golpe_recarga = 1.5
+custo = 2
+desde = 0

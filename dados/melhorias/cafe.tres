@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1_l2u7j"]
+
+[resource]
+script = ExtResource("1_l2u7j")
+id = &"cafe"
+categoria = "Zelador"
+nome = "Garrafa térmica"
+descricao = "Você anda mais rápido e a esquiva recarrega em metade do tempo."
+valor = 1.15

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosTema" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_tema.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Quadrilha da ferramenta"
+frase = "Dizem que só vieram olhar as gavetas."
+tipos = PackedStringArray("ladino", "ladino", "ladino", "guerreiro")
+obrigatorios = PackedStringArray("ladino")
+desde = 1

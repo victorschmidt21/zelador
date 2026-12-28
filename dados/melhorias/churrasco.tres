@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"churrasco"
+categoria = "Combinação"
+nome = "Churrasco na laje"
+descricao = "A onda da queda do martelo põe fogo no chão."
+valor = 3.0
+requer = PackedStringArray("brasa", "tremor")

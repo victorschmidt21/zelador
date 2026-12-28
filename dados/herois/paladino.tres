@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DadosPaladino" format=3]
+
+[ext_resource type="Script" path="res://jogo/herois/paladino/dados_paladino.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Paladino"
+plural = "Paladinos"
+custo = 5
+desde = 4
+vida = 88.0
+velocidade = 66.0
+raio = 25.0
+leveza = 0.6
+giro = 3.0

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DadosBoneco" format=3]
+
+[ext_resource type="Script" path="res://jogo/nucleo/dados_boneco.gd" id="1"]
+[ext_resource type="Texture2D" path="res://arte/personagens/fiscal.png" id="2"]
+[ext_resource type="Texture2D" path="res://arte/personagens/fiscal_relevo.png" id="3"]
+
+[sub_resource type="CanvasTexture" id="t"]
+diffuse_texture = ExtResource("2")
+normal_texture = ExtResource("3")
+
+[resource]
+script = ExtResource("1")
+textura = SubResource("t")
+escala = 4.0
+partes = {
+&"cabeca": [Rect2(0, 0, 186, 218), Vector2(-25.00, -60.50), Vector2(1.00, -13.00)],
+&"tronco": [Rect2(190, 0, 128, 173), Vector2(-15.75, -19.50), Vector2(0.00, 14.00)],
+&"arma": [Rect2(322, 0, 179, 145), Vector2(-11.50, -17.75), Vector2(0.00, 0.00)],
+&"braco_t": [Rect2(505, 0, 91, 132), Vector2(-25.75, -15.25), Vector2(-10.00, -9.00)],
+&"perna_t": [Rect2(600, 0, 80, 87), Vector2(-12.50, 5.50), Vector2(-5.00, 14.00)],
+&"perna_f": [Rect2(684, 0, 80, 87), Vector2(-2.50, 5.50), Vector2(5.00, 14.00)],
+&"olhos_fecha": [Rect2(768, 0, 134, 62), Vector2(-8.75, -35.25), Vector2(0.00, 0.00)],
+&"braco": [Rect2(0, 222, 118, 61), Vector2(-7.00, -7.25), Vector2(0.00, 0.00)],
+&"olhos": [Rect2(122, 222, 134, 60), Vector2(-8.75, -34.75), Vector2(0.00, 0.00)],
+&"olhos_dor": [Rect2(260, 222, 134, 58), Vector2(-8.75, -34.25), Vector2(0.00, 0.00)]
+}
+ombro = Vector2(9.0, -9.0)

@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jogo/herois/mago/mago.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/herois/mago.tres" id="2"]
+[ext_resource type="Script" path="res://jogo/herois/mago/mago_desenho.gd" id="3"]
+
+[sub_resource type="CircleShape2D" id="c"]
+radius = 15.2
+
+[node name="Mago" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 17
+motion_mode = 1
+script = ExtResource("1")
+tipo = &"mago"
+dados = ExtResource("2")
+
+[node name="Colisao" type="CollisionShape2D" parent="."]
+shape = SubResource("c")
+
+[node name="Desenho" type="Node2D" parent="."]
+script = ExtResource("3")

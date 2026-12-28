@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosFeito" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_feito.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"galante"
+ordem = 8
+nome = "Volte nunca mesmo"
+condicao = "Vença Sir Galante."
+postal = "Conheci os pais do Galante. Agora entendo tudo."
+vales = 8
+libera = PackedStringArray("martelo:bigorna")

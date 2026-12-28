@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jogo/cenario/capa.gd" id="1_a6f78"]
+[ext_resource type="Texture2D" path="res://arte/menu/menu_fundo.webp" id="2_nxfuv"]
+[ext_resource type="Script" path="res://jogo/cenario/tocha.gd" id="3_gar08"]
+[ext_resource type="Texture2D" path="res://arte/menu/menu_herois.webp" id="4_158g6"]
+[ext_resource type="Texture2D" path="res://arte/menu/menu_zelador.webp" id="5_3m05o"]
+[ext_resource type="Texture2D" path="res://arte/menu/menu_frente.webp" id="6_w88fp"]
+[ext_resource type="Texture2D" path="res://arte/menu/menu_letreiro.webp" id="7_stces"]
+
+[node name="Capa" type="Control" unique_id=366084091]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1200.0
+offset_bottom = 700.0
+mouse_filter = 2
+script = ExtResource("1_a6f78")
+
+[node name="Fundo" type="TextureRect" parent="." unique_id=1527460680]
+layout_mode = 0
+offset_left = -14.0
+offset_top = -8.0
+offset_right = 1214.0
+offset_bottom = 708.0
+mouse_filter = 2
+texture = ExtResource("2_nxfuv")
+expand_mode = 1
+
+[node name="TochaEsq" type="Node2D" parent="Fundo" unique_id=2096100193]
+position = Vector2(482, 196)
+scale = Vector2(1.35, 1.35)
+script = ExtResource("3_gar08")
+com_luz = false
+escala_chama = 1.5
+
+[node name="TochaDir" type="Node2D" parent="Fundo" unique_id=259399861]
+position = Vector2(843, 196)
+scale = Vector2(1.35, 1.35)
+script = ExtResource("3_gar08")
+com_luz = false
+escala_chama = 1.5
+
+[node name="Herois" type="TextureRect" parent="." unique_id=712655227]
+layout_mode = 0
+offset_left = 535.0
+offset_top = 240.0
+offset_right = 795.0
+offset_bottom = 490.0
+mouse_filter = 2
+texture = ExtResource("4_158g6")
+expand_mode = 1
+
+[node name="Zelador" type="TextureRect" parent="." unique_id=1473203532]
+layout_mode = 0
+offset_left = 672.0
+offset_top = 66.0
+offset_right = 1232.0
+offset_bottom = 706.0
+mouse_filter = 2
+texture = ExtResource("5_3m05o")
+expand_mode = 1
+
+[node name="Vapor" type="Node2D" parent="Zelador" unique_id=900018420]
+position = Vector2(127, 306)
+
+[node name="Frente" type="TextureRect" parent="." unique_id=1384376914]
+layout_mode = 0
+offset_left = -40.0
+offset_top = 290.0
+offset_right = 1240.0
+offset_bottom = 710.0
+mouse_filter = 2
+texture = ExtResource("6_w88fp")
+expand_mode = 1
+
+[node name="Letreiro" type="TextureRect" parent="." unique_id=298913855]
+layout_mode = 0
+offset_left = 12.0
+offset_top = -4.0
+offset_right = 538.0
+offset_bottom = 278.0
+mouse_filter = 2
+texture = ExtResource("7_stces")
+expand_mode = 1

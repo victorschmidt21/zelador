@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosMartelo" format=3]
+
+[ext_resource type="Script" path="res://jogo/martelo/dados_martelo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Bigorna com cabo"
+descricao = "Voa pouco, volta devagar e, onde cai, treme o chão."
+arte = &"martelo_bigorna"
+dano = 31.0
+velocidade = 700.0
+atrito = 2.7
+onda = 13.0
+empurrao = 480.0
+dano_volta = 24.0
+volta_velocidade_inicial = 260.0
+volta_aceleracao = 1000.0
+volta_velocidade_maxima = 900.0
+tempo_carga = 0.85

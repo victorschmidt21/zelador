@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosTema" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_tema.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Excursão da firma"
+frase = "Crachá, boné e lanche na mochila."
+tipos = PackedStringArray("guerreiro", "guerreiro", "arqueira", "cleriga")
+obrigatorios = PackedStringArray("guerreiro", "cleriga")
+desde = 1

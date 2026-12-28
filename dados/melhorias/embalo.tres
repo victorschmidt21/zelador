@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"embalo"
+categoria = "Martelo"
+nome = "Pegou o embalo"
+descricao = "Uma volta com 3 acertos deixa o próximo arremesso carregado."
+valor = 3.0

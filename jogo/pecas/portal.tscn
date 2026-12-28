@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jogo/pecas/portal.gd" id="1_scbea"]
+[ext_resource type="Resource" path="res://dados/pecas/portal.tres" id="2_ix6sc"]
+[ext_resource type="Script" path="res://jogo/pecas/peca_desenho.gd" id="3_2nv4q"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bhctw"]
+radius = 20.0
+
+[node name="Portal" type="StaticBody2D" unique_id=1841314074]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1_scbea")
+tipo = &"portal"
+dados = ExtResource("2_ix6sc")
+
+[node name="Colisao" type="CollisionShape2D" parent="." unique_id=2072836102]
+shape = SubResource("CircleShape2D_bhctw")
+
+[node name="Desenho" type="Node2D" parent="." unique_id=1735913591]
+script = ExtResource("3_2nv4q")

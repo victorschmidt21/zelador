@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DadosPeca" format=3]
+
+[ext_resource type="Script" path="res://jogo/pecas/dados_peca.gd" id="1_p7hqc"]
+
+[resource]
+script = ExtResource("1_p7hqc")
+nome = "Sino"
+descricao = "atordoa todo mundo em volta"
+raio = 25.0
+recarga = 4.5
+alcance = 230.0
+duracao = 1.9

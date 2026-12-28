@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DadosHeroi" format=3]
+
+[ext_resource type="Script" path="res://jogo/herois/dados_heroi.gd" id="1_qsfsv"]
+
+[resource]
+script = ExtResource("1_qsfsv")
+nome = "Guerreiro"
+plural = "Guerreiros"
+vida = 62.0
+raio = 23.0
+custo = 3
+desde = 0

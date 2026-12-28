@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DadosOcorrencia" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_ocorrencia.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+titulo = "Cheiro de queimado"
+texto = "O quadro de luz faz um barulho que não estava no manual."
+rotulos = PackedStringArray("Arrancar o fio e guardar", "Chamar o eletricista", "Fingir que não viu")
+efeitos = PackedStringArray("melhoria:1 apagao:1", "gorjeta:-6 vida:2", "gorjeta:4")

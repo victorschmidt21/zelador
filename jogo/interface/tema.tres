@@ -1,0 +1,211 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://fontes/titan_one.woff2" id="1_o6h3g"]
+[ext_resource type="Texture2D" path="res://arte/ui/botao.png" id="2_e6hyk"]
+[ext_resource type="FontFile" path="res://fontes/rubik.woff2" id="2_kh0qi"]
+[ext_resource type="Texture2D" path="res://arte/ui/botao_foco.png" id="3_06pd6"]
+[ext_resource type="Texture2D" path="res://arte/ui/botao_aperta.png" id="4_iyvmh"]
+[ext_resource type="Texture2D" path="res://arte/ui/etiqueta.png" id="5_pfxk7"]
+
+[ext_resource type="Texture2D" path="res://arte/ui/aviso.png" id="aviso_t"]
+
+[ext_resource type="Texture2D" path="res://arte/ui/memo.png" id="memo_t"]
+
+[sub_resource type="StyleBoxTexture" id="memo"]
+texture = ExtResource("memo_t")
+
+[sub_resource type="StyleBoxTexture" id="memo_foco"]
+texture = ExtResource("memo_t")
+modulate_color = Color(1.12, 1.06, 0.92, 1)
+
+[sub_resource type="StyleBoxEmpty" id="vazio"]
+
+[sub_resource type="StyleBoxTexture" id="aviso"]
+texture = ExtResource("aviso_t")
+
+[sub_resource type="StyleBoxTexture" id="aviso_foco"]
+texture = ExtResource("aviso_t")
+modulate_color = Color(1.12, 1.06, 0.92, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ox3b8"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("2_e6hyk")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_v1cnu"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("3_06pd6")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ccrda"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("3_06pd6")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_tqmtu"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("2_e6hyk")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_563hk"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("4_iyvmh")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_gik1f"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("5_pfxk7")
+modulate_color = Color(0.86, 0.84, 0.88, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_2aq1m"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("5_pfxk7")
+modulate_color = Color(1.08, 1.06, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_28wvt"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("5_pfxk7")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ia3uj"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("5_pfxk7")
+modulate_color = Color(0.86, 0.84, 0.88, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_5bjjs"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("5_pfxk7")
+modulate_color = Color(0.8, 0.75, 0.75, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5xn6u"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 5.0
+bg_color = Color(0.12156863, 0.09019608, 0.14901961, 0.9019608)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="tecla"]
+content_margin_left = 12.0
+content_margin_top = 2.0
+content_margin_right = 12.0
+content_margin_bottom = 5.0
+bg_color = Color(0.2, 0.14, 0.27, 1)
+border_width_bottom = 3
+border_color = Color(0.1, 0.07, 0.14, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[resource]
+default_font = ExtResource("2_kh0qi")
+default_font_size = 17
+Button/colors/font_color = Color(1, 0.94509804, 0.8392157, 1)
+Button/colors/font_disabled_color = Color(1, 0.94509804, 0.8392157, 1)
+Button/colors/font_focus_color = Color(1, 0.94509804, 0.8392157, 1)
+Button/colors/font_hover_color = Color(1, 0.94509804, 0.8392157, 1)
+Button/colors/font_hover_pressed_color = Color(1, 0.94509804, 0.8392157, 1)
+Button/colors/font_outline_color = Color(0.12156863, 0.09019608, 0.14901961, 1)
+Button/colors/font_pressed_color = Color(1, 0.94509804, 0.8392157, 1)
+Button/constants/outline_size = 8
+Button/font_sizes/font_size = 20
+Button/fonts/font = ExtResource("1_o6h3g")
+Button/styles/disabled = SubResource("StyleBoxTexture_ox3b8")
+Button/styles/focus = SubResource("StyleBoxTexture_v1cnu")
+Button/styles/hover = SubResource("StyleBoxTexture_ccrda")
+Button/styles/normal = SubResource("StyleBoxTexture_tqmtu")
+Button/styles/pressed = SubResource("StyleBoxTexture_563hk")
+Aviso/base_type = &"Button"
+Aviso/styles/disabled = SubResource("aviso")
+Aviso/styles/focus = SubResource("aviso_foco")
+Aviso/styles/hover = SubResource("aviso_foco")
+Aviso/styles/normal = SubResource("aviso")
+Aviso/styles/pressed = SubResource("aviso_foco")
+Carta/base_type = &"Button"
+Carta/styles/disabled = SubResource("StyleBoxTexture_gik1f")
+Carta/styles/focus = SubResource("StyleBoxTexture_2aq1m")
+Carta/styles/hover = SubResource("StyleBoxTexture_28wvt")
+Carta/styles/normal = SubResource("StyleBoxTexture_ia3uj")
+Carta/styles/pressed = SubResource("StyleBoxTexture_5bjjs")
+CartaNome/base_type = &"Label"
+CartaNome/colors/font_color = Color(0.12156863, 0.09019608, 0.14901961, 1)
+CartaNome/font_sizes/font_size = 22
+CartaNome/fonts/font = ExtResource("1_o6h3g")
+CartaTexto/base_type = &"Label"
+CartaTexto/colors/font_color = Color(0.22745098, 0.14117648, 0.09411765, 1)
+CartaTexto/font_sizes/font_size = 16
+CartaTexto/fonts/font = ExtResource("2_kh0qi")
+CartaTipo/base_type = &"Label"
+CartaTipo/colors/font_color = Color(0.6039216, 0.23921569, 0.023529412, 1)
+CartaTipo/font_sizes/font_size = 14
+CartaTipo/fonts/font = ExtResource("2_kh0qi")
+Dica/base_type = &"Label"
+Dica/styles/normal = SubResource("StyleBoxFlat_5xn6u")
+Folha/base_type = &"Label"
+Folha/colors/font_color = Color(0.16470589, 0.11372549, 0.2, 1)
+Folha/font_sizes/font_size = 17
+Folha/fonts/font = ExtResource("2_kh0qi")
+Label/colors/font_color = Color(0.96862745, 0.95686275, 0.9254902, 1)
+Letreiro/base_type = &"Label"
+Letreiro/colors/font_color = Color(1, 0.7137255, 0.28235295, 1)
+Letreiro/colors/font_outline_color = Color(0.12156863, 0.09019608, 0.14901961, 1)
+Letreiro/constants/outline_size = 16
+Letreiro/font_sizes/font_size = 44
+Letreiro/fonts/font = ExtResource("1_o6h3g")
+Memo/base_type = &"Button"
+Memo/styles/disabled = SubResource("memo")
+Memo/styles/focus = SubResource("memo_foco")
+Memo/styles/hover = SubResource("memo_foco")
+Memo/styles/normal = SubResource("memo")
+Memo/styles/pressed = SubResource("memo_foco")
+Objeto/base_type = &"Button"
+Objeto/styles/disabled = SubResource("vazio")
+Objeto/styles/focus = SubResource("vazio")
+Objeto/styles/hover = SubResource("vazio")
+Objeto/styles/normal = SubResource("vazio")
+Objeto/styles/pressed = SubResource("vazio")
+PainelTexto/base_type = &"Label"
+PainelTexto/colors/font_color = Color(0.22745098, 0.16470589, 0.27058825, 1)
+PainelTexto/font_sizes/font_size = 15
+PainelTexto/fonts/font = ExtResource("2_kh0qi")
+PainelTitulo/base_type = &"Label"
+PainelTitulo/colors/font_color = Color(0.12156863, 0.09019608, 0.14901961, 1)
+PainelTitulo/font_sizes/font_size = 22
+PainelTitulo/fonts/font = ExtResource("1_o6h3g")
+Titulo/base_type = &"Label"
+Titulo/colors/font_color = Color(0.76862746, 0.2509804, 0.10980392, 1)
+Titulo/font_sizes/font_size = 44
+Titulo/fonts/font = ExtResource("1_o6h3g")
+Tecla/base_type = &"Label"
+Tecla/colors/font_color = Color(1, 0.94, 0.82, 1)
+Tecla/font_sizes/font_size = 16
+Tecla/fonts/font = ExtResource("2_kh0qi")
+Tecla/styles/normal = SubResource("tecla")

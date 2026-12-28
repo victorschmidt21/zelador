@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jogo/pecas/caldeirao.gd" id="1_w6tyo"]
+[ext_resource type="Resource" path="res://dados/pecas/caldeirao.tres" id="2_jcumj"]
+[ext_resource type="Script" path="res://jogo/pecas/peca_desenho.gd" id="3_ebfcd"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7cmp6"]
+radius = 22.0
+
+[node name="Caldeirao" type="StaticBody2D" unique_id=874790598]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1_w6tyo")
+tipo = &"caldeirao"
+dados = ExtResource("2_jcumj")
+
+[node name="Colisao" type="CollisionShape2D" parent="." unique_id=965190455]
+shape = SubResource("CircleShape2D_7cmp6")
+
+[node name="Desenho" type="Node2D" parent="." unique_id=1412121179]
+script = ExtResource("3_ebfcd")

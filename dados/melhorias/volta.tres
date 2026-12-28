@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1_mctgy"]
+
+[resource]
+script = ExtResource("1_mctgy")
+id = &"volta"
+nome = "Volta furiosa"
+descricao = "Na volta, o martelo causa o dobro de dano."
+valor = 2.0

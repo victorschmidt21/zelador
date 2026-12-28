@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosFeito" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_feito.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cem"
+ordem = 10
+nome = "Funcionário do século"
+condicao = "Expulse 150 heróis, somando todos os turnos."
+postal = "O jornal daqui falou de você. Página 12, embaixo do horóscopo."
+vales = 6
+libera = PackedStringArray("martelo:gelado")

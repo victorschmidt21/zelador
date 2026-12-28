@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1_pcdpd"]
+
+[resource]
+script = ExtResource("1_pcdpd")
+id = &"pesada"
+nome = "Cabeça de chumbo"
+descricao = "O martelo causa 40% mais dano."
+valor = 1.4

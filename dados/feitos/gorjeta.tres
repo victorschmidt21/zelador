@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosFeito" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_feito.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"gorjeta"
+ordem = 3
+nome = "Pé-de-meia"
+condicao = "Junte 50 gorjetas num turno."
+postal = "Tentei pagar o coco com uma alma. Só aceitam cartão."
+vales = 4
+libera = PackedStringArray("melhoria:bolada")

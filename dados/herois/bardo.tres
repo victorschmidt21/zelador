@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosBardo" format=3]
+
+[ext_resource type="Script" path="res://jogo/herois/bardo/dados_bardo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Bardo"
+plural = "Bardos"
+custo = 3
+desde = 2
+vida = 36.0
+velocidade = 88.0
+raio = 18.0
+golpe_recarga = 2.8

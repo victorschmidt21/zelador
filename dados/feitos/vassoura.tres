@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosFeito" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_feito.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"vassoura"
+ordem = 5
+nome = "Varrido do mapa"
+condicao = "Expulse 8 heróis com a vassoura num turno."
+postal = "Varreram minha pegada da areia. Tomei como ameaça."
+vales = 4
+libera = PackedStringArray("melhoria:vento")

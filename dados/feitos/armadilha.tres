@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosFeito" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_feito.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"armadilha"
+ordem = 4
+nome = "Sem encostar a mão"
+condicao = "Expulse 25 heróis por armadilha, fogo ou parede num turno."
+postal = "Montei uma armadilha para o bufê. Peguei três hóspedes e um pudim."
+vales = 4
+libera = PackedStringArray("melhoria:vela")

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DadosBoneco" format=3]
+
+[ext_resource type="Script" path="res://jogo/nucleo/dados_boneco.gd" id="1"]
+[ext_resource type="Texture2D" path="res://arte/personagens/galante.png" id="2"]
+[ext_resource type="Texture2D" path="res://arte/personagens/galante_relevo.png" id="3"]
+
+[sub_resource type="CanvasTexture" id="t"]
+diffuse_texture = ExtResource("2")
+normal_texture = ExtResource("3")
+
+[resource]
+script = ExtResource("1")
+textura = SubResource("t")
+escala = 4.0
+partes = {
+&"cabeca": [Rect2(0, 0, 209, 242), Vector2(-21.75, -64.25), Vector2(1.00, -13.00)],
+&"capa": [Rect2(213, 0, 183, 192), Vector2(-40.50, -20.75), Vector2(-3.00, -14.00)],
+&"tronco": [Rect2(400, 0, 209, 169), Vector2(-25.00, -21.25), Vector2(0.00, 14.00)],
+&"arma": [Rect2(613, 0, 326, 134), Vector2(-18.25, -16.50), Vector2(0.00, 0.00)],
+&"braco_t": [Rect2(943, 0, 72, 112), Vector2(-25.00, -14.25), Vector2(-14.00, -8.00)],
+&"perna_t": [Rect2(0, 246, 74, 101), Vector2(-13.75, 1.50), Vector2(-6.00, 8.00)],
+&"perna_f": [Rect2(78, 246, 74, 101), Vector2(-0.75, 1.50), Vector2(7.00, 8.00)],
+&"braco": [Rect2(156, 246, 122, 68), Vector2(-7.00, -8.00), Vector2(0.00, 0.00)],
+&"olhos": [Rect2(282, 246, 102, 61), Vector2(-5.25, -36.25), Vector2(0.00, 0.00)],
+&"olhos_fecha": [Rect2(388, 246, 102, 58), Vector2(-5.25, -36.75), Vector2(0.00, 0.00)],
+&"olhos_dor": [Rect2(494, 246, 102, 56), Vector2(-5.25, -35.25), Vector2(0.00, 0.00)]
+}
+ombro = Vector2(13.0, -9.0)

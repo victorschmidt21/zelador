@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DadosPeca" format=3]
+
+[ext_resource type="Script" path="res://jogo/pecas/dados_peca.gd" id="1_eryiv"]
+
+[resource]
+script = ExtResource("1_eryiv")
+nome = "Caldeirão"
+descricao = "vira e espalha fogo na direção do golpe"
+raio = 28.0
+recarga = 6.0
+alcance = 46.0
+duracao = 4.5

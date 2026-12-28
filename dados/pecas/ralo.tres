@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DadosPeca" format=3]
+
+[ext_resource type="Script" path="res://jogo/pecas/dados_peca.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Ralo"
+descricao = "puxa os heróis em volta e engole os que estiverem fracos"
+raio = 24.0
+recarga = 7.0
+alcance = 215.0
+dano = 12.0
+duracao = 1.6
+multiplicador = 0.45
+rasteira = true

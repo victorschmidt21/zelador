@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DadosOcorrencia" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_ocorrencia.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+titulo = "Herói perdido"
+texto = "Ele procura a Masmorra do Norte. Esta é a do Sul."
+rotulos = PackedStringArray("Mostrar a saída", "Cobrar o estacionamento")
+efeitos = PackedStringArray("vida:2", "gorjeta:18 guerreiro:1")

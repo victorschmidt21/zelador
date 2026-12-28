@@ -1,0 +1,377 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jogo/interface/hud.gd" id="1_3sd6w"]
+[ext_resource type="Texture2D" path="res://arte/sala/vinheta.png" id="2_gnrw1"]
+[ext_resource type="Texture2D" path="res://arte/ui/faixa.png" id="3_hk5lm"]
+[ext_resource type="FontFile" path="res://fontes/titan_one.woff2" id="4_o3y35"]
+[ext_resource type="Texture2D" path="res://arte/ui/papel_preparo.png" id="5_hrbj2"]
+[ext_resource type="Texture2D" path="res://arte/ui/selo.png" id="6_mlt5o"]
+[ext_resource type="PackedScene" path="res://jogo/cenario/capa.tscn" id="7_g3cjb"]
+[ext_resource type="Texture2D" path="res://arte/ui/papel_folha.png" id="9_oo4xs"]
+
+[ext_resource type="Texture2D" path="res://arte/ui/moeda.png" id="10_moeda"]
+
+[ext_resource type="PackedScene" path="res://jogo/cenario/quartinho.tscn" id="11_quarto"]
+
+[node name="Hud" type="CanvasLayer" unique_id=2103058310]
+script = ExtResource("1_3sd6w")
+
+[node name="Vinheta" type="TextureRect" parent="." unique_id=2099200646]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1200.0
+offset_bottom = 700.0
+mouse_filter = 2
+texture = ExtResource("2_gnrw1")
+expand_mode = 1
+
+[node name="Perigo" type="TextureRect" parent="." unique_id=1224909463]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+self_modulate = Color(9, 0.4, 0.6, 1)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1200.0
+offset_bottom = 700.0
+mouse_filter = 2
+texture = ExtResource("2_gnrw1")
+expand_mode = 1
+
+[node name="Topo" type="Control" parent="." unique_id=1588578178]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1200.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="Faixa" type="TextureRect" parent="Topo" unique_id=2137013297]
+layout_mode = 0
+offset_top = -7.0
+offset_right = 440.0
+offset_bottom = 43.0
+mouse_filter = 2
+texture = ExtResource("3_hk5lm")
+expand_mode = 1
+
+[node name="Coracoes" type="Control" parent="Topo" unique_id=1408557832]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 34.0
+offset_right = 18.0
+mouse_filter = 2
+
+[node name="Contador" type="Label" parent="Topo" unique_id=303585494]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 250.0
+offset_top = 4.0
+offset_right = 422.0
+offset_bottom = 30.0
+theme_override_fonts/font = ExtResource("4_o3y35")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_outline_color = Color(0.12156863, 0.09019608, 0.14901961, 1)
+theme_override_constants/outline_size = 7
+
+[node name="Gorjetas" type="Label" parent="Topo"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 484.0
+offset_top = 3.0
+offset_right = 600.0
+offset_bottom = 33.0
+theme_override_fonts/font = ExtResource("4_o3y35")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.8235294, 0.2901961, 1)
+theme_override_colors/font_outline_color = Color(0.12156863, 0.09019608, 0.14901961, 1)
+theme_override_constants/outline_size = 9
+
+[node name="Moeda" type="TextureRect" parent="Topo/Gorjetas"]
+layout_mode = 0
+offset_left = -34.0
+offset_top = -1.0
+offset_right = -4.0
+offset_bottom = 29.0
+mouse_filter = 2
+texture = ExtResource("10_moeda")
+expand_mode = 1
+
+[node name="Melhorias" type="HBoxContainer" parent="Topo" unique_id=1940889462]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 700.0
+offset_top = 1.0
+offset_right = 1184.0
+offset_bottom = 35.0
+mouse_filter = 2
+alignment = 2
+
+[node name="BarraChefe" type="Control" parent="." unique_id=1325942541]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = 340.0
+offset_top = 670.0
+offset_right = 340.0
+offset_bottom = 670.0
+mouse_filter = 2
+
+[node name="Rodape" type="CenterContainer" parent="." unique_id=546369492]
+offset_top = 664.0
+offset_right = 1200.0
+offset_bottom = 696.0
+mouse_filter = 2
+
+[node name="Dica" type="Label" parent="Rodape" unique_id=1916785905]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Dica"
+
+[node name="Painel" type="TextureRect" parent="." unique_id=1342338046]
+unique_name_in_owner = true
+offset_left = 125.0
+offset_top = 570.0
+offset_right = 1075.0
+offset_bottom = 700.0
+mouse_filter = 0
+texture = ExtResource("5_hrbj2")
+expand_mode = 1
+
+[node name="Selo" type="TextureRect" parent="Painel" unique_id=509195579]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 108.0
+offset_bottom = 106.0
+mouse_filter = 2
+texture = ExtResource("6_mlt5o")
+expand_mode = 1
+
+[node name="VemAi" type="Label" parent="Painel" unique_id=1872413569]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 122.0
+offset_top = 12.0
+offset_right = 678.0
+offset_bottom = 38.0
+theme_type_variation = &"PainelTitulo"
+
+[node name="Recado" type="Label" parent="Painel" unique_id=1938366074]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 122.0
+offset_top = 40.0
+offset_right = 678.0
+offset_bottom = 116.0
+theme_type_variation = &"PainelTexto"
+autowrap_mode = 3
+
+[node name="Abrir" type="Button" parent="Painel" unique_id=306684610]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 692.0
+offset_top = 8.0
+offset_right = 932.0
+offset_bottom = 64.0
+focus_mode = 0
+text = "Abrir a porta"
+
+[node name="Maquina" type="Button" parent="Painel"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 712.0
+offset_top = 66.0
+offset_right = 912.0
+offset_bottom = 114.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+text = "Máquina"
+
+[node name="Capa" type="Control" parent="." unique_id=366084091 instance=ExtResource("7_g3cjb")]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1200.0
+offset_bottom = 700.0
+mouse_filter = 2
+
+[node name="MenuCapa" type="VBoxContainer" parent="Capa" unique_id=859235440]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 60.0
+offset_top = 286.0
+offset_right = 350.0
+offset_bottom = 626.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Quartinho" parent="." instance=ExtResource("11_quarto")]
+unique_name_in_owner = true
+visible = false
+offset_right = 1200.0
+offset_bottom = 700.0
+
+[node name="Cobertura" type="ColorRect" parent="." unique_id=2058674731]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.12156863, 0.09019608, 0.14901961, 0.8)
+
+[node name="Folha" type="TextureRect" parent="." unique_id=474053146]
+unique_name_in_owner = true
+offset_left = 250.0
+offset_top = 110.0
+offset_right = 950.0
+offset_bottom = 580.0
+mouse_filter = 2
+texture = ExtResource("9_oo4xs")
+expand_mode = 1
+
+[node name="Titulo" type="Label" parent="Folha" unique_id=945816274]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 40.0
+offset_top = 34.0
+offset_right = 652.0
+offset_bottom = 90.0
+theme_type_variation = &"Titulo"
+horizontal_alignment = 1
+
+[node name="Texto" type="Label" parent="Folha" unique_id=2037463162]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 60.0
+offset_top = 104.0
+offset_right = 632.0
+offset_bottom = 354.0
+theme_type_variation = &"Folha"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Grade" type="GridContainer" parent="Folha"]
+unique_name_in_owner = true
+visible = false
+offset_left = 70.0
+offset_top = 104.0
+offset_right = 640.0
+offset_bottom = 360.0
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 7
+columns = 2
+
+[node name="Botoes" type="HBoxContainer" parent="Folha" unique_id=968954095]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 24.0
+offset_top = 372.0
+offset_right = 668.0
+offset_bottom = 434.0
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Ajustes" type="VBoxContainer" parent="Folha"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 66.0
+offset_top = 94.0
+offset_right = 636.0
+offset_bottom = 366.0
+theme_override_constants/separation = 2
+
+[node name="Saidas" type="VBoxContainer" parent="Folha"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 50.0
+offset_top = 218.0
+offset_right = 642.0
+offset_bottom = 436.0
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Premio" type="Control" parent="." unique_id=1054204963]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Nome" type="Label" parent="Premio" unique_id=1145734462]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 66.0
+offset_right = 1200.0
+offset_bottom = 126.0
+theme_type_variation = &"Letreiro"
+text = "Achados e perdidos"
+horizontal_alignment = 1
+
+[node name="Frase" type="Label" parent="Premio" unique_id=1785106997]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 130.0
+offset_right = 1200.0
+offset_bottom = 160.0
+text = "Os heróis largaram coisas na saída. Fique com uma."
+horizontal_alignment = 1
+
+[node name="Cartas" type="HBoxContainer" parent="Premio" unique_id=2066059790]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 100.0
+offset_top = 200.0
+offset_right = 1100.0
+offset_bottom = 550.0
+mouse_filter = 2
+theme_override_constants/separation = 26
+alignment = 1
+
+[node name="Acoes" type="HBoxContainer" parent="Premio"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 100.0
+offset_top = 580.0
+offset_right = 1100.0
+offset_bottom = 638.0
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Aviso" type="TextureRect" parent="."]
+unique_name_in_owner = true
+visible = false
+offset_left = 380.0
+offset_top = 56.0
+offset_right = 820.0
+offset_bottom = 122.0
+mouse_filter = 2
+texture = ExtResource("5_hrbj2")
+expand_mode = 1
+
+[node name="TextoAviso" type="Label" parent="Aviso"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 14.0
+offset_top = 6.0
+offset_right = 420.0
+offset_bottom = 54.0
+theme_type_variation = &"PainelTexto"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cortina" type="ColorRect" parent="." unique_id=179521442]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.12156863, 0.09019608, 0.14901961, 1)

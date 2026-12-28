@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"gato"
+categoria = "Ele não é seu. Você é que é dele."
+nome = "Gato da masmorra"
+descricao = "Uma vez por turno, o gato leva o último golpe por você."
+valor = 30.0

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DadosPeca" format=3]
+
+[ext_resource type="Script" path="res://jogo/pecas/dados_peca.gd" id="1_wtigv"]
+
+[resource]
+script = ExtResource("1_wtigv")
+nome = "Portal"
+descricao = "o martelo entra por um e sai pelo outro, mais forte"
+alcance = 460.0
+multiplicador = 1.35

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1_inore"]
+
+[resource]
+script = ExtResource("1_inore")
+id = &"extra"
+categoria = "Regra da casa"
+nome = "Hora extra"
+descricao = "A cada 6 heróis expulsos, recupera 1 coração."

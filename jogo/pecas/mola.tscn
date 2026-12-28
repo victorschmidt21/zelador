@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jogo/pecas/mola.gd" id="1"]
+[ext_resource type="Resource" path="res://dados/pecas/mola.tres" id="2"]
+[ext_resource type="Script" path="res://jogo/pecas/peca_desenho.gd" id="3"]
+
+[sub_resource type="CircleShape2D" id="c"]
+radius = 22.0
+
+[node name="Mola" type="StaticBody2D"]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1")
+tipo = &"mola"
+dados = ExtResource("2")
+
+[node name="Colisao" type="CollisionShape2D" parent="."]
+shape = SubResource("c")
+
+[node name="Desenho" type="Node2D" parent="."]
+script = ExtResource("3")

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jogo/herois/galante/galante.gd" id="1_y3l2h"]
+[ext_resource type="Resource" path="res://dados/herois/galante.tres" id="2_8ojba"]
+[ext_resource type="Script" path="res://jogo/herois/galante/galante_desenho.gd" id="3_xtl24"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rt4mh"]
+radius = 25.6
+
+[node name="Galante" type="CharacterBody2D" unique_id=2126606023]
+collision_layer = 4
+collision_mask = 17
+motion_mode = 1
+script = ExtResource("1_y3l2h")
+tipo = &"galante"
+dados = ExtResource("2_8ojba")
+
+[node name="Colisao" type="CollisionShape2D" parent="." unique_id=1511043329]
+shape = SubResource("CircleShape2D_rt4mh")
+
+[node name="Desenho" type="Node2D" parent="." unique_id=117858818]
+script = ExtResource("3_xtl24")
+braco_base = 0.4
+arma_base = -0.55

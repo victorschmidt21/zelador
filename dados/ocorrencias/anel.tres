@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DadosOcorrencia" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_ocorrencia.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+titulo = "Achado no ralo"
+texto = "Um anel, algumas moedas e um bilhete muito possessivo."
+rotulos = PackedStringArray("Devolver ao dono", "Ficar com tudo")
+efeitos = PackedStringArray("vida:1 gorjeta:6", "gorjeta:20 pressa:1")

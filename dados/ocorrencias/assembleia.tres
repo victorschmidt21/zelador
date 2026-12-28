@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DadosOcorrencia" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_ocorrencia.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+titulo = "Assembleia das peças"
+texto = "O caldeirão pede a palavra. O sino concorda com tudo."
+rotulos = PackedStringArray("Aceitar a pauta", "Pagar o cafezinho", "Ouvir até o fim")
+efeitos = PackedStringArray("reforma:1 greve:1", "gorjeta:-8 reforma:1", "vida:1")

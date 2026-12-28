@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosPeca" format=3]
+
+[ext_resource type="Script" path="res://jogo/pecas/dados_peca.gd" id="1_qi8ub"]
+
+[resource]
+script = ExtResource("1_qi8ub")
+nome = "Estátua"
+descricao = "tomba na direção do golpe e esmaga; outra martelada a levanta"
+alcance = 190.0
+dano = 80.0
+duracao = 1.0

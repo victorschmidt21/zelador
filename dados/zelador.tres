@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="DadosZelador" format=3]
+
+[ext_resource type="Script" path="res://jogo/zelador/dados_zelador.gd" id="1_v1e6w"]
+
+[resource]
+script = ExtResource("1_v1e6w")

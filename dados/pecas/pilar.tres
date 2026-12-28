@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosPeca" format=3]
+
+[ext_resource type="Script" path="res://jogo/pecas/dados_peca.gd" id="1_qw2tk"]
+
+[resource]
+script = ExtResource("1_qw2tk")
+nome = "Pilar"
+descricao = "o martelo ricocheteia no herói mais próximo"
+raio = 27.0
+alcance = 540.0
+multiplicador = 1.2

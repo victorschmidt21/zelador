@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosMartelo" format=3]
+
+[ext_resource type="Script" path="res://jogo/martelo/dados_martelo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Martelo bumerangue"
+descricao = "Volta sozinho, sem cair no chão, e a volta dói mais que a ida."
+arte = &"martelo_bumerangue"
+dano = 17.0
+velocidade = 820.0
+volta_sozinho = 0.42
+dano_volta = 31.0
+volta_velocidade_inicial = 300.0

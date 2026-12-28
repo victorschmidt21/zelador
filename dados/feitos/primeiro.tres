@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosFeito" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_feito.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"primeiro"
+ordem = 0
+nome = "Primeiro dia"
+condicao = "Termine um turno, ganhando ou perdendo."
+postal = "Cheguei bem. O hotel tem um balde com meu nome. Pensei em você."
+vales = 3
+libera = PackedStringArray("martelo:borracha")

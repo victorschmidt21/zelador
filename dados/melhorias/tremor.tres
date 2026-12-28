@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tremor"
+categoria = "Martelo"
+nome = "Queda livre"
+descricao = "Quando cai no chão, o martelo solta uma onda que machuca e empurra."
+valor = 18.0

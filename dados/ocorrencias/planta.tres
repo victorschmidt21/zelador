@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DadosOcorrencia" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_ocorrencia.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+titulo = "A planta está com fome"
+texto = "Ela olha para você. Depois para o seu dedo. Depois para você de novo."
+rotulos = PackedStringArray("Dar um dedo", "Dar uma peça velha", "Regar e sair de fininho")
+efeitos = PackedStringArray("vida:-1 melhoria:1", "perde_peca:1 gorjeta:16", "gorjeta:3")

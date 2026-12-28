@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosTema" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_tema.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Banda em turnê"
+frase = "Cobram couvert até do dragão."
+tipos = PackedStringArray("guerreiro", "guerreiro", "ladino", "ladino", "arqueira")
+obrigatorios = PackedStringArray("bardo")
+desde = 2

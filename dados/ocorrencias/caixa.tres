@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DadosOcorrencia" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_ocorrencia.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+titulo = "Encomenda sem remetente"
+texto = "A caixa se mexe sozinha. O entregador já foi embora, correndo."
+rotulos = PackedStringArray("Abrir", "Vender fechada")
+efeitos = PackedStringArray("peca:1 ladino:2", "gorjeta:12")

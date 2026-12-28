@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1_s3ru4"]
+
+[resource]
+script = ExtResource("1_s3ru4")
+id = &"aco"
+categoria = "Zelador"
+nome = "Vassoura de aço"
+descricao = "A vassourada dói de verdade e atordoa."
+valor = 18.0

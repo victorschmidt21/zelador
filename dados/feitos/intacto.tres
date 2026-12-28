@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosFeito" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_feito.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"intacto"
+ordem = 7
+nome = "Uniforme limpo"
+condicao = "Vença a 3ª invasão ou uma depois dela sem levar dano."
+postal = "Oito dias sem ninguém me desafiar. Estou preocupado."
+vales = 5
+libera = PackedStringArray("melhoria:plantao")

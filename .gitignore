@@ -1,0 +1,6 @@
+.godot/
+*.tmp
+# Jogo exportado (passa do limite de 100 MB do GitHub) e cópias antigas: o git já guarda o histórico
+pronto/*.exe
+exportado/
+versoes/

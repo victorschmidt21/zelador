@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jogo/zelador/zelador.gd" id="1_enly1"]
+[ext_resource type="Resource" path="res://dados/zelador.tres" id="2_gn5x4"]
+[ext_resource type="Script" path="res://jogo/zelador/zelador_desenho.gd" id="3_x0j5u"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_t04gf"]
+radius = 20.0
+
+[node name="Zelador" type="CharacterBody2D" unique_id=1439546147]
+collision_layer = 2
+collision_mask = 17
+motion_mode = 1
+script = ExtResource("1_enly1")
+dados = ExtResource("2_gn5x4")
+
+[node name="Colisao" type="CollisionShape2D" parent="." unique_id=1144247728]
+shape = SubResource("CircleShape2D_t04gf")
+
+[node name="Desenho" type="Node2D" parent="." unique_id=1681500673]
+script = ExtResource("3_x0j5u")
