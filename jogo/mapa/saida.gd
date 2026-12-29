@@ -17,6 +17,8 @@ var _k := 0.0
 var _placa := Node2D.new()
 var _luz := Luz.criar(Color("ffb45a"), 0.0, 460.0, 0.05)
 var _tempo := 0.0
+## Guardado: textura carregada dentro do _draw() some antes de aparecer.
+var _icone: Texture2D
 
 
 func _ready() -> void:
@@ -39,7 +41,7 @@ func abrir(d: Dictionary) -> void:
 
 func _process(dt: float) -> void:
 	_tempo += dt
-	_luz.forca = 0.9 * clampf(_k, 0.0, 1.0)
+	_luz.forca = 0.55 * clampf(_k, 0.0, 1.0)
 	queue_redraw()
 	_placa.queue_redraw()
 	if not aberta or Sala.atual.estado != Sala.Estado.EXPLORAR:
@@ -68,7 +70,10 @@ func _draw() -> void:
 func _desenhar_placa() -> void:
 	if not aberta or destino.is_empty():
 		return
-	var y := -132.0 + sin(_tempo * 2.4 + position.x) * 4.0
+	# Flutua dentro do arco, onde o olho já vai.
+	var y := -50.0 + sin(_tempo * 2.4 + position.x) * 3.0
+	if _icone == null:
+		_icone = load(icone())
 	var e := 1.2 if perto else 1.0
 	var risco: bool = destino.get("risco", "") != ""
 	var cor := Traco.VERMELHO if risco or destino.tipo == "chefe" else Color("63a08e") if destino.tipo != "luta" else Traco.LARANJA
@@ -76,7 +81,7 @@ func _desenhar_placa() -> void:
 	_placa.draw_circle(Vector2(0, y), 30.0 * e, cor, true, -1, true)
 	_placa.draw_circle(Vector2(0, y), 25.0 * e, Color("fff4da"), true, -1, true)
 	var t := 21.0 * e
-	_placa.draw_texture_rect(load(icone()), Rect2(-t, y - t, t * 2, t * 2), false)
+	_placa.draw_texture_rect(_icone, Rect2(-t, y - t, t * 2, t * 2), false)
 	if risco:
 		Traco.bola(_placa, Vector2(25, y - 23), 12, Traco.VERMELHO, 3)
 		_placa.draw_string(Sala.atual.fonte_corpo, Vector2(20.5, y - 16.5), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Traco.PLACA)
@@ -85,14 +90,16 @@ func _desenhar_placa() -> void:
 		var linhas := Turno.descrever_porta(destino)
 		var largura := 0.0
 		for l in linhas:
-			largura = maxf(largura, f.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x)
-		largura = minf(largura + 28.0, 520.0)
+			largura = maxf(largura, f.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x)
+		largura = minf(largura + 34.0, 760.0)
 		var alto := linhas.size() * 23.0 + 14.0
-		# A ficha fica embaixo da porta e não sai da tela.
-		var x := clampf(-largura / 2.0, Sala.atual.mapa.limites.position.x + 10.0 - global_position.x, Sala.atual.mapa.limites.end.x - 10.0 - largura - global_position.x)
-		Traco.caixa(_placa, Rect2(x, 92, largura, alto), 8, Color("f3ead4"), 4)
+		# A ficha fica no pé da tela, longe do Zé e da porta.
+		var pe := Sala.atual.camera.position + Vector2(0, 336) - global_position
+		var x := pe.x - largura / 2.0
+		var topo := pe.y - alto
+		Traco.caixa(_placa, Rect2(x, topo, largura, alto), 8, Color("f3ead4"), 4)
 		for i in linhas.size():
-			_placa.draw_string(f, Vector2(x + 14, 116 + i * 23), linhas[i], HORIZONTAL_ALIGNMENT_LEFT, largura - 28, 18 if i == 0 else 16, Traco.TINTA if i == 0 or not linhas[i].begins_with("Risco") else Color("b3202e"))
+			_placa.draw_string(f, Vector2(x + 16, topo + 24 + i * 23), linhas[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 18 if i == 0 else 16, Traco.TINTA if i == 0 or not linhas[i].begins_with("Risco") else Color("b3202e"))
 
 
 func icone() -> String:

@@ -24,5 +24,7 @@ extends Resource
 ## Tempo de aviso antes de o golpe sair.
 @export var golpe_preparo: float = 0.55
 @export var golpe_recarga: float = 1.2
+## Impulso para a frente na hora do golpe. 0 = bate parado.
+@export var avanco: float = 0.0
 ## Rapidez para virar, em radianos por segundo. Menor = mais fácil flanquear.
 @export var giro: float = 2.4

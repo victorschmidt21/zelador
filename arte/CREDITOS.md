@@ -13,12 +13,12 @@ Obtidos no pacote npm `@nice2dev/assets-2d` 1.2.0, que registra origem e licenç
 
 Fontes: Titan One e Rubik, licença SIL Open Font (em `fontes/`).
 
-O resto foi desenhado para este jogo: sala, porta, personagens, letreiro, ícones e interface. Os programas que pintaram a arte estão em `como_foi_feita/`. Para refazer:
+O resto foi desenhado para este jogo: salas, andares, objetos, porta, personagens, letreiro, ícones e interface. Os programas que pintaram a arte estão em `como_foi_feita/`. Para refazer:
 
 ```
 npm pack @nice2dev/assets-2d@1.2.0    (e extrair)
 pip install numpy opencv-python cairocffi
-TEXTURAS=<pasta extraída>/package/files/  SAIDA=saida  python sala.py    (depois menu.py, ui.py, fase3.py e personagens.py)
+TEXTURAS=<pasta extraída>/package/files/  SAIDA=saida  python sala.py    (depois menu.py, ui.py, fase3.py, personagens.py, pecas.py, quarto.py, andares.py, objetos.py e ronda.py)
 ```
 
 As fontes Titan One e Rubik precisam estar instaladas no sistema.

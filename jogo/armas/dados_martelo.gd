@@ -10,7 +10,7 @@ extends Resource
 @export var familia := &"martelo"
 
 @export_group("Arremesso")
-@export var dano: float = 24.0
+@export var dano: float = 30.0
 @export var velocidade: float = 720.0
 ## Velocidade somada com a carga completa.
 @export var velocidade_carga: float = 430.0
@@ -24,7 +24,7 @@ extends Resource
 @export var quique_na_parede: float = 0.72
 
 @export_group("Volta")
-@export var dano_volta: float = 22.0
+@export var dano_volta: float = 28.0
 @export var volta_velocidade_inicial: float = 500.0
 @export var volta_aceleracao: float = 2300.0
 @export var volta_velocidade_maxima: float = 1500.0

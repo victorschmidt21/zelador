@@ -7,6 +7,10 @@ extends Resource
 @export var roteiro: PackedStringArray
 ## Chance de uma das portas da escolha levar a uma sala sem luta.
 @export var chance_de_sala_calma := 0.85
+## Chance de uma porta com melhoria nas salas de escolha.
+@export var chance_de_melhoria := 0.32
+## Chance de a porta de risco valer duas melhorias.
+@export var chance_de_dupla := 0.3
 @export var cura_do_bebedouro := 3
 @export var cura_do_chefe := 2
 @export var limite_de_pecas := 9
@@ -29,5 +33,6 @@ extends Resource
 @export var aumento_por_compra := 4
 @export var trocar_etiquetas := 4
 @export var acertos_para_gorjeta := 3
+@export var chance_de_gorjeta := 0.3
 @export var gorjeta_vip := 3
 @export var gorjeta_chefe := 12

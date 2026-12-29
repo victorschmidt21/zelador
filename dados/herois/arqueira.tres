@@ -6,10 +6,11 @@
 script = ExtResource("1_xuw1r")
 nome = "Arqueira"
 plural = "Arqueiras"
-vida = 30.0
-velocidade = 90.0
+vida = 36.0
+velocidade = 112.0
 raio = 18.0
-golpe_preparo = 0.85
-golpe_recarga = 1.7
+golpe_preparo = 0.72
+golpe_recarga = 1.35
 custo = 3
 desde = 1
+vida_por_invasao = 0.26

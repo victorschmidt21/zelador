@@ -20,7 +20,7 @@ const NOMES := {
 	"fiscal": ["Dona Norma"],
 	"galante": ["Sir Galante"],
 }
-const HEROIS_POR_VIDA := 6
+const HEROIS_POR_VIDA := 30
 
 ## Andar da ronda e sala dentro dele, contando do zero.
 var andar := 0
@@ -251,20 +251,20 @@ func sortear_portas() -> Array[Dictionary]:
 		return lista
 	match run.roteiro[mini(passo + 1, run.roteiro.size() - 1)]:
 		"chefe":
-			lista.append(_com_planta({tipo = "chefe", chefe = String(dados_andar().chefe), premio = "dupla", risco = "", grupos = [String(dados_andar().chefe)]}))
+			lista.append(_com_planta({tipo = "chefe", chefe = String(dados_andar().chefe), premio = "melhoria", risco = "", grupos = [String(dados_andar().chefe)]}))
 		"copa":
 			lista.append(_com_planta({tipo = "copa", premio = "", risco = ""}))
 			lista.append(_com_planta({tipo = "enfermaria", premio = "", risco = ""}))
 		"luta":
-			var premios := _premios(2)
+			var premios := _premios(2, false)
 			lista.append(criar_luta(premios[0], ""))
 			lista.append(criar_luta(premios[1], ""))
 			if nivel >= 2 or randf() < 0.5:
-				lista.append(criar_luta("dupla", _risco()))
+				lista.append(criar_luta("dupla" if randf() < run.chance_de_dupla else _premios(3, false)[-1], _risco()))
 		_:
-			var premios := _premios(2)
+			var premios := _premios(2, false)
 			lista.append(criar_luta(premios[0], ""))
-			lista.append(criar_luta("dupla" if premios[1] == "melhoria" else premios[1], _risco()))
+			lista.append(criar_luta("dupla" if randf() < run.chance_de_dupla else premios[1], _risco()))
 			# Uma porta calma por escolha, sem repetir no mesmo andar.
 			var livres := CALMAS.filter(func(c: String) -> bool: return c not in calmas_do_andar and (c != "copa" or gorjetas >= 8) and (c != "enfermaria" or vida < vida_maxima) and (c != "almoxarifado" or pecas.size() < run.limite_de_pecas))
 			if livres.is_empty() or randf() > run.chance_de_sala_calma:
@@ -274,11 +274,13 @@ func sortear_portas() -> Array[Dictionary]:
 	return lista
 
 
-## Prêmios diferentes; a melhoria está sempre entre eles.
-func _premios(n: int) -> Array:
+## Prêmios diferentes. A melhoria aparece em parte das vezes: escolher outra coisa também é jogo.
+func _premios(n: int, sempre := true) -> Array:
 	var outros := ["peca", "gorjeta", "reforma", "cafe", "coracao", "vales"].filter(func(b: String) -> bool: return _serve(b))
 	outros.shuffle()
-	return (["melhoria"] + outros).slice(0, n)
+	if sempre or randf() < run.chance_de_melhoria:
+		outros.push_front("melhoria")
+	return outros.slice(0, n)
 
 
 func _serve(b: String) -> bool:
@@ -325,7 +327,7 @@ func _com_planta(d: Dictionary) -> Dictionary:
 func descrever_porta(d: Dictionary) -> PackedStringArray:
 	match d.tipo:
 		"escada": return ["Escada", "Sobe para: %s" % dados_andar(andar + 1).nome]
-		"chefe": return [(load("res://dados/herois/%s.tres" % d.chefe) as DadosHeroi).nome, "Chefe do andar. Rende duas melhorias e 2 corações."]
+		"chefe": return [(load("res://dados/herois/%s.tres" % d.chefe) as DadosHeroi).nome, "Chefe do andar. Rende uma melhoria e %d corações." % run.cura_do_chefe]
 		"copa": return ["Copa", "Sem luta. A máquina vende café, reforma e surpresa."]
 		"enfermaria": return ["Enfermaria", "Sem luta. O bebedouro recupera %d corações." % run.cura_do_bebedouro]
 		"almoxarifado": return ["Almoxarifado", "Sem luta. Escolha uma peça nova."]
@@ -475,7 +477,7 @@ func sortear_melhorias(n := 3) -> Array[DadosMelhoria]:
 	duplas.shuffle()
 	var lista := livres.slice(0, n)
 	# Combinação liberada quase sempre aparece: é o prêmio de quem planejou.
-	if not duplas.is_empty() and randf() < 0.8:
+	if not duplas.is_empty() and (lista.is_empty() or randf() < 0.8):
 		if lista.size() == n:
 			lista.pop_back()
 		lista.append(duplas[0])

@@ -6,3 +6,7 @@
 script = ExtResource("1")
 roteiro = PackedStringArray("luta", "escolha", "escolha", "luta", "escolha", "copa", "chefe")
 periculosidade = PackedStringArray("Heróis com 12% mais vida.", "Aparecem mais portas com risco.", "Tudo na máquina custa 50% mais.", "Os chefes ficam 20% mais rápidos.", "Os grupos entram com menos espera.", "Você começa com um coração a menos.")
+maior_grupo = 8
+restantes_para_proximo = 2
+espera_maxima = 13.0
+aumento_por_compra = 5

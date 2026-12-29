@@ -6,9 +6,10 @@
 script = ExtResource("1_0263m")
 nome = "Clériga"
 plural = "Clérigas"
-vida = 40.0
-velocidade = 78.0
+vida = 46.0
+velocidade = 96.0
 raio = 19.0
 golpe_recarga = 2.3
 custo = 3
 desde = 1
+vida_por_invasao = 0.26

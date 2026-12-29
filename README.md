@@ -1,6 +1,6 @@
 # O Zelador
 
-- `pronto/O Zelador.exe`: o jogo pronto, sem precisar da Godot.
+- `pronto/O Zelador.exe`: o jogo pronto, sem precisar da Godot. Não vai para o GitHub, porque passa do limite de 100 MB; gere pela Godot em Projeto > Exportar.
 - `jogar.bat`: abre o jogo a partir do projeto. Use este depois de mudar alguma coisa.
 - `abrir-na-godot.bat`: abre o projeto no editor. F5 roda o jogo.
 - `testar.bat`: roda os testes das regras.
@@ -14,15 +14,25 @@ O jogo troca sozinho entre teclado e controle, conforme o que você usar.
 | --- | --- | --- | --- |
 | Andar | WASD ou setas | Analógico esquerdo | Analógico esquerdo |
 | Mirar | Mouse | Analógico direito | Analógico direito |
-| Arremessar (segure para carregar) | Clique esquerdo | RT, RB ou X | R2, R1 ou Quadrado |
+| Usar a arma (no martelo, segure para carregar) | Clique esquerdo | RT, RB ou X | R2, R1 ou Quadrado |
 | Vassourada, sem o martelo | Clique esquerdo | RT, RB ou X | R2, R1 ou Quadrado |
-| Chamar o martelo | Clique direito ou E | LT ou LB | L2 ou L1 |
+| Segundo golpe da arma (no martelo, chamar de volta) | Clique direito ou E | LT ou LB | L2 ou L1 |
 | Esquivar | Espaço | A ou B | Cruz ou Círculo |
 | Pausar | Esc | Menu | Options |
 | Pegar e soltar peça | Clique ou arraste | A; B cancela | Cruz; Círculo cancela |
-| Abrir a porta | Enter ou o botão | Y | Triângulo |
-| Abrir a máquina | M ou o botão | X | Quadrado |
+| Arrumar as peças antes da luta, e terminar | Enter ou Tab | Y | Triângulo |
+| Pegar prêmio, usar máquina, passar pela porta | Encoste | Encoste | Encoste |
 | Guerreiros no treino | 1 a 4 | Direcional | Direcional |
+
+## As armas
+Escolha no painel do quartinho.
+
+| Arma | Botão principal | Segundo botão |
+| --- | --- | --- |
+| Martelo (cinco) | Arremessa | Chama de volta, acertando no caminho |
+| Rodo de Aço | Sequência de três golpes; segurar repete | Investida que leva todo mundo na frente |
+| Pregadora | Atira até esvaziar o pente | O ímã traz todos os pregos de volta, e recarrega |
+| Desentupidor | Gruda no herói; de novo, arremessa para onde você mira | Puxa você até a ventosa |
 
 Sem mexer no analógico direito, a mira segue o movimento. Volumes, tela cheia (F11), tremor, clarões e vibração ficam em Opções, na capa e na pausa.
 
@@ -34,19 +44,21 @@ Abra os arquivos de `dados/` no editor e mude os valores no Inspetor.
 | A sensação do martelo | `dados/martelo.tres` |
 | Vida, velocidade, esquiva e vassoura | `dados/zelador.tres` |
 | Ajuda de mira no controle | `mira_assistida` em `dados/zelador.tres` (0 desliga) |
-| Os outros martelos | `dados/martelos/` |
+| As outras armas | `dados/martelos/` |
 | Memorandos, móveis e feitos | `dados/memorandos/`, `dados/moveis/` e `dados/feitos/` |
 | Um herói | `dados/herois/` |
 | Uma peça | `dados/pecas/` |
-| Tamanho das invasões, preços e cartões-postais | `dados/run.tres` |
-| Turmas do mural | `dados/temas/` |
-| Riscos e prêmios do mural | `dados/condicoes/` e `dados/bonus/` |
+| Ordem das salas, cura e preços | `dados/run.tres` |
+| Quantidade de heróis, luz e chefe de cada andar | `dados/andares/` |
+| O desenho de uma sala | `dados/plantas/`, em letras; a legenda está em `jogo/mapa/dados_planta.gd` |
+| Turmas | `dados/temas/` |
+| Riscos e prêmios das portas | `dados/condicoes/` e `dados/bonus/` |
 | Ocorrências | `dados/ocorrencias/` |
-| A primeira invasão e os chefes | `dados/invasoes/` |
+| Um chefe: vida, pausas e golpes | `dados/herois/`, em `numeros` |
 | A força ou o texto de uma melhoria | `dados/melhorias/` |
 
 Esses arquivos só guardam o que for diferente do padrão, por isso alguns parecem vazios num editor de texto.
 
-O jogo salva sozinho no começo de cada preparação. O progresso do quartinho fica à parte; o `.exe` e o projeto usam o mesmo. As versões anteriores do projeto ficam em `versoes/`.
+O jogo salva sozinho ao entrar em cada sala. O progresso do quartinho fica à parte; o `.exe` e o projeto usam o mesmo. O histórico está em https://github.com/victorschmidt21/zelador.
 
 As regras e decisões do projeto estão em `CLAUDE.md`.

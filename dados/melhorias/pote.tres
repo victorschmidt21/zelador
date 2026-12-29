@@ -7,5 +7,5 @@ script = ExtResource("1")
 id = &"pote"
 categoria = "Regra da casa"
 nome = "Pote de gorjeta"
-descricao = "Cada herói expulso deixa 1 gorjeta a mais."
+descricao = "Os heróis deixam gorjeta o dobro das vezes."
 valor = 1.0

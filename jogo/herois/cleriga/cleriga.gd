@@ -19,7 +19,7 @@ func _agir(dt: float) -> void:
 		curando.vida = minf(curando.vida_maxima, curando.vida + ritmo * dt)
 	elif _recarga <= 0.0 and ate.length() < 560.0 and vendo():
 		_recarga = d.golpe_recarga
-		Projetil.disparar(Projetil.Tipo.LUZ, global_position + Vector2(0, -8), ate.normalized() * d.luz_velocidade)
+		Projetil.disparar(Projetil.Tipo.LUZ, global_position + Vector2(0, -8), (ate + alvo.velocity * 0.35).normalized() * d.luz_velocidade)
 		Som.tocar(&"luz")
 	if ate.length() < d.distancia_segura:
 		afastar_de(alvo.global_position)

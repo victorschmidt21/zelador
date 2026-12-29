@@ -53,6 +53,7 @@ var _tempo_grupo := 0.0
 var _espera := 0.0
 var _alguem_fugiu := false
 var _na_sala := 0.0
+var _anotar := 0.0
 var _camera_solta := true
 var _saidas_prontas := false
 var _goteira := Goteira.new()
@@ -631,6 +632,10 @@ func _encerrar() -> void:
 # --- luta
 
 func _physics_process(dt: float) -> void:
+	_anotar -= dt
+	if _anotar <= 0.0 and estado in [Estado.LUTA, Estado.EXPLORAR]:
+		_anotar = 0.4
+		_anotar_estorvos()
 	if estado == Estado.EXPLORAR and luta_pendente and entrada_automatica:
 		_na_sala += dt
 		if _na_sala > ESPERA_DA_LUTA or zelador.global_position.distance_to(mapa.entrada) > DISTANCIA_DA_ENTRADA or not zelador.arma.na_mao():
@@ -664,6 +669,19 @@ func _physics_process(dt: float) -> void:
 		_espera -= dt
 		if _espera <= 0.0:
 			_vencer()
+
+
+func _anotar_estorvos() -> void:
+	var lista := []
+	for p: Peca in get_tree().get_nodes_in_group(&"pecas"):
+		if not p.dados.rasteira and not (p is Estatua and p.tombada):
+			lista.append([p.global_position, p.dados.raio])
+	for o: Objeto in get_tree().get_nodes_in_group(&"objetos"):
+		if not o.rasteiro and o is not Obstaculo:
+			lista.append([o.global_position, o.raio])
+	for m: Movel in get_tree().get_nodes_in_group(&"moveis_da_sala"):
+		lista.append([m.global_position, 28.0])
+	mapa.anotar_estorvos(lista)
 
 
 func _trocar_duas_pecas() -> void:
@@ -770,17 +788,16 @@ func _ao_expulsar(h: Heroi) -> void:
 		Efeitos.impacto(0.12, 12)
 
 
-## Uma por herói, mais uma por armadilha e uma por arremesso caprichado.
+## Nem todo herói deixa gorjeta. Armadilha e boas sequências ajudam.
 func _dar_gorjeta(h: Heroi) -> void:
 	var run := Turno.run
-	var n := run.gorjeta_chefe if h.dados.chefe else 1
-	if h.saiu_por_armadilha:
-		n += 1
-	if zelador.arma.combo >= run.acertos_para_gorjeta:
-		n += 1
+	var chance := run.chance_de_gorjeta * (2.0 if Turno.tem(&"pote") else 1.0)
+	var n := run.gorjeta_chefe if h.dados.chefe else int(randf() < chance)
+	# Armadilha e sequência caprichada tentam a sorte de novo.
+	n += int(h.saiu_por_armadilha and randf() < chance)
+	n += int(zelador.arma.combo >= run.acertos_para_gorjeta and randf() < chance)
 	if h.vip:
 		n += run.gorjeta_vip
-	n += int(Turno.valor(&"pote", 0.0))
 	n *= int(Turno.memo(&"energia", 1.0))
 	Turno.gorjetas += n
 	var perto: Array = get_tree().get_nodes_in_group(&"herois") if Turno.tem(&"bolada") else []

@@ -8,14 +8,14 @@ extends DadosMartelo
 @export var segura := 3.5
 
 @export_group("Arremesso")
-@export var arremesso := 1050.0
+@export var arremesso := 920.0
 ## Dano no herói arremessado e em quem ele atropela.
-@export var dano_do_arremesso := 16.0
-@export var dano_do_atropelo := 26.0
+@export var dano_do_arremesso := 12.0
+@export var dano_do_atropelo := 11.0
 ## Chefe não voa: a ventosa sai com um estalo.
-@export var dano_do_estalo := 24.0
+@export var dano_do_estalo := 15.0
 
 @export_group("Puxão")
 @export var puxao_rapidez := 1150.0
-@export var puxao_dano := 20.0
-@export var recarga := 0.45
+@export var puxao_dano := 13.0
+@export var recarga := 0.6

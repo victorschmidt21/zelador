@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 id = &"primeira"
-categoria = "Martelo"
+categoria = "Arma"
 nome = "Boas-vindas"
 descricao = "Bate 60% mais forte em herói que ainda não apanhou."
 valor = 1.6

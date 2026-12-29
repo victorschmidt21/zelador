@@ -18,7 +18,8 @@ func _agir(dt: float) -> void:
 	if mirando > 0.0:
 		mirando -= dt
 		if mirando > TRAVA_DA_MIRA:
-			frente = ate.angle()
+			# Mira um pouco à frente de quem corre.
+			frente = (ate + alvo.velocity * minf(0.5, ate.length() / d.flecha_velocidade) * 0.7).angle()
 		if mirando <= 0.0:
 			_recarga = d.golpe_recarga + randf() * 0.6
 			var dir := Vector2.from_angle(frente)

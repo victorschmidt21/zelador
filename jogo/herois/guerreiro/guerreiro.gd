@@ -10,19 +10,23 @@ var preparando := 0.0
 var sem_escudo := false
 var golpeando := 0.0
 var _recarga := 1.0
+var _acertou := false
 
 
 func _agir(dt: float) -> void:
 	golpeando -= dt
 	_recarga -= dt
 	var ate := alvo.global_position - global_position
+	if golpeando > 0.0:
+		_cortar(ate)
+		return
 	virar_para(ate.angle(), dt)
 	if preparando > 0.0:
 		preparando -= dt
 		if preparando <= 0.0:
 			_golpear(ate)
 	elif ate.length() > dados.golpe_distancia:
-		andar_ate(alvo.global_position)
+		andar_ate(na_frente())
 	elif _recarga <= 0.0:
 		preparando = dados.golpe_preparo
 		frente = ate.angle()
@@ -30,9 +34,17 @@ func _agir(dt: float) -> void:
 
 func _golpear(ate: Vector2) -> void:
 	_recarga = dados.golpe_recarga
-	golpeando = 0.15
+	golpeando = 0.18
+	_acertou = false
+	# Dá um passo no golpe: recuar em linha reta não basta, é preciso sair do lado.
+	empurrao += Vector2.from_angle(frente) * dados.avanco
 	Som.tocar(&"golpe")
-	if ate.length() < dados.golpe_alcance and absf(Vector2.from_angle(frente).angle_to(ate)) < 1.0:
+	_cortar(ate)
+
+
+func _cortar(ate: Vector2) -> void:
+	if not _acertou and ate.length() < dados.golpe_alcance and absf(Vector2.from_angle(frente).angle_to(ate)) < 1.0:
+		_acertou = true
 		alvo.apanhar(global_position)
 
 

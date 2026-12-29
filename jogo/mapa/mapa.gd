@@ -27,6 +27,9 @@ var _malha := AStarGrid2D.new()
 var _corpo := StaticBody2D.new()
 var _desenho := MapaDesenho.new()
 var _livres: Array[Vector2] = []
+## Peças e caixotes no caminho: [centro, raio]. Quem anda desvia deles.
+var _estorvos: Array = []
+var _pesados: Array[Vector2i] = []
 
 
 func _ready() -> void:
@@ -71,6 +74,8 @@ func montar(planta: DadosPlanta, novo_andar: DadosAndar, espelhada := false, sem
 	chegadas.clear()
 	vagas.clear()
 	_livres.clear()
+	_estorvos = []
+	_pesados.clear()
 	maquina = Vector2.INF
 	bebedouro = Vector2.INF
 	papel = Vector2.INF
@@ -217,6 +222,35 @@ func livre(p: Vector2, raio: float) -> bool:
 	return true
 
 
+## Anota o que está no chão da sala agora. A Sala chama de tempos em tempos.
+func anotar_estorvos(lista: Array) -> void:
+	_estorvos = lista
+	for c in _pesados:
+		_malha.set_point_weight_scale(c, 1.0)
+	_pesados.clear()
+	for e: Array in lista:
+		var meio_: Vector2 = e[0]
+		var r := int(ceilf(float(e[1]) / PASSO))
+		var c0 := Vector2i((meio_ / PASSO).floor())
+		for y in range(-r, r + 1):
+			for x in range(-r, r + 1):
+				var c := c0 + Vector2i(x, y)
+				if _malha.region.has_point(c) and not _malha.is_point_solid(c) and _malha.get_point_position(c).distance_to(meio_) < float(e[1]) + 14.0:
+					_malha.set_point_weight_scale(c, 14.0)
+					_pesados.append(c)
+
+
+func _estorvado(a: Vector2, b: Vector2, folga: float) -> bool:
+	for e: Array in _estorvos:
+		var p: Vector2 = e[0]
+		var r: float = float(e[1]) + folga * 0.6
+		if a.distance_squared_to(p) < r * r or b.distance_squared_to(p) < r * r:
+			continue
+		if Geometry2D.get_closest_point_to_segment(p, a, b).distance_squared_to(p) < r * r:
+			return true
+	return false
+
+
 ## Dá para ir em linha reta, sem parede no meio?
 func visao(a: Vector2, b: Vector2, folga := 0.0) -> bool:
 	var ate := b - a
@@ -231,14 +265,14 @@ func visao(a: Vector2, b: Vector2, folga := 0.0) -> bool:
 
 ## Para onde andar agora para chegar lá, desviando das paredes.
 func rumo(de: Vector2, ate: Vector2, folga := 14.0) -> Vector2:
-	if visao(de, ate, folga):
+	if visao(de, ate, folga) and not _estorvado(de, ate, folga):
 		return ate
 	var caminho := _malha.get_point_path(_mais_perto(de), _mais_perto(ate), true)
 	if caminho.size() < 2:
 		return ate
 	var melhor := caminho[1]
 	for i in range(2, mini(caminho.size(), 14)):
-		if not visao(de, caminho[i], folga):
+		if not visao(de, caminho[i], folga) or _estorvado(de, caminho[i], folga):
 			break
 		melhor = caminho[i]
 	return melhor

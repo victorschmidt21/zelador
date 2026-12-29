@@ -6,7 +6,7 @@
 script = ExtResource("1")
 nome = "Sir Galante"
 plural = "Sir Galantes"
-vida = 3500.0
+vida = 4700.0
 velocidade = 128.0
 raio = 32.0
 leveza = 0.18
@@ -15,10 +15,10 @@ giro = 7.0
 golpe_distancia = 120.0
 chefe = true
 fases_em = PackedFloat32Array(0.7, 0.35)
-pausa = PackedFloat32Array(0.8, 0.55, 0.35)
+pausa = PackedFloat32Array(0.65, 0.42, 0.25)
 falas = PackedStringArray("Fãs, comigo!", "ESTE É O MEU MELHOR ÂNGULO!")
 numeros = {
-"investida_preparo": 0.72,
+"investida_preparo": 0.62,
 "investida_rapidez": 860.0,
 "investida_tempo": 1.0,
 "investida_largura": 62.0,
@@ -27,7 +27,7 @@ numeros = {
 "salto_raio": 125.0,
 "salto_estrelas": 12,
 "corte_raio": 170.0,
-"corte_aviso": 0.42,
+"corte_aviso": 0.38,
 "rosas_quantas": 9,
 "rosas_aviso": 1.0,
 "rosas_raio": 66.0,

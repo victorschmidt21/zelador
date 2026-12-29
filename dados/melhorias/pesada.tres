@@ -8,3 +8,4 @@ id = &"pesada"
 nome = "Cabeça de chumbo"
 descricao = "Sua arma causa 40% mais dano."
 valor = 1.4
+categoria = "Arma"

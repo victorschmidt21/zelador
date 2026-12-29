@@ -6,7 +6,15 @@
 script = ExtResource("1_qsfsv")
 nome = "Guerreiro"
 plural = "Guerreiros"
-vida = 62.0
+vida = 72.0
 raio = 23.0
 custo = 3
 desde = 0
+velocidade = 108.0
+vida_por_invasao = 0.26
+golpe_preparo = 0.46
+golpe_recarga = 0.95
+giro = 2.8
+avanco = 560.0
+golpe_distancia = 82.0
+golpe_alcance = 80.0

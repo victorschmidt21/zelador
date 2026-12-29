@@ -4,10 +4,12 @@ extends Node2D
 
 var id := &"melhoria"
 var _t := 0.0
+var _icone: Texture2D
 
 
 func _ready() -> void:
 	add_to_group(&"premios")
+	_icone = load("res://arte/ui/icone_bonus_%s.png" % id)
 	add_child(Luz.criar(Color("ffd98a"), 1.1, 360.0, 0.05))
 	Efeitos.anel(position, 90.0, Traco.AMARELO, 0.45)
 	Efeitos.faiscas(position, 18, Traco.AMARELO, 260.0)
@@ -34,4 +36,4 @@ func _draw() -> void:
 		draw_line(Vector2(0, y) + Vector2.from_angle(a) * 36, Vector2(0, y) + Vector2.from_angle(a) * 48, Color(1, 0.88, 0.5, 0.8), 4, true)
 	draw_circle(Vector2(0, y), 33 * e, Traco.TINTA, true, -1, true)
 	draw_circle(Vector2(0, y), 29 * e, Color("fff4da"), true, -1, true)
-	draw_texture_rect(load("res://arte/ui/icone_bonus_%s.png" % id), Rect2(Vector2(-23, y - 23) * e, Vector2(46, 46) * e) if e >= 1.0 else Rect2(-23 * e, y - 23 * e, 46 * e, 46 * e), false)
+	draw_texture_rect(_icone, Rect2(-23 * e, y - 23 * e, 46 * e, 46 * e), false)

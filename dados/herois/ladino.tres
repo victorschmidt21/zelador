@@ -6,11 +6,12 @@
 script = ExtResource("1_1rupo")
 nome = "Ladino"
 plural = "Ladinos"
-vida = 32.0
-velocidade = 145.0
+vida = 38.0
+velocidade = 180.0
 raio = 18.0
 golpe_distancia = 105.0
-golpe_preparo = 0.38
-golpe_recarga = 1.5
+golpe_preparo = 0.32
+golpe_recarga = 1.1
 custo = 2
 desde = 0
+vida_por_invasao = 0.26

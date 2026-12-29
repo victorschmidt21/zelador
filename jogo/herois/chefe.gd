@@ -42,8 +42,10 @@ func _andar(ate: Vector2, _dt: float) -> void:
 		andar_ate(alvo.global_position)
 
 
+## Um número do golpe. Avisos encurtam um pouco a cada fase.
 func n(nome: String) -> float:
-	return float(d.numeros[nome])
+	var v := float(d.numeros[nome])
+	return v * (1.0 - 0.07 * fase) if nome.ends_with("_aviso") or nome.ends_with("_preparo") or nome.ends_with("_mira") else v
 
 
 func fases() -> Array:

@@ -7,4 +7,4 @@ script = ExtResource("1_inore")
 id = &"extra"
 categoria = "Regra da casa"
 nome = "Hora extra"
-descricao = "A cada 6 heróis expulsos, recupera 1 coração."
+descricao = "A cada 30 heróis expulsos, recupera 1 coração."

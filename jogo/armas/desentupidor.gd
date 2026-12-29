@@ -111,7 +111,7 @@ func _physics_process(dt: float) -> void:
 			ventosa = ventosa.move_toward(dono.global_position + Vector2(0, -8), (900.0 + _voltou_de * 2600.0) * dt)
 			if ventosa.distance_to(dono.global_position) < 30.0:
 				estado = Estado.MAO
-				_recarga = d.recarga * 0.4
+				_recarga = d.recarga * 0.5
 				Som.tocar(&"pegar", 0.0, 1.2)
 	if _puxando > 0.0:
 		_puxando -= dt
@@ -152,7 +152,7 @@ func _grudar(h: Heroi) -> void:
 	if h is Guerreiro and (h as Guerreiro).perder_escudo():
 		Efeitos.texto(h.global_position + Vector2(0, -70), "Lá se foi o escudo!", Traco.AMARELO, 20)
 	ferir(h, _v.normalized(), d.dano, d.empurrao)
-	h.atordoar(0.35)
+	h.atordoar(0.25)
 
 
 ## O herói vira bola de demolição na direção da mira.

@@ -61,6 +61,8 @@ var _rumo := Vector2.INF
 var _destino := Vector2.INF
 var _reto := true
 var _frio := 0.0
+var _vez := randi() % 3
+var _afasta := Vector2.ZERO
 
 var _queimando := 0.0
 var _proxima_queimadura := 0.0
@@ -156,6 +158,8 @@ func _physics_process(dt: float) -> void:
 		pass
 	else:
 		var pressa := (_ritmo if _animado > 0.0 else 1.0) * (1.0 if dados.chefe else Turno.regra(&"pressa", 1.0))
+		# A cada andar, uma turma mais disposta.
+		pressa *= 1.0 + 0.05 * Turno.andar
 		if Turno.memorando == &"rush":
 			pressa *= 1.2
 		if dados.chefe and Turno.nivel >= 4:
@@ -199,7 +203,7 @@ func virar_bola(v: Vector2, dano: float, elastico := 0.0) -> void:
 	_bola = 0.7
 	_bola_dano = dano
 	_elastico = elastico
-	atordoado = maxf(atordoado, 0.7)
+	atordoado = maxf(atordoado, 0.5)
 	_interromper()
 
 
@@ -277,6 +281,8 @@ func _queimar(dt: float) -> void:
 
 
 func _na_chapa() -> bool:
+	if Sala.atual.mapa.andar.perigo != &"chapa":
+		return false
 	for o: Objeto in get_tree().get_nodes_in_group(&"objetos"):
 		if o is Chapa and altura < 5.0 and (o as Chapa).queima(global_position):
 			return true
@@ -370,6 +376,13 @@ func andar_ate(p: Vector2, rapidez := dados.velocidade) -> void:
 	passo += get_physics_process_delta_time() * rapidez * 0.09
 
 
+## Para onde o zelador vai estar daqui a pouco: quem persegue corta caminho.
+func na_frente(quanto := 0.45) -> Vector2:
+	var longe := global_position.distance_to(alvo.global_position)
+	var p := alvo.global_position + alvo.velocity * minf(quanto, longe / 400.0)
+	return p if not Sala.atual.mapa.solido(p) else alvo.global_position
+
+
 ## Enxerga o zelador, sem parede no meio?
 func vendo() -> bool:
 	return Sala.atual.mapa.visao(global_position, alvo.global_position)
@@ -389,11 +402,16 @@ func virar_para(angulo: float, dt: float) -> void:
 	frente = rotate_toward(frente, angulo, dados.giro * dt)
 
 
+## Refeito a cada três quadros, em rodízio: com a sala cheia, é a conta mais cara.
 func _afastar_dos_outros() -> Vector2:
+	_vez = (_vez + 1) % 3
+	if _vez != 0:
+		return _afasta
 	var soma := Vector2.ZERO
 	for o: Heroi in get_tree().get_nodes_in_group(&"herois"):
 		var ate := global_position - o.global_position
 		var folga := (raio + o.raio) * 0.85 - ate.length()
 		if o != self and folga > 0.0:
 			soma += ate.normalized() * folga * 12.0
+	_afasta = soma
 	return soma

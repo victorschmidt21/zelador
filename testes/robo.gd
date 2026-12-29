@@ -16,6 +16,7 @@ var _desvio := Vector2.ZERO
 var _tempo_desvio := 0.0
 var _golpes := 0
 var _vida := 0
+var _na_porta := 0
 
 
 func _ready() -> void:
@@ -144,13 +145,6 @@ func _andar_para(p: Vector2) -> void:
 	var z := _sala.zelador
 	var de := z.global_position
 	var dir := de.direction_to(_sala.mapa.rumo(de, p, 20.0))
-	# Contorna peças e caixotes no caminho.
-	for o: Node2D in get_tree().get_nodes_in_group(&"pecas") + get_tree().get_nodes_in_group(&"objetos"):
-		if (o is Objeto and (o as Objeto).rasteiro) or o.global_position.distance_to(p) < 30.0 or de.distance_to(p) < 70.0:
-			continue
-		var ate := o.global_position - de
-		if ate.length() < 95.0 and dir.dot(ate.normalized()) > 0.45:
-			dir += ate.normalized().orthogonal() * (1.0 if ate.cross(dir) < 0.0 else -1.0) * (1.6 - ate.length() / 95.0)
 	z.direcao = dir.normalized()
 
 
@@ -187,6 +181,7 @@ func _explorar() -> void:
 		_andar_para((premios[0] as Node2D).global_position)
 		return
 	if _sala.luta_pendente:
+		_na_porta = 0
 		_andar_para(_sala.mapa.premio)
 		return
 	var portas := get_tree().get_nodes_in_group(&"saidas").filter(func(s: Saida) -> bool: return s.aberta)
@@ -196,6 +191,11 @@ func _explorar() -> void:
 	# Com pouca vida, procura cura; senão, a primeira melhoria.
 	portas.sort_custom(func(a: Saida, b: Saida) -> bool: return _nota(a.destino) > _nota(b.destino))
 	var s: Saida = portas[0]
+	# Preso atrás de uma peça por tempo demais: não é isso que o robô mede.
+	_na_porta += 1
+	if _na_porta > 1500:
+		_na_porta = 0
+		z.global_position = s.global_position + Vector2(0, 30)
 	_andar_para(s.global_position + Vector2(0, 16))
 
 
@@ -305,6 +305,11 @@ func _mover(dt: float, h: Heroi) -> void:
 	if _pensar > 0.0:
 		return
 	_pensar = 0.05 + (1.0 - _habilidade) * 0.16
+	# Gente se distrai: às vezes segue como estava por mais um instante.
+	if randf() < (1.0 - _habilidade) * 0.45:
+		_pensar = 0.28
+		return
+	var percebe := 0.22 + (1.0 - _habilidade) * 0.45
 	var de := z.global_position
 	var longe := 85.0 if z.arma is Rodo else 290.0
 	var alvo := _sala.mapa.rumo(de, h.global_position, 20.0) if h else de
@@ -329,10 +334,10 @@ func _mover(dt: float, h: Heroi) -> void:
 			if o is Brunilda and o.golpe == &"rodopio" and d < 230.0:
 				nota -= (230.0 - d) / 40.0
 		for g: Perigo in get_tree().get_nodes_in_group(&"perigos"):
-			if g.dentro(p, 16.0):
+			if g._t > percebe and g.dentro(p, 16.0):
 				nota -= 3.0 * _habilidade + (1.5 if g.falta() < 0.5 else 0.0)
 		for q: Projetil in get_tree().get_nodes_in_group(&"projeteis"):
-			if not q.rebatido:
+			if not q.rebatido and q._t > percebe * 0.7:
 				var ate := p - q.position
 				var t := clampf(ate.dot(q.velocidade) / maxf(1.0, q.velocidade.length_squared()), 0.0, 0.7)
 				var perto := p.distance_to(q.position + q.velocidade * t)

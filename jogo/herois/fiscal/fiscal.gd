@@ -51,7 +51,7 @@ func _agir(dt: float) -> void:
 func _comecar(g: StringName) -> void:
 	match g:
 		&"carimbos":
-			_faltam = 4 + fase * 2
+			_faltam = 5 + fase * 2
 			tempo = 0.25
 		&"multa":
 			_faltam = 1 + int(fase >= 1)
@@ -136,7 +136,7 @@ func _carimbar(p: Vector2) -> void:
 
 ## Fileiras de carimbos que avançam pela sala, uma batida atrás da outra.
 func _marchar() -> void:
-	var linhas := 1 + fase
+	var linhas := 2 + fase
 	for l in linhas:
 		var a := frente + (l - (linhas - 1) / 2.0) * 0.55
 		var dir := Vector2.from_angle(a)

@@ -109,7 +109,7 @@ func _montar() -> void:
 
 ## Onde cada arma pende no painel.
 func _gancho(i: int) -> Vector2:
-	return Vector2(78.0 + i * (360.0 / (Perfil.MARTELOS.size() - 1)), 98)
+	return Vector2(80.0 + i * 51.0 if i < 5 else 334.0 + (i - 5) * 52.0, 98)
 
 
 func _objeto(nome: String, r: Rect2, arte: String, f: Callable) -> Button:
@@ -341,7 +341,7 @@ func _pendurada(i: int, id: StringName, balanco: float) -> Transform2D:
 	var g := _gancho(i)
 	if i < 5:
 		return Transform2D(balanco, Vector2(1.12, 1.12), 0.0, g) * Transform2D(0.0, Vector2(0, 24))
-	return Transform2D(balanco + PI / 2, Vector2(1.45, 1.45) if id != &"pregadora" else Vector2(1.7, 1.7), 0.0, g + Vector2(0, 26)) * Transform2D(0.0, Vector2(10, 0))
+	return Transform2D(balanco + PI / 2, Vector2(1.25, 1.25) if id != &"pregadora" else Vector2(1.5, 1.5), 0.0, g + Vector2(0, 26)) * Transform2D(0.0, Vector2(10, 0))
 
 
 func _desenhar() -> void:

@@ -33,8 +33,8 @@ func _aviso(c: CanvasItem) -> void:
 			pts.append(Vector2.from_angle(f.frente + (i / 12.0 - 0.5) * f.n("multa_abertura")) * 330.0)
 		c.draw_colored_polygon(pts, Color(Traco.VERMELHO, 0.22))
 	elif f.golpe == &"marcha":
-		for l in 1 + f.fase:
-			var dir := Vector2.from_angle(f.frente + (l - f.fase / 2.0) * 0.55)
+		for l in 2 + f.fase:
+			var dir := Vector2.from_angle(f.frente + (l - (1 + f.fase) / 2.0) * 0.55)
 			c.draw_line(dir * 50.0, dir * 420.0, Color(Traco.VERMELHO, 0.3), 60)
 	elif f.golpe == &"interdita" and is_instance_valid(f.peca_alvo):
 		var p := f.peca_alvo.global_position - f.global_position

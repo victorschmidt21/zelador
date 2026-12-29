@@ -6,7 +6,7 @@
 script = ExtResource("1")
 nome = "Dona Norma, a Fiscal"
 plural = "Fiscais"
-vida = 2500.0
+vida = 3300.0
 velocidade = 96.0
 raio = 29.0
 leveza = 0.2
@@ -15,23 +15,23 @@ giro = 7.0
 golpe_distancia = 120.0
 chefe = true
 fases_em = PackedFloat32Array(0.66, 0.33)
-pausa = PackedFloat32Array(0.85, 0.6, 0.4)
+pausa = PackedFloat32Array(0.7, 0.5, 0.3)
 falas = PackedStringArray("Vou chamar o supervisor!", "AUDITORIA GERAL!")
 numeros = {
 "carimbo_intervalo": 0.34,
-"carimbo_queda": 0.95,
+"carimbo_queda": 0.82,
 "carimbo_raio": 78.0,
 "multa_preparo": 0.6,
 "multa_folhas": 6,
 "multa_abertura": 1.2,
-"multa_velocidade": 300.0,
+"multa_velocidade": 390.0,
 "espiral_tempo": 2.8,
-"espiral_rapidez": 235.0,
-"marcha_aviso": 0.8,
+"espiral_rapidez": 285.0,
+"marcha_aviso": 0.7,
 "marcha_passo": 0.1,
 "sumico_aviso": 0.9,
 "sumico_raio": 130.0,
 "interdicao_recarga": 11.0,
 "interdicao_tempo": 1.2,
-"auditoria_intervalo": 1.7
+"auditoria_intervalo": 1.15
 }

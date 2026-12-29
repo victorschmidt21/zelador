@@ -10,5 +10,5 @@ extends DadosMartelo
 
 @export_group("Ímã")
 ## Dano a mais ao arrancar o prego de um herói.
-@export var arrancar := 2.5
+@export var arrancar := 1.6
 @export var recarga_do_ima := 0.35
