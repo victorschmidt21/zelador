@@ -1,2 +1,2 @@
-0.8.0
-O jogo agora baixa versões novas pelo Wi-Fi, em Opções. Capa e quartinho ficaram mais leves, e dá para ver o objeto escolhido.
+0.8.1
+Versão de teste da atualização. O jogo é o mesmo: se Opções mostrar 0.8.1 depois de reabrir, funcionou.
