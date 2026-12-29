@@ -6,7 +6,7 @@
 script = ExtResource("1")
 nome = "Brunilda, a Bárbara"
 plural = "Brunildas"
-vida = 1250.0
+vida = 1060.0
 velocidade = 132.0
 raio = 31.0
 leveza = 0.2

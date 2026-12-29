@@ -5,7 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"vela"
-categoria = "Regra da casa"
 nome = "Vela de sete dias"
 descricao = "Herói expulso em chamas deixa fogo no lugar."
+espaco = &"bolso"
+setor = &"caldeira"
 valor = 3.0

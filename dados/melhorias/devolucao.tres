@@ -5,7 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"devolucao"
-categoria = "Zelador"
 nome = "Devolver ao remetente"
 descricao = "Tiro rebatido persegue um herói e causa o dobro."
+espaco = &"bolso"
+setor = &"faxina"
 valor = 2.0

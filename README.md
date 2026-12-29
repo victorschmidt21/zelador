@@ -25,16 +25,19 @@ O jogo troca sozinho entre teclado e controle, conforme o que você usar.
 | Guerreiros no treino | 1 a 4 | Direcional | Direcional |
 
 ## As armas
-Escolha no painel do quartinho.
+Escolha no painel do quartinho. Rodo, Pregadora e Desentupidor têm três modelos cada: vencer chefes com a arma libera os outros, e apertar de novo no gancho troca.
 
 | Arma | Botão principal | Segundo botão |
 | --- | --- | --- |
 | Martelo (cinco) | Arremessa | Chama de volta, acertando no caminho |
-| Rodo de Aço | Sequência de três golpes; segurar repete | Investida que leva todo mundo na frente |
-| Pregadora | Atira até esvaziar o pente | O ímã traz todos os pregos de volta, e recarrega |
+| Rodo de Aço | Golpeia; clicar quando o anel fica laranja emenda o segundo e o terceiro, que são os fortes | Gasta o balde, que enche com golpes no tempo, e leva todo mundo |
+| Pregadora | Segure para cravar pregos de longe | De perto, marretada que enterra os pregos, joga longe e recarrega |
 | Desentupidor | Gruda no herói; de novo, arremessa para onde você mira | Puxa você até a ventosa |
 
 Sem mexer no analógico direito, a mira segue o movimento. Volumes, tela cheia (F11), tremor, clarões e vibração ficam em Opções, na capa e na pausa.
+
+## Melhorias
+Três dos cinco setores ficam de plantão em cada turno. O crachá tem um lugar para golpe, segundo gesto, esquiva e peças, três bolsos, duas mudanças de oficina e uma combinação. Escolher outra melhoria para um lugar ocupado troca a antiga e mantém o nível. Veja o crachá na pausa.
 
 ## Ajustar o jogo sem programar
 Abra os arquivos de `dados/` no editor e mude os valores no Inspetor.

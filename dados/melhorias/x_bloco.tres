@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"x_bloco"
+nome = "Bloco de gelo"
+descricao = "Herói gelado e tonto leva 60% mais dano."
+espaco = &"dupla"
+valor = 1.6
+setores = PackedStringArray("frio", "obras")

@@ -5,7 +5,9 @@
 [resource]
 script = ExtResource("1")
 id = &"corrente"
-categoria = "Regra da casa"
 nome = "Peças sindicalizadas"
-descricao = "Quando uma peça reage, a mais próxima reage junto."
-valor = 420.0
+descricao = "Quando uma peça reage, outras {v} reagem junto."
+espaco = &"pecas"
+setor = &"obras"
+valor = 1.0
+valores = PackedFloat32Array(1.0, 2.0, 3.0)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"e_tomada"
+nome = "Tomada sem proteção"
+descricao = "Peça que reage solta raios de {v} em três heróis."
+espaco = &"pecas"
+setor = &"eletrica"
+valor = 14.0
+valores = PackedFloat32Array(14.0, 20.0, 28.0)

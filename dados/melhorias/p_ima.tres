@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"p_ima"
-categoria = "Pregadora"
 nome = "Ímã industrial"
-descricao = "Pregos na volta machucam 60% mais e arrastam os heróis."
-valor = 1.6
+descricao = "A marretada puxa para perto quem tem prego, antes de bater."
+espaco = &"oficina"
+valor = 430.0
 armas = PackedStringArray("pregadora")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"g_camara"
+nome = "Câmara fria"
+descricao = "Peça que reage congela quem está em volta por {v} s."
+espaco = &"pecas"
+setor = &"frio"
+valor = 0.9
+valores = PackedFloat32Array(0.9, 1.4, 1.9)

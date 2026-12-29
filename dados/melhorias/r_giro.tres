@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"r_giro"
-categoria = "Rodo"
 nome = "Rodo rodopio"
-descricao = "O terceiro golpe gira duas vezes."
+descricao = "O terceiro golpe acerta duas vezes."
+espaco = &"oficina"
 valor = 1.0
 armas = PackedStringArray("rodo")

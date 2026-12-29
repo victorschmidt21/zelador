@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"e_estatica"
+nome = "Estática no uniforme"
+descricao = "Esquivar dá um choque de {v} em quem está perto."
+espaco = &"esquiva"
+setor = &"eletrica"
+valor = 13.0
+valores = PackedFloat32Array(13.0, 19.0, 26.0)

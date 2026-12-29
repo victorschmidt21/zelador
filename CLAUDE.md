@@ -16,7 +16,8 @@ Entre os turnos fica o **quartinho do Zé**: vales compram móveis, feitos liber
 2. **A volta é a habilidade central.** O martelo atravessa e acerta tudo no caminho até a mão.
 3. **Toda peça reage ao martelo.** Peça que não reage não entra.
 4. **Preparar é opcional e rápido.** As peças entram arrumadas; mexer nelas é para quem quer.
-5. **Cada arma é outro jogo**, mas todas têm uma "volta": o segundo gesto, que rende mais.
+5. **Cada arma é outro jogo.** Todas têm um segundo gesto que rende mais, mas o gesto não pode ser o mesmo: se trocar o desenho não muda como se joga, a arma não entra. Nenhuma arma pode ser jogada só apertando um botão.
+6. **Cada turno é uma build.** O jogador escolhe, e escolher é abrir mão.
 
 ## Decisões tomadas
 - Godot 4.7.2, GDScript, renderizador Compatibility, para rodar em PC simples.
@@ -33,7 +34,14 @@ Entre os turnos fica o **quartinho do Zé**: vales compram móveis, feitos liber
 - **Chefe tem três fases e cada uma traz golpe novo.** A vida para na marca: nenhuma fase é pulada. Entre elas ele grita, limpa os tiros e fica intocável. Depois de uma tontura, resiste a outra por 5,5 s.
 - **Herói que bate dá um passo no golpe** (`avanco`): recuar em linha reta não basta.
 - **Objeto da sala também reage às armas** (barril, espinho, chapa, estante, lustre).
-- **Combinações** (`requer` na ficha da melhoria) só aparecem para quem tem as duas metades. A etiqueta avisa quando uma melhoria completa o par.
+- **Setores:** Elétrica, Caldeiraria, Refrigeração, Faxina e Obras. Três ficam de plantão por turno (`Turno.setores`) e só eles oferecem melhorias. Antes disso o jogador pegava quase tudo (18 por turno) e as rondas ficavam iguais.
+- **Crachá** (`Turno.ESPACOS`): 1 golpe, 1 segundo gesto, 1 esquiva, 1 peças, 3 bolsos, 2 oficina, 1 combinação. Principal nova troca a antiga e herda o nível. Nunca crie melhoria sem espaço.
+- **Toda principal existe nos cinco setores e serve a qualquer arma.** Ela age em `Reacao`, chamada por `Arma.ferir(..., via)`. O `gatilho` da arma diz quanto cada acerto enche o medidor.
+- **Oficina** é o único lugar das mudanças na própria arma. No 1º e no 3º andar há sempre uma porta para ela.
+- **Combinações:** uma por par de setores (`setores`) ou de melhorias da arma (`requer`). Só aparecem para quem tem as metades, e somem se uma metade sair. A etiqueta avisa quando uma melhoria abre uma.
+- **Rodo tem ritmo:** só o golpe no tempo do anel emenda, enche o balde e rebate tiro. Clicar sem parar precisa render bem menos (há teste).
+- **Pregadora é longe e perto:** o prego quase não dói; a marretada curta enterra todos e recarrega. Os pregos não voltam voando: isso era o martelo de novo.
+- **Modelos:** cada arma tem variações com poder próprio (`jeito`), liberadas por chefes vencidos com a família (`pede_chefes`).
 - **Todo apoio tem resposta:** pancada cala o bardo e cancela a troca do mago; a vassoura estoura a bolha do paladino.
 - **O que se libera abre jeitos de jogar, não poder.** Martelos, memorandos e melhorias mudam a regra. Só cama, cafeteira e gato dão força, e pouca.
 - **Memorando é troca:** um lado ruim e um bom, os dois no papel. Recusar é sempre uma opção.
@@ -65,11 +73,11 @@ Desenho animado de contorno grosso numa masmorra escura, iluminada por tochas.
 ## Onde fica cada coisa
 | Pasta | Conteúdo |
 | --- | --- |
-| `dados/` | Números e textos. `run.tres`: roteiro do andar e preços; `andares/`; `plantas/` (geradas); `temas/`: turmas; `condicoes/`: riscos; `bonus/`: prêmios; `martelos/`: todas as armas; `ocorrencias/`; `maquina/` |
-| `jogo/nucleo/` | `Efeitos` (faíscas, tremor, congelamento), `Som`, `Musica`, `Opcoes`, `Traco` (desenho), `Boneco` (animação), `Entrada` (teclado ou controle, vibração) |
+| `dados/` | Números e textos. `run.tres`: roteiro do andar e preços; `andares/`; `plantas/` (geradas); `temas/`: turmas; `condicoes/`: riscos; `setores/`; `bonus/`: prêmios; `martelos/`: todas as armas; `ocorrencias/`; `maquina/` |
+| `jogo/nucleo/` | `Reacao` (o que os setores fazem), `Efeitos` (faíscas, tremor, congelamento), `Som`, `Musica`, `Opcoes`, `Traco` (desenho), `Boneco` (animação), `Entrada` (teclado ou controle, vibração) |
 | `jogo/turno/` | `Turno`: estado da run, melhorias, sorteio das portas, gorjetas e jogo salvo. `Perfil`: o que fica entre os turnos |
 | `jogo/zelador/` | Jogador |
-| `jogo/armas/` | `arma.gd` é a base; `Martelo`, `Rodo`, `Pregadora` (e `Prego`), `Desentupidor` |
+| `jogo/armas/` | `arma.gd` é a base; `Martelo`, `Rodo` (e `Vapor`), `Pregadora` (e `Prego`), `Desentupidor` |
 | `jogo/mapa/` | `Mapa` lê a planta, ergue paredes e responde por onde se anda (`rumo`, `visao`, `prender`); `MapaDesenho` pinta; `Saida`, `Premio`, `Chegada`, `Movel`, `Perigo` |
 | `jogo/objetos/` | Coisas da sala que não são peças |
 | `jogo/herois/` | `heroi.gd`, `chefe.gd` e `heroi_desenho.gd` são a base; cada tipo tem sua pasta |
@@ -95,7 +103,9 @@ Desenho animado de contorno grosso numa masmorra escura, iluminada por tochas.
 - **Andar novo:** arte em `andares.py`, `dados/andares/N_nome.tres`, chefe e uma arena em `plantas.py`.
 - **Arma nova:** estenda `Arma`, crie `dados/martelos/<id>.tres` com `familia`, trate em `Zelador.empunhar()`, ponha o id em `Perfil.MARTELOS` e dê a ela melhorias com `armas = ["<familia>"]`.
 - **Peça nova:** estenda `Peca` e escreva `_efeito()`; crie `jogo/pecas/<tipo>.tscn` e `dados/pecas/<tipo>.tres`; desenhe em `peca_desenho.gd`; inclua em `Sala.TIPOS_DE_PECA`; ícone `icone_peca_<tipo>.png`. `golpeada()` diz como reage às armas que não são o martelo. Use `alcance()`, `dano()` e `multiplicador()`, que já contam a reforma.
-- **Melhoria nova:** se só vale para uma arma, preencha `armas`. Crie `dados/melhorias/<id>.tres` e use `Turno.valor(&"id", padrao)` onde ela age. Ícone `arte/ui/icone_<id>.png`.
+- **Melhoria nova:** `dados/melhorias/<id>.tres` com `espaco` e `setor`; use `Turno.valor(&"id", padrao)` onde ela age. Principal leva `valores` (três níveis) e o texto usa `{golpe}`, `{volta}` e `{v}`. Mudança de arma é `espaco = "oficina"` com `armas`. Ícone em `setores.py`, `arte/ui/icone_<id>.png`.
+- **Setor novo:** `dados/setores/`, quatro principais, dois bolsos, uma combinação com cada outro setor e o emblema.
+- **Modelo novo:** `dados/martelos/<familia>_<nome>.tres` com `jeito` e `pede_chefes`, a parte em `personagens.py`, o id no fim de `Perfil.MARTELOS` e um caso em `_modelos` nos testes.
 - **Martelo novo:** `dados/martelos/<id>.tres`, a parte `martelo_<id>` em `personagens.py`, o id em `Perfil.MARTELOS` e um feito que o libere.
 - **Memorando novo:** `dados/memorandos/<id>.tres` com a descrição "ruim|bom"; use `Turno.memo(&"id", padrao)` ou `Turno.memorando == &"id"`; ícone `icone_memo_<id>.png`.
 - **Feito novo:** `dados/feitos/<id>.tres`, a conta em `Perfil.progresso()` e o postal em `quarto.py`.
@@ -104,9 +114,24 @@ Desenho animado de contorno grosso numa masmorra escura, iluminada por tochas.
 - **Turma, risco ou ocorrência:** crie o arquivo na pasta de `dados/`. Risco novo age com `Turno.regra(&"id", padrao)`.
 
 ## Dificuldade medida
-Robô novo (mira, desvia de avisos e se distrai como gente), em 28/12/2026, sem móveis, 5 rondas por arma, habilidade 0.6: martelo venceu 3 de 5, rodo 3 de 5, desentupidor 4 de 5, pregadora 5 de 5 (depois disso ela perdeu um pouco de força). Habilidade 0.3 com o martelo: 0 de 4. Uma ronda tem de 6 a 15 minutos só de luta. Quase toda queda é para chefe, que é o pretendido: eles acertam o robô de 2 a 5 vezes por luta.
+Robô de habilidade 0.6 (mira, desvia de avisos, se distrai como gente e escolhe combinação quando aparece), sem móveis, em 29/12/2026, já com o crachá limitado:
 
-São amostras pequenas: servem para comparar antes e depois, não como verdade. Os números da etapa 5 para trás vêm de outro robô e não se comparam.
+| Arma | Venceu | Melhorias no fim |
+| --- | --- | --- |
+| Rodo | 3 de 6 | 7,7 |
+| Pregadora | 2 de 6 | 7,3 |
+| Desentupidor | 5 de 6 | 7,8 |
+| Martelo | 0 de 4 | 7,0 |
+| Esfregão a vapor | 1 de 4 | 7,8 |
+| Espanador de teto | 2 de 4 | 7,5 |
+| Desentupidor industrial | 4 de 4 | 7,8 |
+| Desentupidor de pressão (depois perdeu força) | 4 de 4 | 7,8 |
+| Grampeador | 3 de 4 | 7,2 |
+| Rebitadeira | 1 de 4 | 7,5 |
+
+Na versão anterior, o mesmo robô venceu 4 de 5 com o rodo, com 18,6 melhorias, e 0 de 5 com o martelo. O robô joga mal de martelo: serve para comparar versões, não armas. Com menos melhorias por turno, a vida dos heróis por andar caiu 32% e a dos chefes, 15% (Flambado, 22%).
+
+São amostras pequenas: servem para comparar antes e depois, não como verdade.
 
 ## Etapas
 - [x] **1. Base:** zelador, martelo e guerreiro. Aprovada em 28/12/2026.
@@ -115,7 +140,8 @@ São amostras pequenas: servem para comparar antes e depois, não como verdade. 
 - [x] **Personagens pintados:** os dez refeitos em 28/12/2026; aprovados em 28/12/2026.
 - [x] **4. Entre runs:** quartinho, 5 martelos, 9 memorandos, 12 feitos com postais, 6 móveis, periculosidade. Montada em 28/12/2026; aprovada em 28/12/2026.
 - [x] **5. Acabamento:** música própria, sons gravados, opções, peças pintadas e `.exe`. Montado em 28/12/2026; aprovada em 28/12/2026.
-- [ ] **6. A Ronda:** quatro andares, 21 salas desenhadas, portas, salas de compra e cura, quatro chefes com três fases, turista e alquimista, e três armas novas com 14 melhorias. Montada em 28/12/2026; falta jogar e aprovar.
+- [ ] **6. A Ronda:** quatro andares, 21 salas desenhadas, portas, salas de compra e cura, quatro chefes com três fases, turista e alquimista, e três armas novas com 14 melhorias. Montada em 28/12/2026; jogada em 29/12/2026: gostou das armas, mas a pregadora parecia o martelo, o rodo se jogava sozinho e dava para pegar todas as melhorias.
+- [ ] **7. Builds:** setores, crachá com limite, níveis, dez combinações de setores, rodo com ritmo, pregadora refeita e seis modelos de arma. Montada em 29/12/2026; falta jogar e aprovar.
 
 Versões: https://github.com/victorschmidt21/zelador, direto na `main`.
 

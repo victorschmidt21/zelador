@@ -61,6 +61,7 @@ func _ready() -> void:
 	sala.anunciou.connect(_anunciar)
 	sala.estado_mudou.connect(_ao_mudar_estado)
 	Perfil.conquistou.connect(_ao_conquistar)
+	Perfil.modelo_novo.connect(_ao_abrir_modelo)
 	Entrada.mudou.connect(_ao_trocar_aparelho)
 	Input.joy_connection_changed.connect(_ao_conectar_controle)
 	await sala.ready
@@ -228,15 +229,23 @@ func _piscar_cortina() -> void:
 
 func _mostrar_melhorias() -> void:
 	_esvaziar(melhorias)
-	for id in Turno.melhorias:
+	# Na ordem do crachá. As principais levam um ponto por nível.
+	var ordem: Array = Turno.ESPACOS.keys()
+	var ids := Turno.melhorias.duplicate()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return ordem.find(Turno.melhoria(a).espaco) < ordem.find(Turno.melhoria(b).espaco))
+	for id: StringName in ids:
 		var i := TextureRect.new()
 		i.texture = load(ICONE % id)
-		# Com muitas melhorias, os ícones encolhem para caber na faixa.
-		var lado := minf(34.0, 484.0 / Turno.melhorias.size() - 4.0)
+		var lado := minf(34.0, 484.0 / ids.size() - 4.0)
 		i.custom_minimum_size = Vector2(lado, lado)
 		i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		i.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var n := int(Turno.niveis.get(id, 1)) if Turno.melhoria(id).nivel_maximo() > 1 else 0
+		i.draw.connect(func() -> void:
+			for k in n:
+				i.draw_circle(Vector2(lado / 2.0 + (k - (n - 1) / 2.0) * 9.0, lado + 1.0), 4.5, Traco.TINTA)
+				i.draw_circle(Vector2(lado / 2.0 + (k - (n - 1) / 2.0) * 9.0, lado + 1.0), 2.8, Traco.AMARELO))
 		melhorias.add_child(i)
 
 
@@ -384,11 +393,84 @@ func _contar(grupos: Array) -> Dictionary:
 
 
 func _premio() -> void:
-	var comeco := Turno.salas_vencidas == 0
-	_mostrar_cartas("Caderno de ideias" if comeco else "Achados e perdidos", "Uma ideia para começar o turno." if comeco else "Os heróis largaram coisas na saída. Fique com uma.", sala.opcoes.map(func(m: DadosMelhoria) -> Button:
-		var par := Turno.abriria(m.id)
-		return _carta(m, sala.escolher_melhoria.bind(m.id), "Combina: %s" % par.nome if par else "")))
+	var fonte := sala.fonte_da_oferta
+	var nome := "Achados e perdidos"
+	var frase := "Os heróis largaram coisas na saída. Fique com uma."
+	if fonte == &"inicio":
+		nome = "Plantão de hoje"
+		frase = "%s. Só estes setores atendem neste turno." % Turno.nomes_dos_setores()
+	elif fonte == &"oficina":
+		nome = "Oficina"
+		frase = "Cabem duas mudanças na arma por turno. Você já fez %d." % Turno.usados(&"oficina")
+	elif fonte != &"":
+		nome = "Setor: %s" % Turno.setor(fonte).nome
+		frase = Turno.setor(fonte).descricao
+	elif Turno.nivel_da_oferta > 1:
+		frase = "Coisa de chefe: já vem no nível %d." % Turno.nivel_da_oferta
+	_mostrar_cartas(nome, frase, sala.opcoes.map(_carta_de_melhoria))
 	_acao("Trocar etiquetas (%s)" % (str(Turno.preco(&"troca")) if Turno.preco(&"troca") else "grátis"), sala.trocar_etiquetas, Turno.gorjetas >= Turno.preco(&"troca"))
+
+
+## Setor na fita, espaço do crachá, nível, e o que ela troca ou completa.
+func _carta_de_melhoria(m: DadosMelhoria) -> Button:
+	var n := Turno.nivel_se_pegar(m)
+	var sai := Turno.substitui(m)
+	var par := Turno.abriria(m.id)
+	var rodape := ""
+	if sai:
+		rodape = "Troca: %s" % sai.nome
+	elif par:
+		rodape = "Abre: %s" % par.nome
+	elif Turno.tem(m.id):
+		rodape = "Sobe do nível %d" % (n - 1 if Turno.nivel_da_oferta == 1 else int(Turno.niveis.get(m.id, 1)))
+	var f := m.duplicate() as DadosMelhoria
+	var s := Turno.setor(m.setor)
+	f.nome = m.nome + ([""," 2"," 3"][clampi(n - 1, 0, 2)] if m.nivel_maximo() > 1 else "")
+	f.categoria = Turno.nome_do_espaco(m.espaco) + (" · " + s.nome if s else "")
+	f.descricao = Turno.descrever(m, n)
+	var b := _carta(f, sala.escolher_melhoria.bind(m.id), rodape)
+	if sai:
+		(b.get_child(b.get_child_count() - 1) as Label).add_theme_color_override(&"font_color", Color("b3202e"))
+	if s:
+		var fita := ColorRect.new()
+		fita.color = s.cor
+		fita.position = Vector2(60, 226)
+		fita.size = Vector2(180, 4)
+		fita.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(fita)
+		b.move_child(fita, 0)
+	return b
+
+
+## O crachá: tudo o que o Zé carrega, espaço por espaço, e o que ainda cabe.
+func _ver_cracha() -> void:
+	_montar("Crachá do Zé", " ", [["Voltar", _pausar.bind(true)]])
+	texto.visible = false
+	ajustes.visible = true
+	_esvaziar(ajustes)
+	var topo_ := Label.new()
+	topo_.text = "De plantão: %s" % Turno.nomes_dos_setores()
+	topo_.add_theme_font_size_override(&"font_size", 17)
+	topo_.add_theme_color_override(&"font_color", Color("b3202e"))
+	ajustes.add_child(topo_)
+	for e: StringName in Turno.ESPACOS:
+		var ids := Turno.melhorias.filter(func(m: StringName) -> bool: return Turno.melhoria(m).espaco == e)
+		var nomes := PackedStringArray()
+		for id: StringName in ids:
+			var d := Turno.melhoria(id)
+			nomes.append(d.nome + (" %d" % int(Turno.niveis.get(id, 1)) if d.nivel_maximo() > 1 else ""))
+		var vagas: int = Turno.ESPACOS[e] - ids.size()
+		if vagas > 0:
+			nomes.append("livre" if vagas == 1 else "%d livres" % vagas)
+		var l := Label.new()
+		l.text = "%s: %s" % [Turno.nome_do_espaco(e), ", ".join(nomes)]
+		if ids.size() == 1 and Turno.ESPACOS[e] == 1:
+			l.text += ". " + Turno.descrever(Turno.melhoria(ids[0]), int(Turno.niveis.get(ids[0], 1)))
+		l.add_theme_font_size_override(&"font_size", 15)
+		l.add_theme_color_override(&"font_color", Traco.TINTA)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(590, 0)
+		ajustes.add_child(l)
 
 
 func _memorandos() -> void:
@@ -407,6 +489,16 @@ func _memorandos() -> void:
 func _ao_conquistar(f: DadosFeito) -> void:
 	(%TextoAviso as Label).text = "Feito: %s!\n+%d vales. Chegou um postal no quartinho." % [f.nome, f.vales]
 	Musica.vinheta("feito")
+	_descer_aviso()
+
+
+func _ao_abrir_modelo(d: DadosMartelo) -> void:
+	(%TextoAviso as Label).text = "Modelo novo: %s!\nEstá no gancho, no quartinho." % d.nome
+	Musica.vinheta("feito")
+	_descer_aviso()
+
+
+func _descer_aviso() -> void:
 	aviso.visible = true
 	aviso.position.y = -80.0
 	var tw := create_tween().set_trans(Tween.TRANS_BACK)
@@ -608,7 +700,7 @@ func _pausar(sim: bool) -> void:
 	folha.visible = sim
 	if sim:
 		sala.zelador.carregando = false
-		_montar("Pausa para o café", "", [["Continuar", _pausar.bind(false)], ["Opções", _ver_opcoes], ["Abandonar", sala.mostrar_capa]])
+		_montar("Pausa para o café", "", [["Continuar", _pausar.bind(false)], ["Crachá", _ver_cracha], ["Opções", _ver_opcoes], ["Abandonar", sala.mostrar_capa]])
 
 
 func _dica_atual() -> String:
@@ -630,9 +722,9 @@ func _dica_atual() -> String:
 func _dica_da_arma() -> String:
 	match String(sala.zelador.arma.dados.familia):
 		"rodo":
-			return _com_botoes("{rt}: golpear   |   {lt}: passar o rodo") if Entrada.no_controle else "Clique: golpear   |   Clique direito ou E: passar o rodo"
+			return _com_botoes("{rt}: golpear, e de novo quando o anel ficar laranja   |   {lt}: gastar o balde") if Entrada.no_controle else "Clique: golpear, e de novo quando o anel ficar laranja   |   Clique direito ou E: gastar o balde"
 		"pregadora":
-			return _com_botoes("Segure {rt}: atirar   |   {lt}: chamar os pregos de volta") if Entrada.no_controle else "Segure o clique: atirar   |   Clique direito ou E: chamar os pregos de volta"
+			return _com_botoes("Segure {rt}: cravar pregos   |   {lt}, de perto: marretada que enterra todos") if Entrada.no_controle else "Segure o clique: cravar pregos   |   Clique direito ou E, de perto: marretada que enterra todos"
 		"desentupidor":
 			return _com_botoes("{rt}: grudar, e de novo para arremessar   |   {lt}: puxar você até lá") if Entrada.no_controle else "Clique: grudar, e de novo para arremessar   |   Clique direito ou E: puxar você até lá"
 	if sala.martelo.estado == Martelo.Estado.CHAO:

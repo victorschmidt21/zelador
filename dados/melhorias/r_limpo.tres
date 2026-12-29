@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"r_limpo"
-categoria = "Rodo"
 nome = "Passou, limpou"
-descricao = "Passar o rodo recarrega na hora quando expulsa alguém."
+descricao = "Cada herói expulso pela passada devolve um balde."
+espaco = &"oficina"
 valor = 1.0
 armas = PackedStringArray("rodo")

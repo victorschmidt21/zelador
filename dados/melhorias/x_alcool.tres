@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"x_alcool"
+nome = "Álcool em gel"
+descricao = "Herói jogado longe deixa um rastro de fogo."
+espaco = &"dupla"
+valor = 1.6
+setores = PackedStringArray("caldeira", "faxina")

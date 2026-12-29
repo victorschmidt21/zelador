@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"inicio"
+categoria = "Prêmio"
+nome = "Primeira escolha"
+descricao = "uma melhoria de cada setor de plantão, fique com 1."
+valor = 1.0

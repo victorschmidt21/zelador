@@ -5,7 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"colecao"
-categoria = "Regra da casa"
 nome = "Patrimônio tombado"
 descricao = "Cada peça sua aumenta em 4% o dano da arma."
+espaco = &"bolso"
+setor = &"obras"
 valor = 0.04

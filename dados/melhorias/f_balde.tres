@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"f_balde"
+nome = "Balde cheio"
+descricao = "Peça que reage solta uma onda de {v} que empurra todo mundo."
+espaco = &"pecas"
+setor = &"faxina"
+valor = 8.0
+valores = PackedFloat32Array(8.0, 13.0, 19.0)

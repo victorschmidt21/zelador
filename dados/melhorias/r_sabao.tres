@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"r_sabao"
-categoria = "Rodo"
 nome = "Piso molhado"
-descricao = "Quem você empurra com a investida fica tonto e lento."
+descricao = "Quem a passada do rodo leva fica tonto e lento."
+espaco = &"oficina"
 valor = 2.2
 armas = PackedStringArray("rodo")

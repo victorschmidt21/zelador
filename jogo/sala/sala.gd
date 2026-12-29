@@ -28,6 +28,9 @@ var venceu := false
 ## Treino livre: guerreiros sem fim, sem peças. Teclas 1 a 4 mudam quantos.
 var treino := false
 var treino_guerreiros := 1
+## Setor, "oficina", "inicio" ou vazio: de onde saem as etiquetas da vez.
+var fonte_da_oferta := &""
+var _oferta_da_sala := false
 var opcoes: Array[DadosMelhoria] = []
 var opcoes_peca: Array[StringName] = []
 var ocorrencia: DadosOcorrencia
@@ -206,7 +209,7 @@ func novo_turno(memorando := &"") -> void:
 		Turno.pecas.append([String(tipos.pick_random()), 0, 0])
 	if Turno.memorando == &"estoque":
 		reformar()
-	for i in (3 if Turno.memorando == &"estagiario" else 0):
+	while Turno.memorando == &"estagiario" and Turno.melhorias.size() < 3:
 		Turno.ganhar(Turno.sortear_melhorias(1)[0].id)
 	Turno.sala = Turno.primeira_sala()
 	Turno.plantas_vistas.append(Turno.sala.planta)
@@ -243,6 +246,7 @@ func treinar() -> void:
 
 ## Monta a sala que está em Turno.sala e põe o Zé na entrada.
 func entrar_na_sala() -> void:
+	_oferta_da_sala = false
 	var d := Turno.sala
 	_limpar_luta()
 	_remover_pecas()
@@ -367,10 +371,11 @@ func _por_premio(id: StringName) -> void:
 
 
 func pegar_premio(id: StringName) -> void:
+	_oferta_da_sala = id in [&"melhoria", &"inicio", &"oficina", &"dupla"]
 	_recados.clear()
 	var aviso := ""
 	match id:
-		&"melhoria": _fila = [&"melhoria"]
+		&"melhoria", &"inicio", &"oficina": _fila = [&"melhoria"]
 		&"dupla": _fila = [&"melhoria", &"melhoria"]
 		&"peca": _fila = [&"peca"]
 		&"cafe":
@@ -433,7 +438,8 @@ func _proxima_tela() -> void:
 		return
 	match _fila.pop_front():
 		&"melhoria":
-			opcoes = Turno.sortear_melhorias()
+			_preparar_oferta()
+			opcoes = Turno.sortear_melhorias(3, fonte_da_oferta)
 			if opcoes.is_empty():
 				_proxima_tela()
 			else:
@@ -446,10 +452,27 @@ func _proxima_tela() -> void:
 			_mudar(Estado.OCORRENCIA)
 
 
+## De onde vêm as etiquetas: do setor da porta, da oficina ou de qualquer lugar.
+func _preparar_oferta() -> void:
+	fonte_da_oferta = &""
+	Turno.nivel_da_oferta = 1
+	if not _oferta_da_sala:
+		if Turno.melhorias.is_empty():
+			fonte_da_oferta = &"inicio"
+		return
+	match Turno.sala.get("premio", ""):
+		"inicio": fonte_da_oferta = &"inicio" if Turno.usados(&"golpe") + Turno.usados(&"volta") < 2 else &""
+		"oficina": fonte_da_oferta = &"oficina"
+		"melhoria", "dupla": fonte_da_oferta = StringName(Turno.sala.get("setor", ""))
+	if Turno.no_chefe():
+		Turno.nivel_da_oferta = 2
+
+
 func escolher_melhoria(id: StringName) -> void:
 	if estado != Estado.PREMIO:
 		return
 	Turno.ganhar(id)
+	Turno.nivel_da_oferta = 1
 	Perfil.conferir()
 	Som.tocar(&"melhoria", 0.0)
 	_proxima_tela()
@@ -459,7 +482,7 @@ func escolher_melhoria(id: StringName) -> void:
 func trocar_etiquetas() -> void:
 	if estado == Estado.PREMIO and Turno.pagar(&"troca"):
 		Som.tocar(&"compra", 0.0)
-		opcoes = Turno.sortear_melhorias()
+		opcoes = Turno.sortear_melhorias(3, fonte_da_oferta)
 		_mudar(Estado.PREMIO)
 
 
@@ -532,7 +555,7 @@ func resolver_ocorrencia(i: int) -> void:
 			"perde_peca": _perder_peca()
 			"perde_melhoria":
 				var id: StringName = Turno.melhorias.pick_random()
-				Turno.melhorias.erase(id)
+				Turno.perder(id)
 				_recados.append("%s foi embora com o vendedor." % Turno.melhoria(id).nome)
 			_:
 				if Turno.condicao(StringName(par[0])):
@@ -599,7 +622,7 @@ func comprar(id: StringName) -> void:
 			var m: DadosMelhoria = Turno.sortear_melhorias(1)[0]
 			Turno.ganhar(m.id)
 			zelador.vida = Turno.vida
-			compra_feita = "Caiu: %s. %s" % [m.nome, m.descricao]
+			compra_feita = "Caiu: %s. %s" % [m.nome, Turno.descrever(m, int(Turno.niveis.get(m.id, 1)))]
 	_mudar(Estado.MAQUINA)
 
 
@@ -771,6 +794,7 @@ func _ao_expulsar(h: Heroi) -> void:
 	if h.dados.chefe:
 		if not treino:
 			Turno.chefes.append(String(h.tipo))
+			Perfil.venceu_chefe()
 		_grupos.clear()
 		for n in get_tree().get_nodes_in_group(&"perigos") + get_tree().get_nodes_in_group(&"projeteis") + get_tree().get_nodes_in_group(&"chegadas"):
 			n.remove_from_group(&"chegadas")

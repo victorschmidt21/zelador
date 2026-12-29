@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"c_sola"
+nome = "Sola quente"
+descricao = "A esquiva deixa um rastro de fogo por {v} s."
+espaco = &"esquiva"
+setor = &"caldeira"
+valor = 1.4
+valores = PackedFloat32Array(1.4, 2.0, 2.8)

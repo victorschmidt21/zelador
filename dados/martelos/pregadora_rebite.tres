@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosPregadora" format=3]
+
+[ext_resource type="Script" path="res://jogo/armas/dados_pregadora.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Rebitadeira"
+descricao = "Um tiro por vez, pesado, que atravessa e vale por três pregos. Errar custa caro."
+arte = &"pregadora_rebite"
+dano = 17.0
+gatilho = 0.6
+jeito = &"rebite"
+pente = 5
+cadencia = 0.5
+rapidez = 1500.0
+espalha = 0.0
+vale = 3
+atravessa = 1
+pede_chefes = 1
+familia = &"pregadora"
+dano_volta = 11.0
+empurrao = 30.0
+bonus_combo = 0.02
+peso_do_impacto = 0.3

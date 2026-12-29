@@ -57,7 +57,23 @@ def ferramentas():
     e=Parte('desentupidor');e.sh(ret(-16,-3,52,6,2.4),'#c0874c',s=(.6,1.8));[e.li([(x,-.4),(x+7,.2)],'#80532b',.7,False) for x in(-8,6,20)];e.sh(oval(-4,7,9),'#7a8494',s=(2,2),R=5,kl=.45);e.sh(oval(-4,7,3.6),'#ffd24a',.9,R=2);e.li([(4,8),(18,6),(32,1)],INK,3.6);e.li([(4,8),(18,6),(32,1)],'#c5ccd8',1.5);vent(e,34);e.fecha(1.6)
     k=Parte('cabo');k.sh(ret(-16,-3,38,6,2.4),'#c0874c',s=(.6,1.8));k.sh(oval(-4,7,9),'#7a8494',s=(2,2),R=5,kl=.45);k.sh(oval(-4,7,3.6),'#ffd24a',.9,R=2);k.sh(ret(18,-4.4,6,8.8,1.6),'#59606e',R=3);k.fecha(1.5)
     w=Parte('ventosa');w.sh(ret(-20,-2.6,14,5.2,2),'#c0874c',s=(.6,1.6));vent(w,-12);w.fecha(1.6)
-    return [m,v,b,g,n,f,r,q,e,k,w]
+    # modelos do rodo, da pregadora e do desentupidor
+    rv=Parte('rodo_vapor');rv.sh(ret(-14,-2.6,76,5.2,2.2),'#d9763a',s=(.6,1.8),kl=.5);rv.sh(ret(-12,-3.6,20,7.2,2),'#59303a',R=3);rv.sh(suave((20,-10),(44,-11),(50,0),(44,11),(20,10),(15,0),t=.4),'#f7f0dc',s=(2,3.4),R=7,kl=.5);rv.sh(oval(33,0,5.4),'#ffffff',1.,R=3);rv.li([(33,0),(36,-3)],'#d8323f',1.4,False);rv.li([(22,-7),(42,-7.6)],'#ffffff',1.6)
+    rv.sh(suave((58,-22),(70,-25),(78,-20),(80,0),(78,20),(70,25),(58,22),(61,0),t=.35),'#8fb6cf',s=(2.4,3),R=8,kl=.5);[rv.li([(72+abs(k)*-.6,k*6.4),(82-abs(k)*.8,k*7)],'#eef6fb',3.,False) for k in(-3,-2,-1,0,1,2,3)];rv.fecha(1.6)
+    re_=Parte('rodo_espanador');re_.sh(ret(-14,-2.4,80,4.8,2.2),'#e8c46a',s=(.6,1.8),kl=.5);re_.sh(ret(-12,-3.6,18,7.2,2),'#c8323c',R=3);re_.sh(ret(58,-4.4,8,8.8,2),'#9aa5b5',R=3)
+    for u,cor in((2,'#8a5cc4'),(1,'#a678e0'),(0,'#c79af5')):re_.sh(suave((64-u,-8-u*3),(76,-9-u*3),(90-u*3,-9-u*2),(100-u*8,0),(90-u*3,9+u*2),(76,9+u*3),(64-u,8+u*3),t=.5),cor,s=(1.8,2.4),R=6)
+    [re_.li([(72,k*4),(89,k*2.6)],'#efdcff',1.2) for k in(-1,0,1)];re_.fecha(1.6)
+    qr=Parte('pregadora_rebite');qr.sh(suave((-7,-2),(3,-2),(5,17),(-6,19),t=.25),'#3a4152',s=(1.6,1.6),R=5);[qr.li([(-5,y),(3.6,y-1)],'#1f2430',1.,False) for y in(5,9,13)];qr.sh(ret(-15,-17,40,19,5),'#4f9a6a',s=(2.4,3.4),R=8,kl=.5);qr.sh(ret(23,-14,27,13,3),'#7a8494',s=(1.6,2.6),R=5,kl=.5);[qr.li([(x,-13),(x,-2)],'#4a5263',1.6,False) for x in(30,36,42)];qr.sh(ret(48,-17,7,19,2),'#59606e',R=4)
+    qr.sh(oval(-13,-19,7),'#d8323f',s=(1.6,1.6),R=5);qr.li([(-10,-13),(26,-13.4)],'#a8e0b8',1.6,False);qr.sh(oval(6,-7.4,5),'#fff4da',1.,R=3);qr.li([(6,-7.4),(3.6,-10)],INK,1.2,False);qr.sh(suave((5,2),(9,4),(7,10),(4,7)),'#d8323f',.9,R=2);qr.fecha(1.8)
+    qg=Parte('pregadora_grampo');qg.sh(suave((-16,2),(2,-2),(40,-1),(42,5),(4,8),(-14,10),t=.25),'#3a4152',s=(1.6,2),R=5);qg.sh(suave((-18,-12),(-4,-19),(24,-17),(46,-9),(47,-3),(40,-2),(-14,0),t=.3),'#d8323f',s=(2.4,3.6),R=8,kl=.5);qg.sh(ret(38,-8,8,13,1.6),'#9aa5b5',s=(1.4,1.6),R=4,kl=.5);qg.li([(-10,-11.6),(4,-15),(26,-12.6)],'#ff9aa0',2.);qg.sh(oval(-10,1,4.6),'#c5ccd8',R=4);qg.sh(ret(4,3,28,4,1),'#c5ccd8',.9,R=3);[qg.li([(8+k*5,3.4),(8+k*5,6.6)],'#59606e',.9,False) for k in range(5)];qg.fecha(1.7)
+    def vent2(p,x,cor,som_,faixa=None):
+        p.sh(suave((x,-7),(x+7,-10),(x+16,-21),(x+23,-22),(x+24,0),(x+23,22),(x+16,21),(x+7,10),(x,7),t=.35),cor,s=(2,4),R=9,kl=.45);p.sh(suave((x+21,-23),(x+28,-22),(x+29,0),(x+28,22),(x+21,23),(x+23,0),t=.3),som_,R=3);p.li([(x+6,-6),(x+16,-15)],luz(hx(cor),.55),1.8)
+        if faixa:[p.li([(x+9+k*5,-8-k*4),(x+9+k*5,8+k*4)],faixa,2.2,False) for k in(0,1)]
+    er=Parte('desentupidor_roda');er.sh(ret(-16,-3.4,52,6.8,2.4),'#8d97a5',s=(.6,1.8),kl=.5);er.sh(oval(-4,8,11),'#ffb02a',s=(2,2),R=6,kl=.45);[er.sh(oval(-4+math.cos(q*math.pi/3)*7.4,8+math.sin(q*math.pi/3)*7.4,1.3),'#59606e',.7,R=1) for q in range(6)];er.sh(oval(-4,8,3.8),'#59606e',.9,R=2);er.li([(6,9),(18,7),(32,1)],INK,4.4);er.li([(6,9),(18,7),(32,1)],'#e6eef6',2.);vent2(er,34,'#3f6fc4','#264a8c','#ffd24a');er.fecha(1.7)
+    wr=Parte('ventosa_roda');wr.sh(ret(-20,-3,14,6,2),'#8d97a5',s=(.6,1.6));vent2(wr,-12,'#3f6fc4','#264a8c','#ffd24a');wr.fecha(1.7)
+    eb=Parte('desentupidor_bomba');eb.sh(ret(-16,-3,50,6,2.4),'#c0874c',s=(.6,1.8));eb.sh(ret(-10,3,26,13,5),'#4f9a6a',s=(2,2.4),R=6,kl=.5);eb.sh(ret(14,6,6,7,1.6),'#59606e',R=3);eb.sh(oval(-4,5,4.8),'#fff4da',.9,R=3);eb.li([(-4,5),(-1,2.6)],'#d8323f',1.3,False);eb.li([(19,9),(28,8),(33,2)],INK,4.4);eb.li([(19,9),(28,8),(33,2)],'#3a4152',2.2);vent2(eb,34,'#ff8a2a','#b34f12');eb.sh(oval(49,0,5),'#ffe04a',.9,R=3);eb.tx('!',49,3.4,8,INK);eb.fecha(1.7)
+    wb=Parte('ventosa_bomba');wb.sh(ret(-20,-2.6,14,5.2,2),'#c0874c',s=(.6,1.6));vent2(wb,-12,'#ff8a2a','#b34f12');wb.sh(oval(3,0,5),'#ffe04a',.9,R=3);wb.tx('!',3,3.4,8,INK);wb.fecha(1.7)
+    return [m,v,b,g,n,f,r,q,e,k,w,rv,re_,qr,qg,er,wr,eb,wb]
 if faz('zelador'):
     AZ,PE='#3a62cf','#b98cf0'
     rab=Parte('capa',(-10,8));rab.li([(-9,9),(-20,14),(-29,8),(-28,-3)],INK,6.4);rab.li([(-9,9),(-20,14),(-29,8),(-28,-3)],'#9a6cd6',3.6);rab.sh(pol((-28,-14),(-22.5,-4),(-28,-1),(-34,-5)),'#7f52bd',R=3);rab.fecha()

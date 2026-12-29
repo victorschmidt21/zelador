@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"f_rodada"
+nome = "Rodada geral"
+descricao = "{volta} arremessa o herói, que atropela os outros com {v}."
+espaco = &"volta"
+setor = &"faxina"
+valor = 10.0
+valores = PackedFloat32Array(10.0, 16.0, 23.0)

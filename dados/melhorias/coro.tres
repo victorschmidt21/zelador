@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1")
 id = &"coro"
-categoria = "Combinação"
 nome = "Coro de martelos"
 descricao = "Ao chamar o martelo, dois fantasmas voltam junto com ele."
+espaco = &"dupla"
 valor = 0.6
-requer = PackedStringArray("eco", "volta")
 armas = PackedStringArray("martelo")
+requer = PackedStringArray("eco", "volta")

@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"p_pente"
-categoria = "Pregadora"
 nome = "Caixa de pregos"
-descricao = "+4 pregos no pente."
-valor = 4.0
+descricao = "Metade do pente a mais."
+espaco = &"oficina"
+valor = 1.5
 armas = PackedStringArray("pregadora")

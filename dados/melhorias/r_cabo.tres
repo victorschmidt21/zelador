@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"r_cabo"
-categoria = "Rodo"
 nome = "Cabo telescópico"
 descricao = "O rodo alcança 30% mais longe."
+espaco = &"oficina"
 valor = 1.3
 armas = PackedStringArray("rodo")

@@ -114,7 +114,6 @@ func redirecionar(nova: Vector2, fator := 1.0, espera := 0.12) -> void:
 	_espera_peca = espera
 	_tempo_no_ar = 0.0
 	_atingidos.clear()
-	_curto_circuito()
 
 
 func _physics_process(dt: float) -> void:
@@ -149,7 +148,7 @@ func _voar(dt: float) -> void:
 		Som.tocar(&"parede")
 
 
-## Melhoria Queda livre e a combinação com o cabo em brasa.
+## Melhoria Queda livre e o golpe da bigorna.
 func _tremer() -> void:
 	var dano := dados.onda + Turno.valor(&"tremor", 0.0)
 	if dano <= 0.0:
@@ -160,19 +159,6 @@ func _tremer() -> void:
 	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
 		if global_position.distance_to(h.global_position) < 125.0 + h.raio:
 			h.machucar(dano, global_position.direction_to(h.global_position) * 430.0, true)
-	if Turno.tem(&"churrasco"):
-		for i in 5:
-			Sala.atual.fogo.acender(global_position + Vector2.from_angle(TAU * i / 5.0) * 62.0, 36.0, Turno.valor(&"churrasco", 0.0))
-
-
-func _curto_circuito() -> void:
-	if not Turno.tem(&"curto"):
-		return
-	var h := Heroi.mais_perto(get_tree(), global_position, 420.0)
-	if h:
-		Efeitos.raio(global_position, h.global_position + Vector2(0, -12))
-		Som.tocar(&"raio")
-		h.machucar(Turno.valor(&"curto", 0.0), Vector2.ZERO, true)
 
 
 func _procurar_pecas() -> void:
@@ -213,7 +199,6 @@ func _bater_na_parede(n: Vector2) -> void:
 		if alvo:
 			redirecionar(global_position.direction_to(alvo.global_position) * maxf(700.0, velocity.length()))
 			return
-	_curto_circuito()
 
 
 func _voltar(dt: float) -> void:
@@ -261,7 +246,7 @@ func _procurar_herois(dano: float) -> void:
 func _acertar(h: Heroi, dir: Vector2, dano: float) -> void:
 	if estado == Estado.VOLTA:
 		_acertos_na_volta += 1
-	ferir(h, dir, dano * multiplicador, dados.empurrao)
+	ferir(h, dir, dano * multiplicador, dados.empurrao, &"volta" if estado == Estado.VOLTA else &"golpe")
 	if dados.lentidao > 0.0:
 		h.esfriar(dados.lentidao)
 	if carregado and estado == Estado.VOA and Turno.tem(&"carimbada"):

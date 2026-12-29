@@ -10,7 +10,7 @@ extends Resource
 ## Quanto do empurrão ele sente. 1 = tudo, 0 = nada.
 @export var leveza: float = 1.0
 ## Vida extra por invasão já vencida (0.12 = 12%).
-@export var vida_por_invasao: float = 0.12
+@export var vida_por_invasao: float = 0.082
 
 ## Quanto pesa no orçamento da invasão e a partir de qual ela aparece.
 @export var custo: int = 3

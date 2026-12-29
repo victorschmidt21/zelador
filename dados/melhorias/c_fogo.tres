@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"c_fogo"
+nome = "Fogo alto"
+descricao = "Peça que reage espalha brasa em volta por {v} s."
+espaco = &"pecas"
+setor = &"caldeira"
+valor = 1.8
+valores = PackedFloat32Array(1.8, 2.6, 3.5)

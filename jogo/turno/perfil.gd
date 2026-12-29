@@ -4,10 +4,12 @@ extends Node
 ## Regra da casa: o que se libera abre jeitos novos de jogar; poder puro é pouco.
 
 signal conquistou(feito: DadosFeito)
+signal modelo_novo(arma: DadosMartelo)
 
 const ARQUIVO := "user://perfil.json"
 const RESERVA := "user://perfil.bak"
-const MARTELOS: Array[StringName] = [&"padrao", &"borracha", &"bumerangue", &"bigorna", &"gelado", &"rodo", &"pregadora", &"desentupidor"]
+const MARTELOS: Array[StringName] = [&"padrao", &"borracha", &"bumerangue", &"bigorna", &"gelado", &"rodo", &"pregadora", &"desentupidor",
+	&"rodo_vapor", &"rodo_espanador", &"pregadora_rebite", &"pregadora_grampo", &"desentupidor_roda", &"desentupidor_bomba"]
 const NIVEL_MAXIMO := 6
 
 var vales := 0
@@ -23,6 +25,10 @@ var nivel_liberado := 0
 var vitorias_com: Dictionary = {}
 ## Como terminou o último turno, para o Zé comentar.
 var ultimo: Dictionary = {}
+## Chefes vencidos com cada família de arma: liberam os outros modelos.
+var chefes_com: Dictionary = {}
+## O modelo que está no gancho de cada família.
+var modelo_de: Dictionary = {}
 
 ## Os testes e o robô desligam: não leem nem gravam o perfil de verdade.
 var salvar_ligado := true
@@ -55,6 +61,8 @@ func usar_vazio() -> void:
 	nivel_liberado = 0
 	vitorias_com = {}
 	ultimo = {}
+	chefes_com = {}
+	modelo_de = {}
 
 
 # --- consultas
@@ -80,7 +88,36 @@ func trancado_por(o_que: String) -> DadosFeito:
 
 
 func liberado(o_que: String) -> bool:
+	if o_que.begins_with("martelo:") and falta_vencer(StringName(o_que.trim_prefix("martelo:"))) > 0:
+		return false
 	return trancado_por(o_que) == null
+
+
+## Quantos chefes ainda faltam, com esta família de arma, para liberar o modelo.
+func falta_vencer(id: StringName) -> int:
+	var d := dados_martelo(id)
+	return maxi(0, d.pede_chefes - int(chefes_com.get(String(d.familia), 0)))
+
+
+func venceu_chefe() -> void:
+	var f := Turno.familia()
+	var antes := MARTELOS.filter(func(m: StringName) -> bool: return liberado("martelo:" + m))
+	chefes_com[f] = int(chefes_com.get(f, 0)) + 1
+	for m in MARTELOS:
+		if m not in antes and liberado("martelo:" + m):
+			modelo_novo.emit(dados_martelo(m))
+	salvar()
+
+
+## Os modelos de uma família, na ordem em que se liberam. O martelo tem um gancho por modelo.
+func modelos(familia: StringName) -> Array[StringName]:
+	return MARTELOS.filter(func(m: StringName) -> bool: return dados_martelo(m).familia == familia)
+
+
+## O modelo no gancho de uma arma.
+func no_gancho(base: StringName) -> StringName:
+	var d := dados_martelo(base)
+	return base if d.familia == &"martelo" else StringName(modelo_de.get(String(d.familia), base))
 
 
 func dados_martelo(id: StringName) -> DadosMartelo:
@@ -98,7 +135,7 @@ func progresso(id: StringName) -> Array:
 		&"gorjeta": return [Turno.gorjetas, 50]
 		&"armadilha": return [Turno.por_armadilha, 25]
 		&"vassoura": return [Turno.por_vassoura, 8]
-		&"combinacao": return [int(Turno.melhorias.any(func(m: StringName) -> bool: return not Turno.melhoria(m).requer.is_empty())), 1]
+		&"combinacao": return [int(Turno.melhorias.any(func(m: StringName) -> bool: return Turno.melhoria(m).espaco == &"dupla")), 1]
 		&"intacto": return [int(Turno.intacto), 1]
 		&"galante": return [vitorias, 1]
 		&"risco": return [Turno.riscos_vencidos, 3]
@@ -167,6 +204,7 @@ func equipar(id: StringName) -> bool:
 	if not liberado("martelo:" + id):
 		return false
 	martelo = id
+	modelo_de[String(dados_martelo(id).familia)] = String(id)
 	salvar()
 	return true
 
@@ -186,7 +224,7 @@ func salvar() -> void:
 		DirAccess.copy_absolute(ARQUIVO, RESERVA)
 	var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({vales = vales, moveis = moveis, feitos = feitos, turnos = turnos, vitorias = vitorias, expulsos = expulsos, martelo = martelo, nivel = nivel, nivel_liberado = nivel_liberado, vitorias_com = vitorias_com, ultimo = ultimo}, "\t"))
+		f.store_string(JSON.stringify({vales = vales, moveis = moveis, feitos = feitos, turnos = turnos, vitorias = vitorias, expulsos = expulsos, martelo = martelo, nivel = nivel, nivel_liberado = nivel_liberado, vitorias_com = vitorias_com, ultimo = ultimo, chefes_com = chefes_com, modelo_de = modelo_de}, "\t"))
 
 
 func _ler(caminho: String) -> Dictionary:
@@ -215,6 +253,10 @@ func _carregar() -> void:
 	nivel = clampi(int(d.get("nivel", 0)), 0, nivel_liberado)
 	vitorias_com = d.get("vitorias_com", {})
 	ultimo = d.get("ultimo", {})
+	chefes_com = d.get("chefes_com", {})
+	for f: String in d.get("modelo_de", {}):
+		if StringName(d.modelo_de[f]) in MARTELOS:
+			modelo_de[f] = d.modelo_de[f]
 	martelo = StringName(d.get("martelo", "padrao"))
 	if martelo not in MARTELOS or not liberado("martelo:" + martelo):
 		martelo = &"padrao"

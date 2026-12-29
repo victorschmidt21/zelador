@@ -79,9 +79,16 @@ func _desenhar_placa() -> void:
 	var cor := Traco.VERMELHO if risco or destino.tipo == "chefe" else Color("63a08e") if destino.tipo != "luta" else Traco.LARANJA
 	_placa.draw_circle(Vector2(0, y), 34.0 * e, Traco.TINTA, true, -1, true)
 	_placa.draw_circle(Vector2(0, y), 30.0 * e, cor, true, -1, true)
-	_placa.draw_circle(Vector2(0, y), 25.0 * e, Color("fff4da"), true, -1, true)
+	# O miolo tem a cor do setor: dá para ler a porta de longe.
+	var miolo := Color("fff4da")
+	if destino.get("setor", ""):
+		miolo = miolo.lerp(Turno.setor(StringName(destino.setor)).cor, 0.45)
+	_placa.draw_circle(Vector2(0, y), 25.0 * e, miolo, true, -1, true)
 	var t := 21.0 * e
 	_placa.draw_texture_rect(_icone, Rect2(-t, y - t, t * 2, t * 2), false)
+	if destino.get("premio", "") == "dupla":
+		Traco.bola(_placa, Vector2(-25, y - 23), 12, Traco.AMARELO, 3)
+		_placa.draw_string(Sala.atual.fonte_corpo, Vector2(-34, y - 17.5), "2×", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Traco.TINTA)
 	if risco:
 		Traco.bola(_placa, Vector2(25, y - 23), 12, Traco.VERMELHO, 3)
 		_placa.draw_string(Sala.atual.fonte_corpo, Vector2(20.5, y - 16.5), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Traco.PLACA)
@@ -110,4 +117,6 @@ func icone() -> String:
 		"almoxarifado": return "res://arte/ui/icone_bonus_peca.png"
 		"ocorrencia": return "res://arte/ui/icone_sala_ocorrencia.png"
 		"escada": return "res://arte/ui/icone_sala_escada.png"
+	if destino.get("setor", ""):
+		return "res://arte/ui/icone_setor_%s.png" % destino.setor
 	return "res://arte/ui/icone_bonus_%s.png" % destino.premio

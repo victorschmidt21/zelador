@@ -6,7 +6,7 @@
 script = ExtResource("1")
 nome = "Chef Flambado"
 plural = "Chefs"
-vida = 2000.0
+vida = 1550.0
 velocidade = 104.0
 raio = 33.0
 leveza = 0.18
@@ -15,7 +15,7 @@ giro = 7.0
 golpe_distancia = 120.0
 chefe = true
 fases_em = PackedFloat32Array(0.66, 0.33)
-pausa = PackedFloat32Array(0.8, 0.55, 0.35)
+pausa = PackedFloat32Array(0.95, 0.7, 0.45)
 falas = PackedStringArray("Mesa para quatro!", "FOGO ALTO! FOGO ALTO!")
 numeros = {
 "panela_preparo": 0.6,

@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"d_ploc"
-categoria = "Desentupidor"
 nome = "Ploc"
 descricao = "Chegar puxado pelo cabo solta uma onda em volta."
+espaco = &"oficina"
 valor = 30.0
 armas = PackedStringArray("desentupidor")

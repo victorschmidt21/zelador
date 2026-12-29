@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"g_dedo"
+nome = "Dedo gelado"
+descricao = "{golpe} deixa o herói lento. Três seguidos congelam por {v} s."
+espaco = &"golpe"
+setor = &"frio"
+valor = 1.0
+valores = PackedFloat32Array(1.0, 1.5, 2.0)

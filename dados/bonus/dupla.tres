@@ -6,6 +6,6 @@
 script = ExtResource("1")
 id = &"dupla"
 categoria = "Prêmio"
-nome = "Etiqueta extra"
-descricao = "Escolha mais uma melhoria."
+nome = "Etiqueta dupla"
+descricao = "Duas escolhas em vez de uma."
 valor = 1.0

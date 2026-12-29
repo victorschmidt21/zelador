@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"vento"
-categoria = "Zelador"
 nome = "Vendaval"
 descricao = "A vassourada solta uma lufada que empurra tudo no caminho."
+espaco = &"oficina"
 valor = 10.0
 armas = PackedStringArray("martelo", "desentupidor")

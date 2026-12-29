@@ -64,6 +64,20 @@ var _frio := 0.0
 var _vez := randi() % 3
 var _afasta := Vector2.ZERO
 
+## Gelo acumulado: três toques congelam.
+var _toques_frios := 0
+## Pregos cravados, esperando a marretada.
+var pregos := 0
+var pregos_em: Array[float] = []
+var _rachado := 0.0
+var _rachado_k := 1.0
+var _sabao := 0.0
+var _sabao_k := 1.0
+var _espera_choque := 0.0
+var _espera_para_raio := 0.0
+## Marretada da pregadora: se bater na parede agora, fica preso nela por este tempo.
+var _vai_pregar := 0.0
+var _janela_do_prego := 0.0
 var _queimando := 0.0
 var _proxima_queimadura := 0.0
 var _desvio := Vector2.ZERO
@@ -116,6 +130,107 @@ func animar(ritmo: float) -> void:
 ## O martelo do freezer deixa o herói lento.
 func esfriar(tempo: float) -> void:
 	_frio = maxf(_frio, tempo)
+	_choque_termico()
+
+
+func descongelar() -> void:
+	_frio = 0.0
+	_toques_frios = 0
+
+
+## Dedo gelado: o terceiro toque seguido congela de vez.
+func gelar_aos_poucos(tempo: float) -> void:
+	_toques_frios = _toques_frios + 1 if gelado() else 1
+	esfriar(2.4)
+	if _toques_frios >= 3:
+		_toques_frios = 0
+		atordoar(tempo)
+		Efeitos.anel(global_position, raio * 2.2, Color("bfefff"), 0.3)
+		Som.tocar(&"bolha", 0.05, 1.4)
+
+
+func incendiar(tempo: float) -> void:
+	_queimando = maxf(_queimando, tempo)
+	_choque_termico()
+
+
+func em_chamas() -> bool:
+	return _queimando > 0.0
+
+
+func rachar(tempo: float, k: float) -> void:
+	_rachado = tempo
+	_rachado_k = k
+
+
+func rachado() -> bool:
+	return _rachado > 0.0
+
+
+func ensaboar(k: float) -> void:
+	_sabao = 2.0
+	_sabao_k = k
+
+
+func ensaboado() -> bool:
+	return _sabao > 0.0
+
+
+func em_bola() -> bool:
+	return _bola > 0.0
+
+
+func cravar(n: int, dir: Vector2) -> void:
+	for i in n:
+		pregos_em.append(dir.angle() + randf_range(-0.5, 0.5))
+	pregos += n
+	pregos_em = pregos_em.slice(-6)
+
+
+func pregar(tempo: float) -> void:
+	_vai_pregar = tempo
+	_janela_do_prego = 0.7
+
+
+## Combinação Choque térmico: fogo e gelo no mesmo herói.
+func _choque_termico() -> void:
+	if not Turno.tem(&"x_choque") or not gelado() or not em_chamas() or _espera_choque > 0.0 or vida <= 0.0:
+		return
+	_espera_choque = 1.4
+	descongelar()
+	_queimando = 0.0
+	_estourar(Turno.valor(&"x_choque", 0.0), Color("ffffff"))
+
+
+func _estourar(dano: float, cor: Color) -> void:
+	var p := global_position
+	Efeitos.anel(p, 100.0, cor, 0.35)
+	Efeitos.clarao(p, 70.0)
+	Efeitos.impacto(0.04, 9)
+	Som.tocar(&"explosao")
+	for o in Reacao.perto(get_tree(), p, 88.0):
+		o.machucar(dano, p.direction_to(o.global_position) * 260.0, true)
+
+
+## Todo raio passa por aqui, para as combinações da Elétrica valerem sempre.
+func levar_raio(dano: float, de: Vector2, pula := true) -> void:
+	if vida <= 0.0:
+		return
+	var p := global_position
+	Efeitos.raio(de, p + Vector2(0, -12))
+	Som.tocar(&"raio")
+	var explode := Turno.tem(&"x_gas") and em_chamas() and _espera_choque <= 0.0
+	var salta := pula and Turno.tem(&"x_super") and gelado()
+	machucar(dano, Vector2.ZERO, true)
+	if explode:
+		_espera_choque = 0.8
+		_estourar(Turno.valor(&"x_gas", 0.0), Color("ffb14a"))
+	if salta:
+		var n := 0
+		for o in Reacao.perto(get_tree(), p, 250.0):
+			if o != self and n < int(Turno.valor(&"x_super", 0.0)):
+				n += 1
+				o.levar_raio(dano, p + Vector2(0, -12), false)
 
 
 func gelado() -> bool:
@@ -141,6 +256,12 @@ func _physics_process(dt: float) -> void:
 	_animado -= dt
 	_espera_boliche -= dt
 	_frio -= dt
+	_rachado -= dt
+	_sabao -= dt
+	_espera_choque -= dt
+	_janela_do_prego -= dt
+	if pregos >= 4 and Turno.tem(&"p_brasa"):
+		incendiar(0.3)
 	_queimar(dt)
 	_pisos -= dt
 	if _queda > 0.0:
@@ -151,6 +272,7 @@ func _physics_process(dt: float) -> void:
 	velocity = Vector2.ZERO
 	if atordoado > 0.0:
 		atordoado -= dt
+		_na_tontura(dt)
 	elif fuga != Fuga.NAO:
 		_fugir()
 	elif entrando > 0.0:
@@ -166,16 +288,36 @@ func _physics_process(dt: float) -> void:
 			pressa *= 1.2
 		if _frio > 0.0:
 			pressa *= 0.8 if dados.chefe else 0.45
+		# Cheio de prego, ele se arrasta: dá tempo de chegar para a marretada.
+		if pregos >= 3 and not dados.chefe:
+			pressa *= 0.65
 		_agir(dt * pressa)
 		velocity *= pressa
 	velocity += empurrao + _afastar_dos_outros()
-	empurrao *= exp(-ATRITO_EMPURRAO * Turno.valor(&"cera", 1.0) * Turno.memo(&"sabao", 1.0) * dt)
+	empurrao *= exp(-ATRITO_EMPURRAO * Turno.valor(&"cera", 1.0) * Turno.memo(&"sabao", 1.0) * _atrito() * dt)
 	move_and_slide()
 	_tratar_batidas()
 	if _bola > 0.0:
 		_rolar(dt)
 	elif empurrao.length() > 330.0 and Turno.tem(&"boliche"):
 		_derrubar_outros()
+	if empurrao.length() > 380.0 and Turno.tem(&"x_alcool") and Engine.get_physics_frames() % 7 == 0:
+		Sala.atual.fogo.acender(global_position + Vector2(0, 8), 26.0, Turno.valor(&"x_alcool", 0.0))
+
+
+func _atrito() -> float:
+	return (1.0 / _sabao_k if ensaboado() else 1.0) * (0.35 if gelado() and Turno.tem(&"x_pista") else 1.0)
+
+
+## Combinações que pedem herói tonto.
+func _na_tontura(dt: float) -> void:
+	if Turno.tem(&"churrasco"):
+		incendiar(0.3)
+	if Turno.tem(&"x_para"):
+		_espera_para_raio -= dt
+		if _espera_para_raio <= 0.0:
+			_espera_para_raio = 0.5
+			levar_raio(Turno.valor(&"x_para", 0.0), global_position + Vector2(0, -260))
 
 
 ## Chega pela corda: cai do alto e só então começa a agir.
@@ -251,7 +393,22 @@ func _bater(n: Vector2, peca: Peca) -> void:
 		peca.reagir(forca)
 	else:
 		atordoado = maxf(atordoado, 0.5)
-	machucar(forca.length() * BATIDA_DANO * (1.7 if Turno.tem(&"cera") else (1.2 if Turno.memorando == &"sabao" else 1.0)), Vector2.ZERO, true)
+	if _janela_do_prego > 0.0 and not dados.chefe:
+		# Pregado na parede, como um quadro.
+		_janela_do_prego = 0.0
+		empurrao = Vector2.ZERO
+		_bola = 0.0
+		atordoado = maxf(atordoado, _vai_pregar)
+		Efeitos.texto(global_position + Vector2(0, -74), "Pregado!", Traco.AMARELO, 22)
+		Som.tocar(&"prego")
+	if Turno.tem(&"x_agua"):
+		levar_raio(Turno.valor(&"x_agua", 0.0), global_position + Vector2(0, -200))
+	var k := 1.7 if Turno.tem(&"cera") else (1.2 if Turno.memorando == &"sabao" else 1.0)
+	if ensaboado():
+		k *= 0.5 + _sabao_k * 0.5
+	if gelado() and Turno.tem(&"x_pista"):
+		k *= Turno.valor(&"x_pista", 1.0)
+	machucar(forca.length() * BATIDA_DANO * k, Vector2.ZERO, true)
 
 
 ## Melhoria Boliche: quem é arremessado derruba os outros.
@@ -270,7 +427,7 @@ func _derrubar_outros() -> void:
 
 func _queimar(dt: float) -> void:
 	if _queda <= 0.0 and (Sala.atual.fogo.queima(global_position) or _na_chapa()):
-		_queimando = 0.25
+		incendiar(0.25)
 	if _queimando <= 0.0:
 		return
 	_queimando -= dt
@@ -300,6 +457,10 @@ func machucar(dano: float, forca := Vector2.ZERO, armadilha := false) -> void:
 		Efeitos.faiscas(global_position, 12, Color("bfe9ff"))
 		Som.tocar(&"bolha")
 		return
+	if rachado():
+		dano *= _rachado_k
+	if atordoado > 0.0 and gelado():
+		dano *= Turno.valor(&"x_bloco", 1.0)
 	var d := maxf(1.0, roundf(dano))
 	vida -= d
 	piscando = 0.12

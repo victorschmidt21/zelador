@@ -14,4 +14,4 @@ golpe_preparo = 0.32
 golpe_recarga = 1.1
 custo = 2
 desde = 0
-vida_por_invasao = 0.26
+vida_por_invasao = 0.177

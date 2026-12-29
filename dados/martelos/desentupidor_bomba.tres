@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DadosDesentupidor" format=3]
+
+[ext_resource type="Script" path="res://jogo/armas/dados_desentupidor.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Desentupidor de pressão"
+descricao = "Gruda em herói ou parede. Clique de novo e a ventosa estoura, jogando longe quem está em volta."
+arte = &"desentupidor_bomba"
+arte_ventosa = &"ventosa_bomba"
+jeito = &"bomba"
+pede_chefes = 3
+familia = &"desentupidor"
+dano = 9.0
+empurrao = 60.0

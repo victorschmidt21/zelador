@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"o_estaca"
+nome = "Bate-estaca"
+descricao = "O fim da esquiva treme o chão: {v} e tontura em volta."
+espaco = &"esquiva"
+setor = &"obras"
+valor = 11.0
+valores = PackedFloat32Array(11.0, 17.0, 24.0)

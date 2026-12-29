@@ -41,6 +41,8 @@ var _recarga_esquiva := 0.0
 var _recarga_vassoura := 0.0
 var _atropelados: Array[Heroi] = []
 var _v_esquiva := 0.0
+## A corrida atual é da arma, e não uma esquiva.
+var _investida := false
 var _andar := Vector2.ZERO
 
 
@@ -162,10 +164,16 @@ func _physics_process(dt: float) -> void:
 		_quebrar_no_caminho()
 		if Turno.tem(&"rodo"):
 			_atropelar()
+		if not _investida:
+			if Turno.tem(&"c_sola") and Engine.get_physics_frames() % 5 == 0:
+				Sala.atual.fogo.acender(global_position + Vector2(0, 10), 30.0, Turno.valor(&"c_sola", 0.0))
+			if esquivando <= 0.0:
+				Reacao.acabou_a_esquiva(self)
 		Efeitos.rastro(global_position + Vector2(0, 8), Color(1, 1, 1, 0.4), 12)
 	else:
 		var v := dados.velocidade if arma.na_mao() else dados.velocidade_sem_martelo
 		v *= Turno.valor(&"cafe", 1.0) * Turno.memo(&"rush", 1.0)
+		v *= arma.freio()
 		if carga > 0.1:
 			v *= dados.freio_ao_carregar
 		# Com sabão no piso, ele demora a pegar e a perder velocidade.
@@ -227,16 +235,19 @@ func esquivar() -> void:
 	_atropelados.clear()
 	invencivel = maxf(invencivel, maxf(dados.esquiva_invencivel, esquivando + 0.12))
 	_recarga_esquiva = dados.esquiva_recarga * (0.5 if Turno.tem(&"cafe") else 1.0)
+	_investida = false
 	Som.tocar(&"esquiva")
 	Efeitos.fumaca(global_position + Vector2(0, 16), 5)
+	Reacao.esquivou(self)
 
 
 ## Investida curta de uma arma: como a esquiva, mas quem manda é ela.
-func investir(dir: Vector2, rapidez: float, tempo: float) -> void:
+func investir(dir: Vector2, rapidez: float, tempo: float, protege := -1.0) -> void:
+	_investida = true
 	_dir_esquiva = dir
 	_v_esquiva = rapidez
 	esquivando = tempo
-	invencivel = maxf(invencivel, tempo + 0.12)
+	invencivel = maxf(invencivel, protege if protege >= 0.0 else tempo + 0.12)
 	_atropelados.clear()
 
 
@@ -310,6 +321,12 @@ func apanhar(de_onde: Vector2, forca := 320.0) -> void:
 	invencivel = dados.invencivel_apos_dano
 	carregando = false
 	Sala.atual.apanhou_na_invasao = true
+	if Turno.tem(&"o_capacete") and Turno.capacete_gasto != Turno.andar and not imune:
+		Turno.capacete_gasto = Turno.andar
+		Efeitos.texto(global_position + Vector2(0, -76), "O capacete segurou!", Traco.AMARELO, 24)
+		Efeitos.anel(global_position, 90.0, Traco.AMARELO, 0.35)
+		Som.tocar(&"estatua")
+		return
 	if vida == 1 and Turno.gato:
 		Turno.gato = false
 		invencivel = 2.0

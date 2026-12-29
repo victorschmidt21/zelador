@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="DadosMelhoria" format=3]
 
-[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1_pcdpd"]
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
 
 [resource]
-script = ExtResource("1_pcdpd")
+script = ExtResource("1")
 id = &"pesada"
 nome = "Cabeça de chumbo"
-descricao = "Sua arma causa 40% mais dano."
-valor = 1.4
-categoria = "Arma"
+descricao = "{golpe} causa {v}× o dano."
+espaco = &"golpe"
+setor = &"obras"
+valor = 1.25
+valores = PackedFloat32Array(1.25, 1.4, 1.6)

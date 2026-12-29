@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"d_corda"
-categoria = "Desentupidor"
 nome = "Corda elástica"
 descricao = "Herói arremessado quica nas paredes e fica tonto."
+espaco = &"oficina"
 valor = 1.2
 armas = PackedStringArray("desentupidor")

@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1")
 id = &"redemoinho"
-categoria = "Combinação"
 nome = "Redemoinho"
 descricao = "Pegar o martelo dá uma vassourada em toda a volta."
+espaco = &"dupla"
 valor = 1.0
-requer = PackedStringArray("ima", "aco")
 armas = PackedStringArray("martelo")
+requer = PackedStringArray("ima", "aco")

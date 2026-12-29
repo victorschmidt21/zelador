@@ -33,6 +33,9 @@ func _ready() -> void:
 	await _teste("vassoura rebate a flecha", _rebate)
 	await _teste("Sir Galante fica tonto ao investir numa peça", _galante)
 	await _teste("melhorias mudam os números", _melhorias)
+	await _teste("crachá: limite de espaços, troca e nível", _cracha)
+	await _teste("ofertas: setor da porta, oficina e plantão", _ofertas)
+	await _teste("setores: principais e combinações agem", _reacoes)
 	await _teste("quem foge volta com rancor", _rancor)
 	await _teste("sala: lutar, pegar o prêmio e passar pela porta", _fluxo)
 	await _teste("peças não podem ficar sobrepostas", _encaixe)
@@ -74,9 +77,10 @@ func _ready() -> void:
 	await _teste("chefes: três fases, nenhum golpe trava", _chefes)
 	await _teste("chefe não fica tonto em sequência", _resiste)
 	await _teste("barril, estante, lustre e chapa", _objetos)
-	await _teste("rodo: sequência, rebate e investida", _rodo)
-	await _teste("pregadora: esvazia o pente e o ímã traz tudo", _pregadora)
+	await _teste("rodo: o ritmo compensa e clicar sem parar não", _rodo)
+	await _teste("pregadora: crava de longe e a marretada enterra", _pregadora)
 	await _teste("desentupidor: gruda, arremessa e puxa", _desentupidor)
+	await _teste("modelos: liberam com chefes e cada um tem seu poder", _modelos)
 	await _teste("armas novas com todas as melhorias e peças", _armas_completas)
 	print("\n%s" % ("TUDO CERTO" if _falhas == 0 else "%d FALHA(S)" % _falhas))
 	get_tree().quit(mini(_falhas, 1))
@@ -331,12 +335,144 @@ func _galante() -> bool:
 
 
 func _melhorias() -> bool:
+	Turno.setores = [&"obras", &"frio", &"eletrica"]
 	var ok := Turno.valor(&"pesada", 1.0) == 1.0
 	for id: StringName in [&"pesada", &"grande", &"marmita"]:
 		Turno.ganhar(id)
-	ok = ok and is_equal_approx(Turno.valor(&"pesada", 1.0), 1.4) and _sala.martelo.raio() > 25.0 and Turno.vida_maxima == 6
-	var fora := Turno.sortear_melhorias(99).filter(func(m: DadosMelhoria) -> bool: return Turno.tem(m.id) or not (m.armas.is_empty() or "martelo" in m.armas) or not Perfil.liberado("melhoria:" + m.id))
-	return ok and fora.is_empty() and Turno.sortear_melhorias(99).size() >= 20
+	ok = ok and is_equal_approx(Turno.valor(&"pesada", 1.0), 1.25) and _sala.martelo.raio() > 25.0 and Turno.vida_maxima == 6
+	Turno.ganhar(&"pesada")
+	ok = ok and is_equal_approx(Turno.valor(&"pesada", 1.0), 1.4) and Turno.melhorias.size() == 3
+	var fora := Turno.sortear_melhorias(99).filter(func(m: DadosMelhoria) -> bool: return not (m.armas.is_empty() or "martelo" in m.armas) or not Perfil.liberado("melhoria:" + m.id) or (m.setor and m.setor not in Turno.setores))
+	return ok and fora.is_empty()
+
+
+## O crachá tem limite: principal nova expulsa a antiga e herda o nível; bolso cheio fecha.
+func _cracha() -> bool:
+	Turno.setores = [&"eletrica", &"obras", &"frio"]
+	Turno.ganhar(&"raio")
+	Turno.ganhar(&"raio")
+	Turno.ganhar(&"pesada")
+	var trocou: bool = Turno.melhorias == [&"pesada"] and Turno.niveis[&"pesada"] == 2
+	for id: StringName in [&"cafe", &"manut", &"primeira"]:
+		Turno.ganhar(id)
+	for i in 40:
+		for m in Turno.sortear_melhorias(3):
+			if m.espaco == &"bolso":
+				return false
+	for id: StringName in [&"eco", &"grande"]:
+		Turno.ganhar(id)
+	var oficina := Turno.sortear_melhorias(3, &"oficina").is_empty()
+	# Um turno inteiro pegando tudo nunca passa do tamanho do crachá.
+	for i in 120:
+		var l := Turno.sortear_melhorias(3, [&"", &"oficina", &"eletrica", &"obras"][i % 4])
+		if not l.is_empty():
+			Turno.ganhar(l.pick_random().id)
+	for e: StringName in Turno.ESPACOS:
+		if Turno.usados(e) > Turno.ESPACOS[e]:
+			return false
+	return trocou and oficina and Turno.melhorias.size() <= 11
+
+
+## Cada oferta sai do setor da porta, e a do começo traz uma de cada setor de plantão.
+func _ofertas() -> bool:
+	for i in 40:
+		Turno.novo()
+		var inicio := Turno.sortear_melhorias(3, &"inicio")
+		if Turno.setores.size() != 3 or inicio.map(func(m: DadosMelhoria) -> StringName: return m.setor) != Array(Turno.setores):
+			return false
+		var s := Turno.setores[i % 3]
+		var l := Turno.sortear_melhorias(3, s)
+		if l.size() != 3 or l.any(func(m: DadosMelhoria) -> bool: return m.setor != s and m.setor != &""):
+			return false
+		if Turno.sortear_melhorias(3, &"oficina").any(func(m: DadosMelhoria) -> bool: return m.espaco != &"oficina"):
+			return false
+	Turno.nivel_da_oferta = 2
+	Turno.ganhar(&"raio")
+	return Turno.niveis[&"raio"] == 2 and "18" in Turno.descrever(Turno.melhoria(&"raio"), 2) and not "{" in Turno.descrever(Turno.melhoria(&"raio"), 2)
+
+
+## Cada principal e cada combinação de setores faz o que diz.
+func _reacoes() -> bool:
+	var ruins: Array = []
+	var novo := func(p := Vector2(600, 400)) -> Guerreiro:
+		var g := _guerreiro(p, 0.0)
+		g.vida = 900.0
+		g.vida_maxima = 900.0
+		return g
+	var arma := _sala.zelador.arma
+	var a: Guerreiro = novo.call()
+	var b: Guerreiro = novo.call(Vector2(690, 400))
+	Turno.ganhar(&"raio")
+	arma.ferir(a, Vector2.RIGHT, 1.0, 0.0)
+	if b.vida != 900.0 - 12.0: ruins.append("raio")
+	Turno.ganhar(&"c_ferro")
+	arma.ferir(a, Vector2.RIGHT, 1.0, 0.0)
+	if not a.em_chamas(): ruins.append("ferro")
+	Turno.melhorias.append(&"x_gas")
+	b.vida = 900.0
+	a.levar_raio(5.0, Vector2.ZERO)
+	if b.vida > 880.0: ruins.append("gas")
+	Turno.novo()
+	Turno.ganhar(&"g_dedo")
+	for i in 3:
+		arma.ferir(b, Vector2.RIGHT, 1.0, 0.0)
+	if not b.gelado() or b.atordoado < 0.5: ruins.append("dedo")
+	Turno.melhorias.append(&"x_choque")
+	var v := b.vida
+	b.set("_espera_choque", 0.0)
+	b.incendiar(1.0)
+	if b.vida > v - 30.0 or b.gelado(): ruins.append("choque")
+	Turno.novo()
+	Turno.ganhar(&"g_quebra")
+	a.vida = 900.0
+	arma.ferir(b, Vector2.RIGHT, 1.0, 0.0, &"volta")
+	arma.ferir(b, Vector2.RIGHT, 1.0, 0.0, &"volta")
+	if b.gelado(): ruins.append("quebra")
+	Turno.ganhar(&"o_trinca")
+	arma.ferir(a, Vector2.RIGHT, 1.0, 0.0, &"volta")
+	v = a.vida
+	a.machucar(100.0)
+	if not is_equal_approx(v - a.vida, 130.0): ruins.append("trinca %s" % (v - a.vida))
+	Turno.ganhar(&"f_rodada")
+	arma.ferir(a, Vector2.RIGHT, 1.0, 0.0, &"volta")
+	if not a.em_bola(): ruins.append("rodada")
+	a.free()
+	b.free()
+	# Peças
+	var sino := _peca(&"pilar", Vector2(700, 300))
+	for par: Array in [[&"e_tomada", "raio"], [&"g_camara", "gelo"], [&"f_balde", "onda"], [&"c_fogo", "fogo"]]:
+		Turno.novo()
+		Turno.ganhar(par[0])
+		var g: Guerreiro = novo.call(Vector2(780, 300))
+		sino.recarregando = 0.0
+		Reacao.peca_reagiu(sino)
+		var ok: bool = {"raio": g.vida < 900.0, "gelo": g.gelado(), "onda": g.empurrao.x > 200.0, "fogo": _sala.fogo.queima(Vector2(700, 300) + Vector2.from_angle(0.3) * (sino.dados.raio + 46.0))}[par[1]]
+		if not ok: ruins.append(par[0])
+		g.free()
+	# Esquiva
+	for id: StringName in [&"e_estatica", &"g_porta", &"o_estaca"]:
+		Turno.novo()
+		Turno.ganhar(id)
+		_sala.zelador.global_position = Vector2(400, 400)
+		_sala.zelador.direcao = Vector2.RIGHT
+		_sala.zelador.set("_recarga_esquiva", 0.0)
+		var g: Guerreiro = novo.call(Vector2(470, 440))
+		_sala.zelador.esquivar()
+		await _esperar(40)
+		if g.vida >= 900.0: ruins.append(id)
+		g.free()
+	# Capacete: um por andar
+	Turno.novo()
+	Turno.ganhar(&"o_capacete")
+	_sala.zelador.invencivel = 0.0
+	_sala.zelador.apanhar(Vector2.ZERO)
+	var inteiro := _sala.zelador.vida == Turno.vida_maxima
+	_sala.zelador.invencivel = 0.0
+	_sala.zelador.apanhar(Vector2.ZERO)
+	if not inteiro or _sala.zelador.vida == Turno.vida_maxima: ruins.append("capacete")
+	if ruins:
+		print("  ", ruins)
+	return ruins.is_empty()
 
 
 func _rancor() -> bool:
@@ -514,23 +650,37 @@ func _fiscal() -> bool:
 
 
 func _combinacoes() -> bool:
-	for id: StringName in [&"eco", &"volta"]:
-		if Turno.sortear_melhorias(99).any(func(m: DadosMelhoria) -> bool: return m.id == &"coro"):
-			return false
-		Turno.ganhar(id)
-	var abre := false
-	for i in 30:
-		abre = abre or Turno.sortear_melhorias().any(func(m: DadosMelhoria) -> bool: return m.id == &"coro")
+	Turno.setores = [&"eletrica", &"caldeira", &"obras"]
+	var tem := func(id: StringName, fonte := &"") -> bool:
+		for i in 40:
+			if Turno.sortear_melhorias(3, fonte).any(func(m: DadosMelhoria) -> bool: return m.id == id):
+				return true
+		return false
+	Turno.ganhar(&"raio")
+	var cedo: bool = tem.call(&"x_gas")
+	var avisa := Turno.abriria(&"brasa") != null and Turno.abriria(&"brasa").id == &"x_gas"
+	Turno.ganhar(&"brasa")
+	var abre: bool = tem.call(&"x_gas")
+	Turno.ganhar(&"x_gas")
+	# Só cabe uma combinação, e perder uma metade desfaz a que ele tem.
+	Turno.ganhar(&"o_estaca")
+	var uma: bool = not tem.call(&"x_para")
+	Turno.perder(&"raio")
+	var caiu := not Turno.tem(&"x_gas")
+	Turno.ganhar(&"eco")
+	Turno.ganhar(&"volta")
+	Turno.perder(&"brasa")
+	var coro: bool = tem.call(&"coro", &"oficina")
 	Turno.ganhar(&"coro")
 	_sala.martelo.estado = Martelo.Estado.CHAO
 	_sala.martelo.global_position = Vector2(900, 400)
 	_sala.martelo.chamar()
-	return abre and get_tree().get_node_count_in_group(&"ecos") == 2 and Turno.abriria(&"pote") == null
+	return not cedo and avisa and abre and uma and caiu and coro and get_tree().get_node_count_in_group(&"ecos") == 2
 
 
 func _todas_melhorias() -> bool:
-	for id: StringName in Turno.get("_catalogo"):
-		Turno.ganhar(id)
+	# Sem o limite do crachá, para todas agirem ao mesmo tempo.
+	Turno.melhorias.assign((Turno.get("_catalogo") as Dictionary).keys())
 	Turno.gorjetas = 30
 	_peca(&"pilar", Vector2(600, 250))
 	_peca(&"mola", Vector2(700, 500))
@@ -580,7 +730,7 @@ func _ocorrencias() -> bool:
 			_sala.entrar_na_sala()
 			Turno.gorjetas = 40
 			Turno.vida = 3
-			Turno.ganhar(&"eco")
+			Turno.melhorias = [&"eco"]
 			_sala.ocorrencia = Turno.ocorrencia(id)
 			_sala.call("_mudar", Sala.Estado.OCORRENCIA)
 			_sala.resolver_ocorrencia(i)
@@ -1215,41 +1365,155 @@ func _empunhar(id: StringName) -> void:
 
 func _rodo() -> bool:
 	await _empunhar(&"rodo")
+	var r: Rodo = _sala.zelador.arma
 	var g := _guerreiro(Vector2(370, 400), 0.0)
 	g.dados.leveza = 0.0
-	_sala.zelador.apertar_ataque()
-	await _esperar(5)
+	g.vida = 900.0
+	g.vida_maxima = 900.0
+	# No tempo: três golpes, cada um mais forte, e o balde enche.
+	r.apertar()
 	var primeiro := g.vida_maxima - g.vida
-	await _esperar(130)
-	_sala.zelador.soltar_ataque()
-	var tres := g.vida_maxima - g.vida > primeiro * 3.0
-	var f := Projetil.disparar(Projetil.Tipo.FLECHA, Vector2(400, 420), Vector2(-100, 0))
-	_sala.zelador.apertar_ataque()
-	await _esperar(40)
-	_sala.zelador.soltar_ataque()
-	var rebateu := not is_instance_valid(f) or f.rebatido
+	for i in 2:
+		while r.golpeando > 0.0:
+			await get_tree().physics_frame
+		await _esperar(6)
+		if not r.no_tempo():
+			return false
+		r.apertar()
+	await _esperar(60)
+	var com_ritmo := g.vida_maxima - g.vida
+	var cheio := r.baldes
+	# Clicando sem parar pelo mesmo tempo, só sai o golpe fraco.
+	r.recolher()
+	g.vida = 900.0
+	for i in 17:
+		r.apertar()
+		await _esperar(6)
+	var na_pressa := g.vida_maxima - g.vida
+	var sem_ganho := r.baldes == 1
+	await _esperar(90)
+	# Segurar não repete.
+	g.vida = 900.0
+	r.apertar()
+	await _esperar(120)
+	var segurou := g.vida_maxima - g.vida
 	g.free()
-	await _esperar(80)
+	r.baldes = 3
 	var h := _guerreiro(Vector2(420, 400), 0.0)
-	_sala.zelador.arma.segundo()
-	await _esperar(50)
-	return primeiro > 0.0 and tres and rebateu and h.position.x > 560.0 and _sala.zelador.position.x > 420.0
+	r.segundo()
+	await _esperar(60)
+	var levou := h.position.x > 560.0 and r.baldes == 0
+	r.segundo()
+	var ok := primeiro > 0.0 and com_ritmo > primeiro * 4.5 and cheio == 3 and na_pressa < com_ritmo * 0.75 and sem_ganho and segurou <= primeiro + 1.0 and levou and r.investindo <= 0.0
+	if not ok:
+		print("  ", [primeiro, com_ritmo, cheio, na_pressa, sem_ganho, segurou, levou])
+	return ok
 
 
 func _pregadora() -> bool:
 	await _empunhar(&"pregadora")
 	var a: Pregadora = _sala.zelador.arma
-	var g := _guerreiro(Vector2(600, 400), 0.0)
+	var g := _guerreiro(Vector2(430, 400), 0.0)
 	g.vida = 900.0
 	g.vida_maxima = 900.0
-	_sala.zelador.apertar_ataque()
-	await _esperar(190)
-	_sala.zelador.soltar_ataque()
-	var esvaziou := a.no_pente == 0 and Prego.de_fora(get_tree()) == a.pente()
+	a.segundo()
+	var seca := 900.0 - g.vida
+	g.position = Vector2(430, 400)
+	g.empurrao = Vector2.ZERO
+	_sala.zelador.global_position = Vector2(300, 400)
+	await _esperar(80)
+	g.position = _sala.zelador.global_position + Vector2(120, 0)
+	g.empurrao = Vector2.ZERO
+	a.apertar()
+	await _esperar(130)
+	a.soltar()
+	var cravou := g.pregos
+	var gastou := a.pente() - a.no_pente
+	g.position = _sala.zelador.global_position + Vector2(110, 0)
+	g.empurrao = Vector2.ZERO
 	var v := g.vida
 	a.segundo()
-	await _esperar(130)
-	return esvaziou and v < 900.0 and g.vida < v - 20.0 and a.no_pente == a.pente() and Prego.de_fora(get_tree()) == 0
+	var cheia := v - g.vida
+	var ok := cravou >= 5 and gastou >= 5 and cheia > seca * 4.0 and g.pregos == 0 and a.pente() - a.no_pente < gastou and g.empurrao.x > 500.0
+	# Pente vazio recarrega sozinho, devagar.
+	a.no_pente = 0
+	await _esperar(60)
+	ok = ok and a.no_pente == 0
+	await _esperar(120)
+	if not ok:
+		print("  ", [seca, cravou, gastou, cheia, g.empurrao])
+	return ok and a.no_pente == a.pente()
+
+
+func _modelos() -> bool:
+	# Liberam-se vencendo chefes com a família.
+	Turno.martelo = &"rodo"
+	var antes := Perfil.liberado("martelo:rodo_vapor")
+	Perfil.venceu_chefe()
+	var um := Perfil.liberado("martelo:rodo_vapor") and not Perfil.liberado("martelo:rodo_espanador") and not Perfil.liberado("martelo:pregadora_rebite")
+	Perfil.equipar(&"rodo_vapor")
+	var gancho := Perfil.no_gancho(&"rodo") == &"rodo_vapor" and Perfil.no_gancho(&"pregadora") == &"pregadora"
+	Perfil.usar_vazio()
+	# Espanador: fura a fila, não pega ao lado.
+	await _empunhar(&"rodo_espanador")
+	var fila: Array[Guerreiro] = [_guerreiro(Vector2(370, 400), 0.0), _guerreiro(Vector2(450, 400), 0.0)]
+	var lado := _guerreiro(Vector2(310, 480), 0.0)
+	_sala.zelador.arma.apertar()
+	var fura := fila.all(func(g: Guerreiro) -> bool: return g.vida < g.vida_maxima) and lado.vida == lado.vida_maxima
+	_limpar()
+	# Vapor: o terceiro golpe deixa a nuvem.
+	await _empunhar(&"rodo_vapor")
+	var r: Rodo = _sala.zelador.arma
+	r.golpe = 2
+	r.call("_golpear")
+	var nuvem := get_tree().get_node_count_in_group(&"ecos") == 1
+	# Rebitadeira: um tiro vale três pregos e atravessa.
+	await _empunhar(&"pregadora_rebite")
+	fila = [_guerreiro(Vector2(400, 400), 0.0), _guerreiro(Vector2(480, 400), 0.0)]
+	_sala.zelador.arma.apertar()
+	await _esperar(20)
+	_sala.zelador.arma.soltar()
+	var rebite := fila.all(func(g: Guerreiro) -> bool: return g.pregos == 3)
+	_limpar()
+	# Grampeador: cinco de uma vez.
+	await _empunhar(&"pregadora_grampo")
+	var perto := _guerreiro(Vector2(360, 400), 0.0)
+	perto.vida = 500.0
+	_sala.zelador.arma.apertar()
+	await _esperar(14)
+	_sala.zelador.arma.soltar()
+	var grampo := perto.pregos >= 3
+	_limpar()
+	# Industrial: roda e atropela quem está em volta.
+	await _empunhar(&"desentupidor_roda")
+	_sala.zelador.global_position = Vector2(600, 400)
+	_mirar(Vector2(900, 400))
+	await _esperar(2)
+	var a: Desentupidor = _sala.zelador.arma
+	var preso := _guerreiro(Vector2(740, 400), 0.0)
+	var outro := _guerreiro(Vector2(600, 520), 0.0)
+	a.apertar()
+	await _esperar(25)
+	a.apertar()
+	var rodou := a.estado == Desentupidor.Estado.RODA
+	await _esperar(110)
+	rodou = rodou and a.estado != Desentupidor.Estado.RODA and outro.vida < outro.vida_maxima and preso.vida < preso.vida_maxima
+	_limpar()
+	# Pressão: estoura na parede e pega quem está perto.
+	await _empunhar(&"desentupidor_bomba")
+	a = _sala.zelador.arma
+	_sala.zelador.global_position = Vector2(300, 250)
+	_mirar(Vector2(300, 0))
+	await _esperar(2)
+	a.apertar()
+	await _esperar(40)
+	var vitima := _guerreiro(a.ventosa + Vector2(60, 40), 0.0)
+	a.apertar()
+	var bomba := vitima.vida < vitima.vida_maxima and vitima.em_bola()
+	var ok := not antes and um and gancho and fura and nuvem and rebite and grampo and rodou and bomba
+	if not ok:
+		print("  ", {antes = antes, um = um, gancho = gancho, fura = fura, nuvem = nuvem, rebite = rebite, grampo = grampo, rodou = rodou, bomba = bomba})
+	return ok
 
 
 func _desentupidor() -> bool:
@@ -1278,17 +1542,15 @@ func _desentupidor() -> bool:
 
 ## Com todas as melhorias, cada arma nova aguenta uma luta cheia e funciona com as peças.
 func _armas_completas() -> bool:
-	for id: StringName in [&"rodo", &"pregadora", &"desentupidor"]:
+	for id: StringName in Perfil.MARTELOS.slice(5):
 		_limpar()
 		Turno.novo()
 		Turno.martelo = id
 		await _empunhar(id)
-		for m in Turno.sortear_melhorias(99):
-			if Turno.melhorias.size() > 60:
-				break
-			Turno.ganhar(m.id)
-		if not Turno.melhorias.any(func(m: StringName) -> bool: return Turno.melhoria(m).armas == PackedStringArray([String(id)])):
-			return false
+		for m: StringName in Turno.get("_catalogo"):
+			var d := Turno.melhoria(m)
+			if d.armas.is_empty() or Turno.familia() in d.armas:
+				Turno.melhorias.append(m)
 		var pecas: Array = [&"pilar", &"portal", &"portal", &"sino", &"mola", &"caldeirao"].map(func(t: StringName) -> Peca: return _peca(t, Vector2.ZERO))
 		for i in pecas.size():
 			pecas[i].position = Vector2(400 + (i % 3) * 180, 260 + (i / 3) * 260)

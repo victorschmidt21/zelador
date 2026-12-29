@@ -6,7 +6,7 @@
 script = ExtResource("1")
 nome = "Dona Norma, a Fiscal"
 plural = "Fiscais"
-vida = 3300.0
+vida = 2800.0
 velocidade = 96.0
 raio = 29.0
 leveza = 0.2

@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"d_guerra"
-categoria = "Desentupidor"
 nome = "Cabo de guerra"
 descricao = "Herói arremessado bate 60% mais forte em tudo."
+espaco = &"oficina"
 valor = 1.6
 armas = PackedStringArray("desentupidor")

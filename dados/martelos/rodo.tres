@@ -5,11 +5,11 @@
 [resource]
 script = ExtResource("1")
 nome = "Rodo de Aço"
-descricao = "Corpo a corpo. Três golpes seguidos, o último gira. O segundo botão investe e leva todo mundo na frente."
+descricao = "Golpeie no tempo do anel: o segundo e o terceiro golpes saem mais fortes e enchem o balde. Apertar sem parar só dá o golpe fraco. O segundo botão gasta o balde e leva todo mundo."
 arte = &"rodo"
+dano = 9.0
 familia = &"rodo"
-dano = 6.4
 empurrao = 230.0
 bonus_combo = 0.025
-peso_do_impacto = 0.7
-chance_de_raio = 0.4
+peso_do_impacto = 0.8
+gatilho = 0.5

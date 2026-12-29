@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1")
 id = &"curto"
-categoria = "Combinação"
 nome = "Curto-circuito"
-descricao = "Cada ricochete do martelo solta um raio em um herói."
-valor = 16.0
-requer = PackedStringArray("raio", "parede")
-armas = PackedStringArray("martelo")
+descricao = "{volta} solta um raio de {v} que pula por três heróis."
+espaco = &"volta"
+setor = &"eletrica"
+valor = 10.0
+valores = PackedFloat32Array(10.0, 15.0, 21.0)

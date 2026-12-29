@@ -5,12 +5,12 @@
 [resource]
 script = ExtResource("1")
 nome = "Pregadora"
-descricao = "Segure para atirar. O segundo botão liga o ímã: todos os pregos voltam de uma vez, atravessando quem estiver no meio."
+descricao = "Segure para cravar pregos de longe. Chegue perto e use o segundo botão: a marretada enterra todos, joga o herói longe e devolve os pregos ao pente."
 arte = &"pregadora"
+dano = 5.2
+gatilho = 0.17
 familia = &"pregadora"
-dano = 3.2
-dano_volta = 3.5
-empurrao = 45.0
-bonus_combo = 0.025
+dano_volta = 11.0
+empurrao = 30.0
+bonus_combo = 0.02
 peso_do_impacto = 0.3
-chance_de_raio = 0.15

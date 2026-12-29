@@ -6,7 +6,7 @@
 script = ExtResource("1")
 nome = "Sir Galante"
 plural = "Sir Galantes"
-vida = 4700.0
+vida = 4000.0
 velocidade = 128.0
 raio = 32.0
 leveza = 0.18

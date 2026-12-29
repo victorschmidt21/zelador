@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DadosPregadora" format=3]
+
+[ext_resource type="Script" path="res://jogo/armas/dados_pregadora.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Grampeador"
+descricao = "Leque de cinco grampos que quicam na parede. De perto, crava todos de uma vez."
+arte = &"pregadora_grampo"
+dano = 4.8
+gatilho = 0.17
+jeito = &"grampo"
+pente = 6
+cadencia = 0.45
+espalha = 2.0
+leque = 5
+vida_do_tiro = 0.32
+pede_chefes = 3
+familia = &"pregadora"
+dano_volta = 11.0
+empurrao = 30.0
+bonus_combo = 0.02
+peso_do_impacto = 0.3

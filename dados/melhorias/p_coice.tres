@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"p_coice"
-categoria = "Pregadora"
 nome = "Coice"
-descricao = "O último prego do pente sai em leque de cinco, com força."
+descricao = "O último tiro do pente sai em leque de cinco, com força."
+espaco = &"oficina"
 valor = 5.0
 armas = PackedStringArray("pregadora")

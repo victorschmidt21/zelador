@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DadosRodo" format=3]
+
+[ext_resource type="Script" path="res://jogo/armas/dados_rodo.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Esfregão a vapor"
+descricao = "Mais lento. O terceiro golpe no tempo solta uma nuvem de vapor que queima quem fica dentro."
+arte = &"rodo_vapor"
+dano = 9.5
+jeito = &"vapor"
+tempo_do_golpe = 0.3
+pede_chefes = 1
+familia = &"rodo"
+empurrao = 230.0
+bonus_combo = 0.025
+peso_do_impacto = 0.8
+gatilho = 0.5

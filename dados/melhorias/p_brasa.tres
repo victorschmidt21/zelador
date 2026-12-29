@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"p_brasa"
-categoria = "Pregadora"
 nome = "Prego em brasa"
-descricao = "Prego arrancado deixa fogo onde estava."
-valor = 1.8
+descricao = "Herói com 4 pregos pega fogo até você bater."
+espaco = &"oficina"
+valor = 4.0
 armas = PackedStringArray("pregadora")

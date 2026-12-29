@@ -54,15 +54,17 @@ func reagir(direcao: Vector2, em_corrente := false) -> bool:
 	recarregando = dados.recarga * Turno.valor(&"manut", 1.0) * Turno.regra(&"greve", 1.0) * Turno.memo(&"inquietas", 1.0) * (0.65 if reformada() else 1.0)
 	balanco = 0.3
 	_efeito(direcao.normalized())
+	Reacao.peca_reagiu(self)
 	if Turno.tem(&"corrente") and not em_corrente:
-		_chamar_vizinha()
+		for i in int(Turno.valor(&"corrente", 0.0)):
+			_chamar_vizinha()
 	return true
 
 
-## Melhoria Peças sindicalizadas: a mais próxima reage um instante depois.
+## Melhoria Peças sindicalizadas: a mais próxima ainda pronta reage junto.
 func _chamar_vizinha() -> void:
 	var melhor: Peca = null
-	var menor := Turno.valor(&"corrente", 0.0)
+	var menor := 520.0
 	for p: Peca in get_tree().get_nodes_in_group(&"pecas"):
 		var dist := global_position.distance_to(p.global_position)
 		if p != self and p.pronta() and p.dados.recarga > 0.0 and dist < menor:

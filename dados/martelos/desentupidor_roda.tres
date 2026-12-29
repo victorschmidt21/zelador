@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DadosDesentupidor" format=3]
+
+[ext_resource type="Script" path="res://jogo/armas/dados_desentupidor.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Desentupidor industrial"
+descricao = "O herói grudado gira em volta de você, atropelando os outros, antes de voar."
+arte = &"desentupidor_roda"
+arte_ventosa = &"ventosa_roda"
+jeito = &"roda"
+pede_chefes = 1
+familia = &"desentupidor"
+dano = 9.0
+empurrao = 60.0

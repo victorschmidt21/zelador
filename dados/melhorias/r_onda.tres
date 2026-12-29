@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"r_onda"
-categoria = "Rodo"
 nome = "Água sanitária"
 descricao = "O terceiro golpe solta uma onda que atravessa a sala."
+espaco = &"oficina"
 valor = 24.0
 armas = PackedStringArray("rodo")

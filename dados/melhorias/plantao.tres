@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"plantao"
-categoria = "Zelador"
 nome = "Troca de plantão"
 descricao = "Esquivar sem o martelo lança você na direção dele."
+espaco = &"oficina"
 valor = 1500.0
 armas = PackedStringArray("martelo")

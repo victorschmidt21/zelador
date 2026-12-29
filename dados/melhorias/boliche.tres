@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"boliche"
-categoria = "Combinação"
 nome = "Boliche"
 descricao = "Herói arremessado derruba os outros que encontra pelo caminho."
+espaco = &"dupla"
 valor = 26.0
-requer = PackedStringArray("cera", "pesada")
+setores = PackedStringArray("faxina", "obras")

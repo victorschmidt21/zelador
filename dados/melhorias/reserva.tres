@@ -5,8 +5,7 @@
 [resource]
 script = ExtResource("1")
 id = &"reserva"
-categoria = "Combinação"
 nome = "Fundo de reserva"
 descricao = "Cada gorjeta guardada dá 1% de dano, até 40%."
+espaco = &"bolso"
 valor = 0.01
-requer = PackedStringArray("pote", "colecao")

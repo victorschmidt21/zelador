@@ -17,6 +17,7 @@ var _tempo_desvio := 0.0
 var _golpes := 0
 var _vida := 0
 var _na_porta := 0
+var _vou_errar := false
 
 
 func _ready() -> void:
@@ -91,6 +92,7 @@ func _ready() -> void:
 				break
 		total += Turno.tempo
 		melhorias += Turno.melhorias.size()
+		print("  crachá: ", Turno.setores, " ", Turno.melhorias.map(func(m: StringName) -> String: return "%s%d" % [m, int(Turno.niveis.get(m, 1))]))
 		if _sala.venceu:
 			if so_chefe < 0 or Turno.ultima():
 				vitorias += 1
@@ -127,7 +129,7 @@ func _ir_ao_chefe(andar: int) -> void:
 ## Passa pelas telas escolhendo ao acaso.
 func _telas() -> void:
 	match _sala.estado:
-		Sala.Estado.PREMIO: _sala.escolher_melhoria(_sala.opcoes.pick_random().id)
+		Sala.Estado.PREMIO: _sala.escolher_melhoria(_escolher(_sala.opcoes))
 		Sala.Estado.PECA: _sala.escolher_peca(_sala.opcoes_peca.pick_random())
 		Sala.Estado.PREPARAR: _sala.abrir_porta()
 		Sala.Estado.MAQUINA:
@@ -139,6 +141,20 @@ func _telas() -> void:
 		Sala.Estado.OCORRENCIA:
 			var livres := range(_sala.ocorrencia.efeitos.size()).filter(func(i: int) -> bool: return _sala.pode_escolher(_sala.ocorrencia.efeitos[i]))
 			_sala.resolver_ocorrencia(livres.pick_random())
+
+
+## Prefere combinação, depois nível, depois espaço vazio. Quem não é bom escolhe ao acaso.
+func _escolher(lista: Array[DadosMelhoria]) -> StringName:
+	if randf() > _habilidade:
+		return lista.pick_random().id
+	var melhor := lista[0]
+	var nota := -1.0
+	for m in lista:
+		var n := randf() + (4.0 if m.espaco == &"dupla" else 0.0) + (2.0 if Turno.abriria(m.id) else 0.0) + (1.0 if Turno.tem(m.id) else 0.0) - (1.0 if Turno.substitui(m) else 0.0)
+		if n > nota:
+			nota = n
+			melhor = m
+	return melhor.id
 
 
 func _andar_para(p: Vector2) -> void:
@@ -257,27 +273,39 @@ func _com_martelo(h: Heroi) -> void:
 		m.chamar()
 
 
+## Quem é bom acerta o tempo quase sempre; quem não é, clica cedo ou tarde.
 func _com_rodo(h: Heroi) -> void:
 	var z := _sala.zelador
 	var r: Rodo = z.arma
 	var d := z.global_position.distance_to(h.global_position)
-	if d < r.alcance() + h.raio:
+	_reacao = 0.0
+	if r.baldes >= 2 and r.na_mao() and d < 330.0 and d > 120.0 and _sala.mapa.visao(z.global_position, h.global_position):
+		r.segundo()
+		_reacao = 0.2
+		return
+	if d > r.alcance() + h.raio:
+		return
+	if r.golpeando > 0.0:
+		if _vou_errar and r.golpeando < 0.12:
+			r.apertar()
+			_vou_errar = false
+		return
+	if r.golpe < 2 and r.no_tempo() or r.get("_tropeco") <= 0.0:
 		r.apertar()
-	else:
-		r.soltar()
-		if d < 330.0 and d > 160.0 and r.recarga_investida <= 0.0 and _sala.mapa.visao(z.global_position, h.global_position):
-			r.segundo()
+		_vou_errar = randf() > 0.45 + _habilidade * 0.5
 
 
 func _com_pregadora(h: Heroi) -> void:
 	var z := _sala.zelador
 	var p: Pregadora = z.arma
-	if p.no_pente > 0 and _sala.mapa.visao(z.global_position, h.global_position) and z.global_position.distance_to(h.global_position) < 560.0:
+	var d := z.global_position.distance_to(h.global_position)
+	if d < p.d.alcance + h.raio - 10.0 and (h.pregos >= 3 or d < 95.0):
+		p.soltar()
+		p.segundo()
+	elif _sala.mapa.visao(z.global_position, h.global_position) and d < 560.0 and h.pregos < 6:
 		p.apertar()
 	else:
 		p.soltar()
-		if p.no_pente < p.pente() / 2:
-			p.segundo()
 
 
 func _com_desentupidor(h: Heroi) -> void:
@@ -311,7 +339,11 @@ func _mover(dt: float, h: Heroi) -> void:
 		return
 	var percebe := 0.22 + (1.0 - _habilidade) * 0.45
 	var de := z.global_position
-	var longe := 85.0 if z.arma is Rodo else 290.0
+	var longe := 290.0
+	if z.arma is Rodo:
+		longe = 85.0 if (z.arma as Rodo).d.jeito != &"estocada" else 150.0
+	elif z.arma is Pregadora:
+		longe = 95.0 if h and h.pregos >= 3 else (170.0 if (z.arma as Pregadora).d.jeito == &"grampo" else 250.0)
 	var alvo := _sala.mapa.rumo(de, h.global_position, 20.0) if h else de
 	var melhor := -INF
 	var qual := Vector2.ZERO
@@ -329,7 +361,7 @@ func _mover(dt: float, h: Heroi) -> void:
 				nota += dir.dot(de.direction_to(alvo)) * 1.4
 		for o: Heroi in get_tree().get_nodes_in_group(&"herois"):
 			var d := p.distance_to(o.global_position)
-			if d < 125.0 and not (z.arma is Rodo and o == h):
+			if d < 125.0 and not (longe < 160.0 and o == h):
 				nota -= (125.0 - d) / 50.0
 			if o is Brunilda and o.golpe == &"rodopio" and d < 230.0:
 				nota -= (230.0 - d) / 40.0

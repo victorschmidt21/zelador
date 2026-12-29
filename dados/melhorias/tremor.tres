@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"tremor"
-categoria = "Martelo"
 nome = "Queda livre"
 descricao = "Quando cai no chão, o martelo solta uma onda que machuca e empurra."
+espaco = &"oficina"
 valor = 18.0
 armas = PackedStringArray("martelo")

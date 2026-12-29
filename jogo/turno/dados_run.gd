@@ -8,11 +8,11 @@ extends Resource
 ## Chance de uma das portas da escolha levar a uma sala sem luta.
 @export var chance_de_sala_calma := 0.85
 ## Chance de uma porta com melhoria nas salas de escolha.
-@export var chance_de_melhoria := 0.32
+@export var chance_de_melhoria := 0.72
 ## Chance de a porta de risco valer duas melhorias.
 @export var chance_de_dupla := 0.3
 @export var cura_do_bebedouro := 3
-@export var cura_do_chefe := 2
+@export var cura_do_chefe := 3
 @export var limite_de_pecas := 9
 ## O próximo grupo entra quando sobrarem tantos heróis ou menos...
 @export var restantes_para_proximo := 1

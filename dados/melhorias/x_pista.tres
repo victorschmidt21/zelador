@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"x_pista"
+nome = "Pista de gelo"
+descricao = "Herói gelado desliza sem parar e bate com o dobro da força."
+espaco = &"dupla"
+valor = 2.0
+setores = PackedStringArray("frio", "faxina")

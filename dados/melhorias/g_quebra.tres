@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"g_quebra"
+nome = "Quebra-gelo"
+descricao = "{volta} gela. Quem já estava gelado estilhaça: {v} em quem está perto."
+espaco = &"volta"
+setor = &"frio"
+valor = 18.0
+valores = PackedFloat32Array(18.0, 27.0, 37.0)

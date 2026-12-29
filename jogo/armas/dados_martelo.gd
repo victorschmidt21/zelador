@@ -8,6 +8,10 @@ extends Resource
 @export var arte := &"martelo"
 ## "martelo", "rodo", "pregadora" ou "desentupidor": decide as melhorias.
 @export var familia := &"martelo"
+## Modelo: chefes a vencer com esta família para liberar. 0 = já vem liberado.
+@export var pede_chefes := 0
+## O que o modelo faz de diferente. Cada arma conhece os seus.
+@export var jeito: StringName
 
 @export_group("Arremesso")
 @export var dano: float = 30.0
@@ -36,8 +40,9 @@ extends Resource
 @export var bonus_combo: float = 0.12
 ## Quanto o jogo congela e treme a cada acerto.
 @export var peso_do_impacto: float = 1.0
-## Chance de a melhoria Fio desencapado soltar o raio. Arma rápida, chance menor.
-@export var chance_de_raio: float = 1.0
+## Quanto cada acerto enche o medidor que dispara as melhorias de golpe e volta.
+## 1 = todo acerto dispara. Arma rápida enche menos por acerto.
+@export var gatilho: float = 1.0
 
 @export_group("Jeito próprio")
 ## Cada batida na parede multiplica o dano por isto.

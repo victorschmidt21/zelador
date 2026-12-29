@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"p_quadro"
+nome = "Pendurar o quadro"
+descricao = "Herói pregado na parede fica preso o dobro do tempo."
+espaco = &"oficina"
+valor = 2.0
+armas = PackedStringArray("pregadora")

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DadosMelhoria" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"o_trinca"
+nome = "Rachadura"
+descricao = "{volta} racha o herói: ele leva {v}× o dano por 5 s."
+espaco = &"volta"
+setor = &"obras"
+valor = 1.3
+valores = PackedFloat32Array(1.3, 1.45, 1.65)

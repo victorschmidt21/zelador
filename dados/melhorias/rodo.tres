@@ -5,7 +5,9 @@
 [resource]
 script = ExtResource("1")
 id = &"rodo"
-categoria = "Zelador"
 nome = "Rodo turbo"
-descricao = "A esquiva atropela os heróis no caminho."
+descricao = "A esquiva atropela os heróis no caminho com {v}."
+espaco = &"esquiva"
+setor = &"faxina"
 valor = 16.0
+valores = PackedFloat32Array(16.0, 24.0, 33.0)

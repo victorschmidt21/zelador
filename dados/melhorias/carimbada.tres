@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"carimbada"
-categoria = "Martelo"
 nome = "Carimbo pesado"
 descricao = "Arremesso com a carga completa atordoa quem ele acerta."
+espaco = &"oficina"
 valor = 0.9
 armas = PackedStringArray("martelo")

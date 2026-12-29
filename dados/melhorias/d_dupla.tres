@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"d_dupla"
-categoria = "Desentupidor"
 nome = "Ventosa dupla"
 descricao = "Quem está perto do herói puxado vai junto."
+espaco = &"oficina"
 valor = 110.0
 armas = PackedStringArray("desentupidor")

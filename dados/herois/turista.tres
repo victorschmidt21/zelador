@@ -17,5 +17,5 @@ golpe_recarga = 0.95
 giro = 8.0
 custo = 1
 desde = 0
-vida_por_invasao = 0.26
+vida_por_invasao = 0.177
 avanco = 420.0

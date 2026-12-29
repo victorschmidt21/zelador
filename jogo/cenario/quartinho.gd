@@ -12,6 +12,9 @@ const MOVEIS := {
 const PORTA := Rect2(1000, 84, 184, 342)
 const MURAL := Rect2(506, 96, 232, 184)
 const PLACA := Rect2(780, 104, 170, 160)
+## As cinco primeiras são martelos; as outras três armas têm um gancho por
+## família, e apertar de novo troca o modelo.
+const GANCHOS := 8
 const TROFEU := Rect2(737, 222, 60, 82)
 const ZE := Vector2(520, 520)
 const ESCURO := Color(0.09, 0.05, 0.13, 0.62)
@@ -100,7 +103,7 @@ func _montar() -> void:
 		var b := _objeto(id, MOVEIS[id], id, _usar_movel.bind(id))
 		if not Perfil.tem_movel(id):
 			(b.get_child(0) as CanvasItem).self_modulate = ESCURO
-	for i in Perfil.MARTELOS.size():
+	for i in GANCHOS:
 		var id := Perfil.MARTELOS[i]
 		var g := _gancho(i)
 		_objeto("martelo_" + id, Rect2(g.x - 25, 74, 50, 186), "", _pegar_martelo.bind(id))
@@ -188,17 +191,31 @@ func _explicar() -> void:
 			_papel(m.nome, m.descricao, tecla + "comprar por %d vales" % int(m.valor) if falta <= 0 else "%d vales. Faltam %d" % [int(m.valor), falta])
 
 
-func _explicar_martelo(id: StringName, tecla: String) -> void:
-	var d := Perfil.dados_martelo(id)
-	var feito := Perfil.trancado_por("martelo:" + id)
+func _explicar_martelo(base: StringName, tecla: String) -> void:
+	var feito := Perfil.trancado_por("martelo:" + base)
 	if feito:
 		_papel("Gancho vazio", "Para ganhar esta arma: %s" % feito.condicao, "Trancado")
 		return
+	var id := Perfil.no_gancho(base)
+	var d := Perfil.dados_martelo(id)
 	var marca := ""
 	if Perfil.vitorias_com.has(String(id)):
 		var n := int(Perfil.vitorias_com[String(id)])
 		marca = " Já venceu com ela%s." % (", na periculosidade %d" % n if n else "")
-	_papel(d.nome, d.descricao + marca, "Na sua mão" if Perfil.martelo == id else tecla + "pegar")
+	if d.familia == &"martelo":
+		_papel(d.nome, d.descricao + marca, "Na sua mão" if Perfil.martelo == id else tecla + "pegar")
+		return
+	var lista := Perfil.modelos(d.familia)
+	var livres := lista.filter(func(m: StringName) -> bool: return Perfil.liberado("martelo:" + m))
+	for m in lista:
+		var falta := Perfil.falta_vencer(m)
+		if falta > 0:
+			marca += " Próximo modelo: vença mais %d %s com esta arma." % [falta, "chefe" if falta == 1 else "chefes"]
+			break
+	var acao_ := tecla + "pegar"
+	if Perfil.martelo == id:
+		acao_ = tecla + "trocar (%d de %d)" % [livres.find(id) + 1, livres.size()] if livres.size() > 1 else "Na sua mão"
+	_papel(d.nome, d.descricao + marca, acao_)
 
 
 func _papel(t: String, corpo: String, o_que: String) -> void:
@@ -229,7 +246,12 @@ func _usar_movel(id: StringName) -> void:
 
 
 func _pegar_martelo(id: StringName) -> void:
-	if Perfil.equipar(id):
+	var qual := Perfil.no_gancho(id)
+	if Perfil.martelo == qual and Perfil.dados_martelo(id).familia != &"martelo":
+		# Já está na mão: passa para o próximo modelo liberado.
+		var livres := Perfil.modelos(Perfil.dados_martelo(id).familia).filter(func(m: StringName) -> bool: return Perfil.liberado("martelo:" + m))
+		qual = livres[(livres.find(qual) + 1) % livres.size()]
+	if Perfil.equipar(qual):
 		Som.tocar(&"pegar", 0.0)
 	else:
 		Som.tocar(&"desarme")
@@ -341,18 +363,19 @@ func _pendurada(i: int, id: StringName, balanco: float) -> Transform2D:
 	var g := _gancho(i)
 	if i < 5:
 		return Transform2D(balanco, Vector2(1.12, 1.12), 0.0, g) * Transform2D(0.0, Vector2(0, 24))
-	return Transform2D(balanco + PI / 2, Vector2(1.25, 1.25) if id != &"pregadora" else Vector2(1.5, 1.5), 0.0, g + Vector2(0, 26)) * Transform2D(0.0, Vector2(10, 0))
+	return Transform2D(balanco + PI / 2, Vector2(1.25, 1.25) if Perfil.dados_martelo(id).familia != &"pregadora" else Vector2(1.5, 1.5), 0.0, g + Vector2(0, 26)) * Transform2D(0.0, Vector2(10, 0))
 
 
 func _desenhar() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	# Martelos pendurados. Os trancados são só a sombra no painel.
-	for i in Perfil.MARTELOS.size():
-		var id := Perfil.MARTELOS[i]
+	for i in GANCHOS:
+		var base := Perfil.MARTELOS[i]
+		var id := Perfil.no_gancho(base)
 		var na_mao := id == Perfil.martelo
 		if na_mao:
 			continue
-		var foco := _focado != null and is_instance_valid(_focado) and _focado.name == "martelo_" + id
+		var foco := _focado != null and is_instance_valid(_focado) and _focado.name == "martelo_" + base
 		var balanco := sin(t * 3.0 + i) * (0.1 if foco else 0.02)
 		var cor := Color(1.2, 1.15, 1.05) if foco else Color.WHITE
 		if not Perfil.liberado("martelo:" + id):

@@ -5,9 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"churrasco"
-categoria = "Combinação"
 nome = "Churrasco na laje"
-descricao = "A onda da queda do martelo põe fogo no chão."
-valor = 3.0
-requer = PackedStringArray("brasa", "tremor")
-armas = PackedStringArray("martelo")
+descricao = "Herói que fica tonto pega fogo."
+espaco = &"dupla"
+valor = 2.0
+setores = PackedStringArray("caldeira", "obras")

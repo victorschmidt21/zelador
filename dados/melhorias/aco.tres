@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="DadosMelhoria" format=3]
 
-[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1_s3ru4"]
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
 
 [resource]
-script = ExtResource("1_s3ru4")
+script = ExtResource("1")
 id = &"aco"
-categoria = "Zelador"
 nome = "Vassoura de aço"
 descricao = "A vassourada dói de verdade e atordoa."
+espaco = &"oficina"
 valor = 18.0
 armas = PackedStringArray("martelo", "desentupidor")

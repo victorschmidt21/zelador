@@ -1,11 +1,12 @@
 [gd_resource type="Resource" script_class="DadosMelhoria" format=3]
 
-[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1_e7wnl"]
+[ext_resource type="Script" path="res://jogo/turno/dados_melhoria.gd" id="1"]
 
 [resource]
-script = ExtResource("1_e7wnl")
+script = ExtResource("1")
 id = &"grande"
 nome = "Marreta"
 descricao = "Martelo 60% maior. Mais fácil acertar, mais feio de ver."
+espaco = &"oficina"
 valor = 1.6
 armas = PackedStringArray("martelo")

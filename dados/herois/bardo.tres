@@ -12,4 +12,4 @@ vida = 42.0
 velocidade = 104.0
 raio = 18.0
 golpe_recarga = 2.8
-vida_por_invasao = 0.26
+vida_por_invasao = 0.177
