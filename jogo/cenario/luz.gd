@@ -31,6 +31,8 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
+	if not is_visible_in_tree():
+		return
 	if tremula > 0.0:
 		var t := Time.get_ticks_msec() / 1000.0 + _fase
 		energy = forca * (1.0 + tremula * (sin(t * 7.3) * 0.5 + sin(t * 13.1) * 0.3 + sin(t * 23.7) * 0.2))

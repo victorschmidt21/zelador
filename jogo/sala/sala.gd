@@ -31,6 +31,8 @@ var treino_guerreiros := 1
 ## Setor, "oficina", "inicio" ou vazio: de onde saem as etiquetas da vez.
 var fonte_da_oferta := &""
 var _oferta_da_sala := false
+## A sala montada é a de treino, sem ninguém ter mexido nela.
+var _sala_intacta := false
 var opcoes: Array[DadosMelhoria] = []
 var opcoes_peca: Array[StringName] = []
 var ocorrencia: DadosOcorrencia
@@ -114,7 +116,11 @@ func _mover_camera(dt: float) -> void:
 
 
 func _mudar(novo: Estado) -> void:
+	if estado == Estado.QUARTINHO and novo != estado:
+		Perfil.gravar_pendente()
 	estado = novo
+	# Capa e quartinho tapam tudo: a sala por baixo não precisa ser desenhada.
+	visible = novo not in [Estado.CAPA, Estado.QUARTINHO]
 	atores.process_mode = Node.PROCESS_MODE_INHERIT if novo in [Estado.LUTA, Estado.EXPLORAR] else Node.PROCESS_MODE_DISABLED
 	_iluminar(novo in [Estado.LUTA, Estado.EXPLORAR, Estado.PREPARAR] and not Turno.sala.get("tipo", "") in Turno.CALMAS and (Turno.regra(&"apagao", 0.0) > 0.0 or Turno.memorando == &"energia"))
 	estado_mudou.emit(novo)
@@ -140,23 +146,36 @@ func ir_ao_quartinho() -> void:
 	_mudar(Estado.QUARTINHO)
 
 
-func _esvaziar_sala() -> void:
+## Tira tudo da sala. Nos menus ela fica escondida, e quem começa a jogar monta
+## a sua: refazer o cenário a cada ida e volta só travava a tela. Com
+## "a_vista", monta a sala de treino, que aparece atrás dos memorandos.
+func _esvaziar_sala(a_vista := false) -> void:
 	_limpar_luta()
 	_remover_pecas()
 	Turno.novo()
 	treino = false
 	luta_pendente = false
 	zelador.empunhar(Turno.martelo)
-	_montar_mapa(Turno.planta("treino"), Turno.dados_andar(0), false, 7)
+	if not _sala_intacta and (a_vista or mapa.andar == null):
+		_montar_mapa(Turno.planta("treino"), Turno.dados_andar(0), false, 7)
+		_sala_intacta = true
+	elif not _sala_intacta:
+		_tirar_objetos()
+	_camera_solta = true
 	zelador.preparar(mapa.entrada)
 
 
-## Troca o cenário inteiro. Nada da sala anterior sobra.
-func _montar_mapa(planta: DadosPlanta, andar: DadosAndar, espelhada: bool, semente: int) -> void:
+func _tirar_objetos() -> void:
 	for grupo: StringName in [&"objetos", &"saidas", &"premios", &"moveis_da_sala"]:
 		for n in get_tree().get_nodes_in_group(grupo):
 			n.remove_from_group(grupo)
 			n.queue_free()
+
+
+## Troca o cenário inteiro. Nada da sala anterior sobra.
+func _montar_mapa(planta: DadosPlanta, andar: DadosAndar, espelhada: bool, semente: int) -> void:
+	_tirar_objetos()
+	_sala_intacta = false
 	mapa.montar(planta, andar, espelhada, semente)
 	poeira.color = andar.poeira
 	_camera_solta = true
@@ -185,7 +204,7 @@ func comecar_turno() -> void:
 	if Perfil.turnos == 0:
 		novo_turno()
 		return
-	_esvaziar_sala()
+	_esvaziar_sala(true)
 	memorandos = Turno.sortear_memorandos()
 	_mudar(Estado.MEMORANDO)
 

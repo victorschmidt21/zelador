@@ -33,11 +33,22 @@ var modelo_de: Dictionary = {}
 ## Os testes e o robô desligam: não leem nem gravam o perfil de verdade.
 var salvar_ligado := true
 
+const ESPERA_PARA_GRAVAR := 0.5
+var _grava_em := 0.0
 var _feitos: Array[DadosFeito] = []
 var _moveis: Dictionary[StringName, DadosMelhoria] = {}
 
 
+## Fichas das armas, sempre na memória. Sem isto a Godot as solta e relê do
+## disco: no Switch, o quartinho relia 29 por quadro.
+var _fichas: Dictionary[StringName, DadosMartelo] = {}
+
+
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_process(false)
+	for id in MARTELOS:
+		dados_martelo(id)
 	for n in ResourceLoader.list_directory("res://dados/feitos/"):
 		_feitos.append(load("res://dados/feitos/" + n))
 	_feitos.sort_custom(func(a: DadosFeito, b: DadosFeito) -> bool: return a.ordem < b.ordem)
@@ -120,8 +131,11 @@ func no_gancho(base: StringName) -> StringName:
 	return base if d.familia == &"martelo" else StringName(modelo_de.get(String(d.familia), base))
 
 
+## A ficha é a mesma para todos: quem precisar mudar um número faz uma cópia.
 func dados_martelo(id: StringName) -> DadosMartelo:
-	return load("res://dados/martelo.tres" if id == &"padrao" else "res://dados/martelos/%s.tres" % id)
+	if not _fichas.has(id):
+		_fichas[id] = load("res://dados/martelo.tres" if id == &"padrao" else "res://dados/martelos/%s.tres" % id)
+	return _fichas[id]
 
 
 # --- feitos
@@ -205,18 +219,44 @@ func equipar(id: StringName) -> bool:
 		return false
 	martelo = id
 	modelo_de[String(dados_martelo(id).familia)] = String(id)
-	salvar()
+	salvar_logo()
 	return true
 
 
 func trocar_nivel() -> void:
 	nivel = (nivel + 1) % (nivel_liberado + 1)
-	salvar()
+	salvar_logo()
 
 
 # --- arquivo
 
+## Para o que se troca várias vezes seguidas, como a arma: junta as mudanças e
+## grava uma vez só. No cartão SD, gravar trava a tela.
+func salvar_logo() -> void:
+	_grava_em = ESPERA_PARA_GRAVAR
+	set_process(true)
+
+
+func gravar_pendente() -> void:
+	if _grava_em > 0.0:
+		salvar()
+
+
+func _process(dt: float) -> void:
+	_grava_em -= dt
+	if _grava_em <= 0.0:
+		salvar()
+
+
+## HOME, trocar de janela ou fechar: não dá para esperar.
+func _notification(o_que: int) -> void:
+	if o_que in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_EXIT_TREE]:
+		gravar_pendente()
+
+
 func salvar() -> void:
+	_grava_em = 0.0
+	set_process(false)
 	if not salvar_ligado:
 		return
 	# Guarda a versão anterior: se faltar luz no meio da gravação, ela vale.

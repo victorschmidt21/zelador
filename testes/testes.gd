@@ -81,6 +81,11 @@ func _ready() -> void:
 	await _teste("pregadora: crava de longe e a marretada enterra", _pregadora)
 	await _teste("desentupidor: gruda, arremessa e puxa", _desentupidor)
 	await _teste("modelos: liberam com chefes e cada um tem seu poder", _modelos)
+	await _teste("fichas das armas ficam na memória", _fichas_na_memoria)
+	await _teste("sala some só na capa e no quartinho", _sala_escondida)
+	await _teste("quartinho: todo objeto é alcançado pelo direcional", _vizinhos)
+	await _teste("menus: segurar repete, tremor do analógico não", _repetidor)
+	await _teste("troca de arma é gravada ao sair do quartinho", _gravacao_junta)
 	await _teste("switch: botões, HOME, sala pintada e medidor", _switch)
 	await _teste("armas novas com todas as melhorias e peças", _armas_completas)
 	print("\n%s" % ("TUDO CERTO" if _falhas == 0 else "%d FALHA(S)" % _falhas))
@@ -783,6 +788,8 @@ func _perfil() -> bool:
 	Perfil.moveis.append(&"radio")
 	Perfil.feitos.append(&"primeiro")
 	Perfil.equipar(&"borracha")
+	# Duas vezes: a reserva guarda a gravação anterior.
+	Perfil.salvar()
 	Perfil.salvar()
 	Perfil.usar_vazio()
 	Perfil.call("_carregar")
@@ -1416,6 +1423,168 @@ func _rodo() -> bool:
 	return ok
 
 
+func _fichas_na_memoria() -> bool:
+	return Perfil.MARTELOS.all(func(m: StringName) -> bool: return is_same(Perfil.dados_martelo(m), Perfil.dados_martelo(m))) and (Perfil.get("_fichas") as Dictionary).size() == Perfil.MARTELOS.size()
+
+
+func _sala_escondida() -> bool:
+	for e: int in Sala.Estado.values():
+		if e in [Sala.Estado.PREMIO, Sala.Estado.PECA, Sala.Estado.OCORRENCIA, Sala.Estado.MAQUINA, Sala.Estado.MEMORANDO, Sala.Estado.FIM]:
+			_sala.opcoes = Turno.sortear_melhorias()
+			_sala.ocorrencia = Turno.sortear_ocorrencia()
+			_sala.memorandos = Turno.sortear_memorandos()
+		_sala.call("_mudar", e)
+		if _sala.visible != (e not in [Sala.Estado.CAPA, Sala.Estado.QUARTINHO]):
+			print("  estado ", e)
+			return false
+	# Do meio de uma luta para o menu nada sobra, e o menu não remonta o cenário.
+	_sala.novo_turno()
+	_sala.comecar_luta()
+	await _esperar(4)
+	_sala.mostrar_capa()
+	await _esperar(4)
+	var limpa := true
+	for g: StringName in [&"herois", &"objetos", &"saidas", &"premios", &"pecas", &"chegadas"]:
+		limpa = limpa and get_tree().get_node_count_in_group(g) == 0
+		if get_tree().get_node_count_in_group(g) > 0:
+			print("  sobrou ", g, get_tree().get_nodes_in_group(g))
+	# Atrás dos memorandos aparece a sala de treino, inteira.
+	Perfil.turnos = 1
+	_sala.comecar_turno()
+	var a_vista: bool = _sala.visible and _sala.get("_sala_intacta")
+	Perfil.usar_vazio()
+	if not (limpa and a_vista):
+		print("  ", [limpa, a_vista, _sala.estado])
+	return limpa and a_vista
+
+
+func _abrir_quartinho() -> Quartinho:
+	Perfil.feitos.append(&"perigo")
+	_sala.ir_ao_quartinho()
+	await _esperar(80)
+	return _sala.get_node("Hud").get("quartinho")
+
+
+func _vizinhos() -> bool:
+	var q: Quartinho = await _abrir_quartinho()
+	var todos := q.objetos.get_children()
+	var vistos: Array[Node] = [q.objetos.get_node("porta")]
+	var i := 0
+	while i < vistos.size():
+		for lado: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			var caminho := (vistos[i] as Control).get_focus_neighbor(lado)
+			if caminho.is_empty():
+				return false
+			var v := vistos[i].get_node(caminho)
+			if v not in vistos:
+				vistos.append(v)
+		i += 1
+	# Os casos que estavam errados, com o botão de verdade.
+	var certos := true
+	for caso: Array in [["radio", JOY_BUTTON_DPAD_RIGHT, "ideias"], ["gato", JOY_BUTTON_DPAD_DOWN, "gato"], ["placa", JOY_BUTTON_DPAD_DOWN, "ideias"], ["porta", JOY_BUTTON_DPAD_LEFT, "placa"], ["martelo_padrao", JOY_BUTTON_DPAD_UP, "martelo_padrao"]]:
+		(q.objetos.get_node(caso[0]) as Button).grab_focus()
+		await _tocar(caso[1])
+		if get_viewport().gui_get_focus_owner().name != caso[2]:
+			print("  ", caso, get_viewport().gui_get_focus_owner().name)
+			certos = false
+	Perfil.usar_vazio()
+	return certos and vistos.size() == todos.size()
+
+
+func _repetidor() -> bool:
+	var q: Quartinho = await _abrir_quartinho()
+	var passos := [0]
+	var conta := func(_c: Control) -> void: passos[0] += 1
+	(q.objetos.get_node("martelo_padrao") as Button).grab_focus()
+	await _esperar(2)
+	get_viewport().gui_focus_changed.connect(conta)
+	# Toque rápido, que aperta e solta no mesmo quadro: um passo.
+	_botao(JOY_BUTTON_DPAD_RIGHT, true)
+	_botao(JOY_BUTTON_DPAD_RIGHT, false)
+	await _esperar(80)
+	var toque: int = passos[0]
+	# Segurar 0,8 s: um na hora e os outros depois da espera.
+	passos[0] = 0
+	_botao(JOY_BUTTON_DPAD_RIGHT, true)
+	await _esperar(96)
+	_botao(JOY_BUTTON_DPAD_RIGHT, false)
+	var segurou: int = passos[0]
+	await _esperar(60)
+	var parou: bool = passos[0] == segurou
+	# Analógico tremendo perto da metade não anda; passando de 0,6 anda uma vez.
+	passos[0] = 0
+	for i in 12:
+		_eixo(JOY_AXIS_LEFT_X, -0.45 if i % 2 else -0.55)
+		await _esperar(4)
+	var tremeu: int = passos[0]
+	for v: float in [-0.7, -0.5, -0.65, -0.45, -0.62]:
+		_eixo(JOY_AXIS_LEFT_X, v)
+		await _esperar(4)
+	var uma_vez: int = passos[0]
+	# Na diagonal vale o eixo mais forte.
+	_eixo(JOY_AXIS_LEFT_X, 0.0)
+	await _esperar(4)
+	passos[0] = 0
+	_eixo(JOY_AXIS_LEFT_X, -0.9)
+	_eixo(JOY_AXIS_LEFT_Y, 0.7)
+	await _esperar(8)
+	var diagonal: int = passos[0]
+	_eixo(JOY_AXIS_LEFT_X, 0.0)
+	_eixo(JOY_AXIS_LEFT_Y, 0.0)
+	await _esperar(4)
+	get_viewport().gui_focus_changed.disconnect(conta)
+	# Nas opções, esquerda e direita mudam o valor.
+	var antes := Opcoes.musica
+	_sala.mostrar_capa()
+	_sala.get_node("Hud").call("_ver_opcoes")
+	await _esperar(80)
+	await _tocar(JOY_BUTTON_DPAD_DOWN)
+	await _tocar(JOY_BUTTON_DPAD_LEFT)
+	var linha := get_viewport().gui_get_focus_owner() as LinhaOpcao
+	var mudou: bool = linha != null and Opcoes.musica == antes - 1
+	Opcoes.mudar(&"musica", antes)
+	# Arrumando as peças, o direcional é do cursor.
+	_sala.novo_turno()
+	_sala.preparar()
+	await _esperar(80)
+	var livre: bool = not Entrada.call("_em_menu")
+	Perfil.usar_vazio()
+	var ok := toque == 1 and segurou >= 4 and segurou <= 6 and parou and tremeu == 0 and uma_vez == 1 and diagonal == 1 and mudou and livre
+	if not ok:
+		print("  ", {toque = toque, segurou = segurou, parou = parou, tremeu = tremeu, uma_vez = uma_vez, diagonal = diagonal, mudou = mudou, livre = livre})
+	return ok
+
+
+func _gravacao_junta() -> bool:
+	var guardado := {}
+	for c: String in [Perfil.ARQUIVO, Perfil.RESERVA]:
+		guardado[c] = FileAccess.get_file_as_string(c) if FileAccess.file_exists(c) else ""
+	Perfil.feitos.append(&"primeiro")
+	Perfil.salvar_ligado = true
+	Perfil.salvar()
+	_sala.ir_ao_quartinho()
+	Perfil.equipar(&"rodo")
+	Perfil.equipar(&"borracha")
+	var no_arquivo := func() -> String: return JSON.parse_string(FileAccess.get_file_as_string(Perfil.ARQUIVO)).martelo
+	var esperou: bool = no_arquivo.call() == "padrao"
+	_sala.mostrar_capa()
+	var gravou: bool = no_arquivo.call() == "borracha"
+	# Sem sair, grava sozinho meio segundo depois. E o HOME não espera.
+	Perfil.equipar(&"rodo")
+	await _esperar(90)
+	var sozinho: bool = no_arquivo.call() == "rodo"
+	Perfil.equipar(&"borracha")
+	Perfil.notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	var no_home: bool = no_arquivo.call() == "borracha"
+	Perfil.usar_vazio()
+	for c: String in guardado:
+		if guardado[c]:
+			FileAccess.open(c, FileAccess.WRITE).store_string(guardado[c])
+		elif FileAccess.file_exists(c):
+			DirAccess.remove_absolute(c)
+	return esperou and gravou and sozinho and no_home
+
+
 ## Liga o modo do Switch no meio do teste e confere o que ele muda.
 func _switch() -> bool:
 	var era := Plataforma.switch
@@ -1439,11 +1608,19 @@ func _switch() -> bool:
 	get_tree().paused = false
 	Plataforma.medidor = true
 	Plataforma.call("_aplicar")
+	for i in 3:
+		await get_tree().process_frame
+	_sala.mostrar_capa()
+	for i in 8:
+		await get_tree().process_frame
 	Plataforma.set("_tempo", 2500.0)
-	Plataforma.set("_quadros", 100)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	var mediu := "qps" in FileAccess.get_file_as_string(Plataforma.MEDICAO)
+	for i in 3:
+		await get_tree().process_frame
+	_sala.ir_ao_quartinho()
+	for i in 8:
+		await get_tree().process_frame
+	var medicao := FileAccess.get_file_as_string(Plataforma.MEDICAO)
+	var mediu := "capa | " in medicao and "troca de capa para quartinho" in medicao
 	Plataforma.medidor = false
 	Plataforma.call("_aplicar")
 	if not era:

@@ -12,10 +12,33 @@ Abra o Homebrew Menu **segurando R ao iniciar um jogo instalado**. Pelo Álbum f
 
 O progresso fica em `switch/o-zelador/data`, no cartão, separado do PC. Apagar a pasta do jogo apaga o progresso.
 
-## O que medir na primeira vez
-1. Em Opções, ligue o **Medidor de quadros**. Uma linha aparece embaixo e é guardada a cada 2 segundos.
-2. Jogue o primeiro andar inteiro, até a Brunilda. No portátil e, se der, na TV.
-3. Traga de volta `switch/o-zelador/data/medicao.txt`. Ele mostra quadros por segundo, o pior quadro e o que pesou em cada sala.
+## Medir a capa e o quartinho
+Meta: 60 quadros por segundo no portátil e nenhum quadro acima de 33 ms ao mover o foco.
+
+1. Apague `switch/o-zelador/data/medicao.txt`, se existir. Em Opções, ligue o **Medidor de quadros**.
+2. No portátil, fique 20 segundos parado na capa.
+3. Vá ao quartinho e fique 20 segundos parado.
+4. Passe por todos os objetos: primeiro com toques, depois segurando o direcional e o analógico.
+5. Troque de arma cinco vezes. Abra e feche os postais.
+6. Vá e volte entre a capa e o quartinho três vezes.
+7. Se der, repita na TV.
+8. Volte à capa, feche o jogo pelo menu e traga o `medicao.txt`.
+
+O arquivo diz, por tela, os quadros por segundo, o pior quadro, o tempo de script e as chamadas de desenho. Também marca o pior quadro logo depois de mover o foco e a demora de cada troca de tela. Ele fica na memória e só vai para o cartão ao trocar de tela, pausar ou fechar, para a gravação não atrapalhar a medida.
+
+Se ainda faltar, é esse arquivo que decide o próximo passo. Nada de otimizar no palpite.
+
+### O que já foi medido no PC (29/12/2026)
+Modo Switch num computador sem placa de vídeo. Serve para comparar antes e depois, **não** diz a velocidade no console.
+
+| Medida | Antes | Depois |
+| --- | --- | --- |
+| Quartinho: script por quadro | 2,77 ms | 0,04 ms |
+| Capa: script por quadro | 0,12 ms | 0,06 ms |
+| Mover o foco: média / pior | 4,30 / 5,98 ms | 0,47 / 0,71 ms |
+| Primeira ida ao quartinho | 35,3 ms | 2,3 ms |
+| Quartinho: chamadas de desenho | 75 | 48 |
+| Capa: chamadas de desenho | 72 | 44 |
 
 Se na TV ficar lento, ligue **Tela mais leve** em Opções.
 
@@ -33,6 +56,7 @@ Tudo passa por `jogo/nucleo/plataforma.gd` (`Plataforma.switch`). No PC nada dis
 | Cenário | Pintado uma vez numa imagem ao entrar na sala | Numa luta de teste, 385 chamadas de desenho viraram 152 |
 | Relevo das pedras | Não reage às tochas | Preço da imagem pronta |
 | Fora da tela | Heróis, peças e tochas não se redesenham | Economia |
+| Quartinho | A parte viva se anima 30 vezes por segundo; o resto só quando muda | Relia arquivos e redesenhava tudo a cada quadro |
 | Botões | A confirma, B cancela, nomes do Joy-Con | O port entrega os botões pela posição |
 | HOME | Pausa a luta | O aviso de lá é outro |
 | Toque | Desligado | Viraria golpe |

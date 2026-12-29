@@ -47,6 +47,10 @@ Entre os turnos fica o **quartinho do Zé**: vales compram móveis, feitos liber
 - **Memorando é troca:** um lado ruim e um bom, os dois no papel. Recusar é sempre uma opção.
 - **Nada de obrigação:** sem prêmio diário, contagem de dias ou perda por não jogar.
 - O perfil (`user://perfil.json`) tem cópia de reserva. Campo novo sempre com valor padrão, para não invalidar o progresso.
+- **Gravar trava a tela no cartão SD.** Trocar de arma ou de periculosidade usa `salvar_logo()` (junta tudo em meio segundo); compra e fim de turno usam `salvar()`. Sair do quartinho, HOME e fechar gravam o que estiver pendente.
+- **Nunca leia `.tres` a cada quadro.** `Perfil.dados_martelo()` guarda as fichas em memória; tela que se redesenha usa dados já prontos.
+- **Capa e quartinho escondem a sala inteira.** Quem anima o cenário para quando não está visível. Os memorandos mostram a sala atrás.
+- **O quartinho redesenha só o que muda:** `desenho` (parado), `_vivo` (arma em foco, Zé e gato), `_etiquetas` e `_moldura`.
 - **Som em três camadas** (estalo, corpo, peso) e várias gravações por nome. O combo sobe o tom da pancada.
 - **Música em camadas sincronizadas:** calma, luta e tensão têm o mesmo tamanho; o jogo só muda o volume.
 - **Nunca mude `volume_db` de um tocador que está tocando.** Na Godot 4.7.2 isso derruba o jogo de vez em quando (reproduzido em 28/12/2026). Use o volume da camada ou pare antes.
@@ -55,6 +59,7 @@ Entre os turnos fica o **quartinho do Zé**: vales compram móveis, feitos liber
 - No máximo 9 peças (`limite_de_pecas`).
 - Martelada em peça desarmada ou estátua caída conserta. Um toque do martelo vale uma vez.
 - O jogo inteiro funciona no controle, menus e preparação incluídos. Toda ação nova precisa de botão no controle e texto para os dois (`Entrada.no_controle`, `Entrada.botao()`).
+- **Direcional e analógico nos menus passam pelo repetidor de `Entrada`** (um passo na hora, espera, repete). Todo objeto do quartinho tem os quatro vizinhos definidos em `_ligar_vizinhos()`: objeto novo entra lá. O foco tem contorno laranja.
 - A mira assistida ignora herói que apararia o golpe.
 - Botões de menu esperam 0,45 s antes de aceitar aperto.
 - Um herói ferido pode fugir por luta, e volta mais forte na seguinte.
@@ -144,7 +149,7 @@ São amostras pequenas: servem para comparar antes e depois, não como verdade.
 - [x] **5. Acabamento:** música própria, sons gravados, opções, peças pintadas e `.exe`. Montado em 28/12/2026; aprovada em 28/12/2026.
 - [ ] **6. A Ronda:** quatro andares, 21 salas desenhadas, portas, salas de compra e cura, quatro chefes com três fases, turista e alquimista, e três armas novas com 14 melhorias. Montada em 28/12/2026; jogada em 29/12/2026: gostou das armas, mas a pregadora parecia o martelo, o rodo se jogava sozinho e dava para pegar todas as melhorias.
 - [ ] **7. Builds:** setores, crachá com limite, níveis, dez combinações de setores, rodo com ritmo, pregadora refeita e seis modelos de arma. Montada em 29/12/2026; falta jogar e aprovar.
-- [ ] **Switch:** port caseiro com `bavvtm/godot-platform-switch`. Jogo adaptado em 29/12/2026; falta gerar o `.nro` e medir no console.
+- [ ] **Switch:** port caseiro com `bavvtm/godot-platform-switch`. Jogo adaptado em 29/12/2026; roda no console e o combate está bom. Capa e quartinho refeitos em 29/12/2026 para ficarem fluidos; falta medir no console com o roteiro do `SWITCH.md`.
 
 Versões: https://github.com/victorschmidt21/zelador, direto na `main`.
 

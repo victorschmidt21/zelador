@@ -43,6 +43,18 @@ var _focado: Button = null
 var _fala := ""
 var _tempo_fala := 0.0
 var _agrado := 0.0
+var _ganchos: Array[Dictionary] = []
+var _vivo := Node2D.new()
+var _etiquetas := Node2D.new()
+## Contorno laranja do que está em foco. Laranja é a cor de escolha do jogo.
+var _moldura := Panel.new()
+var _miolo := Panel.new()
+var _molduras: Array[StyleBoxFlat] = [_estilo_da_moldura(Traco.LARANJA, 7), _estilo_da_moldura(Traco.LARANJA, 7, Color(1.0, 0.92, 0.72, 0.55))]
+var _desde_o_desenho := 0.0
+var _fonte: Font
+
+## Imagens dos móveis e postais, prontas desde a abertura do jogo.
+static var _artes: Dictionary[String, Texture2D] = {}
 
 @onready var sala: Sala = owner.get_parent() if owner else null
 @onready var objetos: Control = %Objetos
@@ -60,9 +72,41 @@ var _agrado := 0.0
 
 
 func _ready() -> void:
-	desenho.draw.connect(_desenhar)
+	_fonte = titulo.get_theme_font(&"font")
+	desenho.draw.connect(_desenhar_parado)
+	_vivo.draw.connect(_desenhar_vivo)
+	_etiquetas.draw.connect(_desenhar_etiquetas)
+	_moldura.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_moldura.add_theme_stylebox_override(&"panel", _estilo_da_moldura(Traco.TINTA, 13))
+	_moldura.visible = false
+	_moldura.show_behind_parent = true
+	_miolo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_miolo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 3)
+	_moldura.add_child(_miolo)
+	desenho.add_child(_vivo)
+	desenho.add_child(_etiquetas)
+	desenho.add_child(_moldura)
+	for nome: String in ["mural", "perigo", "trofeu", "porta", "postal_vazio"] + MOVEIS.keys() + Perfil.lista_de_feitos().map(func(f: DadosFeito) -> String: return "postal_" + f.id):
+		_arte(nome)
 	(%Capa2 as Button).pressed.connect(func() -> void: sala.mostrar_capa())
 	(%FecharAlbum as Button).pressed.connect(fechar_album)
+
+
+static func _arte(nome: String) -> Texture2D:
+	if not _artes.has(nome):
+		_artes[nome] = load(PASTA % nome)
+	return _artes[nome]
+
+
+## Laranja entre duas linhas escuras: aparece no painel de madeira e na parede.
+func _estilo_da_moldura(cor: Color, linha: int, fundo := Color.TRANSPARENT) -> StyleBoxFlat:
+	var e := StyleBoxFlat.new()
+	e.bg_color = fundo
+	e.draw_center = fundo.a > 0.0
+	e.border_color = cor
+	e.set_border_width_all(linha)
+	e.set_corner_radius_all(14)
+	return e
 
 
 func entrar() -> void:
@@ -108,6 +152,38 @@ func _montar() -> void:
 		var g := _gancho(i)
 		_objeto("martelo_" + id, Rect2(g.x - 25, 74, 50, 186), "", _pegar_martelo.bind(id))
 	vales.text = str(Perfil.vales)
+	_ligar_vizinhos()
+	_atualizar()
+
+
+## O vizinho que a Godot escolhe sozinha atravessava a tela. Aqui cada direção
+## leva para o que está naquela direção. Na borda, o vizinho é o próprio botão:
+## vazio, a Godot voltaria a escolher.
+func _ligar_vizinhos() -> void:
+	var cima: Array[String] = []
+	for i in GANCHOS:
+		cima.append("martelo_" + Perfil.MARTELOS[i])
+	cima.append("mural")
+	if objetos.has_node("trofeu"):
+		cima.append("trofeu")
+	cima.append_array(["placa", "porta"])
+	var baixo: Array[String] = ["cama", "cafeteira", "gato", "caixa", "ideias", "porta"]
+	var v := {}
+	for linha: Array[String] in [baixo, cima]:
+		for i in linha.size():
+			v[linha[i]] = {esquerda = linha[maxi(0, i - 1)], direita = linha[mini(i + 1, linha.size() - 1)]}
+	for i in GANCHOS:
+		v["martelo_" + Perfil.MARTELOS[i]].baixo = "cama" if i < 4 else "cafeteira"
+	v["radio"] = {cima = "mural", baixo = "gato", esquerda = "cafeteira", direita = "ideias"}
+	for par: Array in [["mural", "radio"], ["trofeu", "caixa"], ["placa", "ideias"], ["porta", "ideias"]]:
+		if v.has(par[0]):
+			v[par[0]].baixo = par[1]
+	for par: Array in [["cama", "martelo_" + Perfil.MARTELOS[0]], ["cafeteira", "martelo_rodo"], ["gato", "radio"], ["caixa", "radio"], ["ideias", "placa"]]:
+		v[par[0]].cima = par[1]
+	for nome: String in v:
+		var b := objetos.get_node(nome) as Button
+		for lado: Array in [["esquerda", SIDE_LEFT], ["cima", SIDE_TOP], ["direita", SIDE_RIGHT], ["baixo", SIDE_BOTTOM]]:
+			b.set_focus_neighbor(lado[1], b.get_path_to(objetos.get_node(String(v[nome].get(lado[0], nome)))))
 
 
 ## Onde cada arma pende no painel.
@@ -124,7 +200,7 @@ func _objeto(nome: String, r: Rect2, arte: String, f: Callable) -> Button:
 	b.pivot_offset = r.size * Vector2(0.5, 1.0)
 	if arte:
 		var t := TextureRect.new()
-		t.texture = load(PASTA % arte)
+		t.texture = _arte(arte)
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.size = r.size
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -136,6 +212,10 @@ func _objeto(nome: String, r: Rect2, arte: String, f: Callable) -> Button:
 	b.focus_entered.connect(_ao_focar.bind(b))
 	b.focus_exited.connect(func() -> void:
 		b.modulate = Color.WHITE
+		_moldura.visible = false
+		if _focado == b:
+			_focado = null
+			desenho.queue_redraw()
 		create_tween().tween_property(b, "scale", Vector2.ONE, 0.1))
 	objetos.add_child(b)
 	return b
@@ -145,6 +225,17 @@ func _ao_focar(b: Button) -> void:
 	_focado = b
 	Som.tocar(&"foco")
 	b.modulate = Color(1.25, 1.2, 1.1)
+	# Arma é mais larga que o gancho: a moldura vai por trás dela, com um fundo
+	# claro. O resto leva a moldura por cima, livre da sombra dos cantos.
+	var arma := b.name.begins_with("martelo_")
+	var folga := Vector2(18, 6) if arma else Vector2(9, 9)
+	_moldura.position = b.position - folga
+	_moldura.size = b.size + folga * 2.0
+	_moldura.z_index = 0 if arma else 1
+	_miolo.add_theme_stylebox_override(&"panel", _molduras[int(arma)])
+	_moldura.visible = true
+	desenho.queue_redraw()
+	_vivo.queue_redraw()
 	create_tween().tween_property(b, "scale", Vector2(1.04, 1.04), 0.1)
 	_explicar()
 
@@ -155,9 +246,15 @@ func _process(dt: float) -> void:
 	_agrado = maxf(0.0, _agrado - dt)
 	_ze.mover(dt, 0.0, 0.0)
 	_tempo_fala += dt
-	fala.visible_characters = int(_tempo_fala * 38.0)
 	balao.visible = _tempo_fala < 5.0 and not album.visible
-	desenho.queue_redraw()
+	var letras := mini(int(_tempo_fala * 38.0), _fala.length())
+	if fala.visible_characters != letras:
+		fala.visible_characters = letras
+	# Um boneco respirando não precisa de 60 desenhos por segundo no console.
+	_desde_o_desenho += dt
+	if not Plataforma.switch or _desde_o_desenho > 0.03:
+		_desde_o_desenho = 0.0
+		_vivo.queue_redraw()
 
 
 # --- o que cada coisa diz e faz
@@ -242,6 +339,7 @@ func _usar_movel(id: StringName) -> void:
 	tw.tween_property(arte, "self_modulate", Color.WHITE, 0.35)
 	b.scale = Vector2(1.2, 0.75)
 	tw.parallel().tween_property(b, "scale", Vector2(1.04, 1.04), 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_atualizar()
 	_explicar()
 
 
@@ -255,6 +353,7 @@ func _pegar_martelo(id: StringName) -> void:
 		Som.tocar(&"pegar", 0.0)
 	else:
 		Som.tocar(&"desarme")
+	_atualizar()
 	_explicar()
 
 
@@ -264,6 +363,7 @@ func _trocar_nivel() -> void:
 		return
 	Perfil.trocar_nivel()
 	Som.tocar(&"carimbo")
+	_atualizar()
 	_explicar()
 
 
@@ -299,7 +399,7 @@ func abrir_album() -> void:
 		b.custom_minimum_size = Vector2(165, 114)
 		b.pivot_offset = Vector2(82, 57)
 		var t := TextureRect.new()
-		t.texture = load(PASTA % ("postal_" + f.id if tem else "postal_vazio"))
+		t.texture = _arte("postal_" + f.id if tem else "postal_vazio")
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.size = Vector2(165, 114)
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -359,52 +459,76 @@ func _unhandled_input(e: InputEvent) -> void:
 # --- desenho do que se mexe
 
 ## Martelo pende pela cabeça; as outras armas, em pé, porque são compridas.
-func _pendurada(i: int, id: StringName, balanco: float) -> Transform2D:
-	var g := _gancho(i)
-	if i < 5:
-		return Transform2D(balanco, Vector2(1.12, 1.12), 0.0, g) * Transform2D(0.0, Vector2(0, 24))
-	return Transform2D(balanco + PI / 2, Vector2(1.25, 1.25) if Perfil.dados_martelo(id).familia != &"pregadora" else Vector2(1.5, 1.5), 0.0, g + Vector2(0, 26)) * Transform2D(0.0, Vector2(10, 0))
+func _pendurada(g: Dictionary, balanco: float) -> Transform2D:
+	if g.i < 5:
+		return Transform2D(balanco, Vector2(1.12, 1.12), 0.0, g.onde) * Transform2D(0.0, Vector2(0, 24))
+	return Transform2D(balanco + PI / 2, Vector2.ONE * g.escala, 0.0, g.onde + Vector2(0, 26)) * Transform2D(0.0, Vector2(10, 0))
 
 
-func _desenhar() -> void:
-	var t := Time.get_ticks_msec() / 1000.0
-	# Martelos pendurados. Os trancados são só a sombra no painel.
+func _arma_em_foco() -> StringName:
+	if _focado == null or not is_instance_valid(_focado) or not _focado.name.begins_with("martelo_"):
+		return &""
+	return StringName(String(_focado.name).trim_prefix("martelo_"))
+
+
+## Refaz as contas do painel. Chamar ao entrar, comprar, trocar de arma ou de nível.
+func _atualizar() -> void:
+	_ganchos.clear()
 	for i in GANCHOS:
 		var base := Perfil.MARTELOS[i]
 		var id := Perfil.no_gancho(base)
-		var na_mao := id == Perfil.martelo
-		if na_mao:
-			continue
-		var foco := _focado != null and is_instance_valid(_focado) and _focado.name == "martelo_" + base
-		var balanco := sin(t * 3.0 + i) * (0.1 if foco else 0.02)
-		var cor := Color(1.2, 1.15, 1.05) if foco else Color.WHITE
-		if not Perfil.liberado("martelo:" + id):
-			cor = Color(0.22, 0.11, 0.08, 0.55)
-		Traco.martelo(desenho, _pendurada(i, id, balanco), cor, Perfil.dados_martelo(id).arte)
+		var d := Perfil.dados_martelo(id)
+		_ganchos.append({i = i, base = base, onde = _gancho(i), arte = d.arte, escala = 1.5 if d.familia == &"pregadora" else 1.25, livre = Perfil.liberado("martelo:" + id), na_mao = id == Perfil.martelo})
+	desenho.queue_redraw()
+	_etiquetas.queue_redraw()
+	_vivo.queue_redraw()
+
+
+## O que está parado: armas no painel e o número da placa. Só é refeito quando
+## algo muda, não a cada quadro.
+func _desenhar_parado() -> void:
+	for g: Dictionary in _ganchos:
+		if not g.na_mao and g.base != _arma_em_foco():
+			_desenhar_arma(desenho, g, 0.0, false)
 	desenho.draw_set_transform_matrix(Transform2D.IDENTITY)
-	# Número na placa de periculosidade.
-	var fonte: Font = titulo.get_theme_font(&"font")
 	var s := str(Perfil.nivel) if Perfil.nivel_liberado > 0 else "?"
-	desenho.draw_string(fonte, PLACA.position + Vector2(0, 122), s, HORIZONTAL_ALIGNMENT_CENTER, 170, 62, Traco.TINTA)
-	# O Zé, com o martelo escolhido.
-	var pulo := absf(sin(_agrado * 10.0)) * _agrado * 18.0
-	desenho.draw_texture_rect(Traco.mancha(), Rect2(ZE + Vector2(-80, 18), Vector2(160, 52)), false, Color(0.05, 0.02, 0.09, 0.8))
-	var raiz := Transform2D(0.0, Vector2(1.95, 1.95), 0.0, ZE - Vector2(0, pulo))
-	var tronco := _ze.corpo(desenho, raiz, 0.0)
-	_ze.braco(desenho, tronco, 0.85 + sin(t * 1.6) * 0.03, Perfil.dados_martelo(Perfil.martelo).arte, 1.15 if Perfil.dados_martelo(Perfil.martelo).familia == &"martelo" else -0.5, Vector2(0, 9) if Perfil.dados_martelo(Perfil.martelo).familia == &"martelo" else Vector2.ZERO)
-	desenho.draw_set_transform_matrix(Transform2D.IDENTITY)
-	# Etiqueta de preço nos móveis que faltam.
+	desenho.draw_string(_fonte, PLACA.position + Vector2(0, 122), s, HORIZONTAL_ALIGNMENT_CENTER, 170, 62, Traco.TINTA)
+
+
+## Etiqueta de preço nos móveis que faltam.
+func _desenhar_etiquetas() -> void:
 	for id: StringName in MOVEIS:
 		if Perfil.tem_movel(id):
 			continue
-		var r: Rect2 = MOVEIS[id]
-		var c := r.get_center() + Vector2(0, 8)
+		var c := (MOVEIS[id] as Rect2).get_center() + Vector2(0, 8)
 		var preco := int(Perfil.movel(id).valor)
-		var da := Perfil.vales >= preco
-		Traco.caixa(desenho, Rect2(c - Vector2(25, 15), Vector2(50, 30)), 6, Color("63c08e") if da else Color("8a83a0"), 4)
-		desenho.draw_string(fonte, c + Vector2(-25, 8), str(preco), HORIZONTAL_ALIGNMENT_CENTER, 50, 20, Traco.TINTA)
-	# Dorme quem pode: os zês do gato.
+		Traco.caixa(_etiquetas, Rect2(c - Vector2(25, 15), Vector2(50, 30)), 6, Color("63c08e") if Perfil.vales >= preco else Color("8a83a0"), 4)
+		_etiquetas.draw_string(_fonte, c + Vector2(-25, 8), str(preco), HORIZONTAL_ALIGNMENT_CENTER, 50, 20, Traco.TINTA)
+
+
+func _desenhar_arma(c: CanvasItem, g: Dictionary, balanco: float, foco: bool) -> void:
+	# Trancada é só a sombra no painel.
+	var cor := Color(0.22, 0.11, 0.08, 0.55) if not g.livre else (Color(1.2, 1.15, 1.05) if foco else Color.WHITE)
+	Traco.martelo(c, _pendurada(g, balanco), cor, g.arte)
+
+
+## O que se mexe: a arma em foco, o Zé e o sono do gato.
+func _desenhar_vivo() -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	var base := _arma_em_foco()
+	for g: Dictionary in _ganchos:
+		if g.base == base and not g.na_mao:
+			_desenhar_arma(_vivo, g, sin(t * 3.0 + g.i) * 0.1, true)
+	_vivo.draw_set_transform_matrix(Transform2D.IDENTITY)
+	var pulo := absf(sin(_agrado * 10.0)) * _agrado * 18.0
+	_vivo.draw_texture_rect(Traco.mancha(), Rect2(ZE + Vector2(-80, 18), Vector2(160, 52)), false, Color(0.05, 0.02, 0.09, 0.8))
+	var raiz := Transform2D(0.0, Vector2(1.95, 1.95), 0.0, ZE - Vector2(0, pulo))
+	var tronco := _ze.corpo(_vivo, raiz, 0.0)
+	var d := Perfil.dados_martelo(Perfil.martelo)
+	var e_martelo := d.familia == &"martelo"
+	_ze.braco(_vivo, tronco, 0.85 + sin(t * 1.6) * 0.03, d.arte, 1.15 if e_martelo else -0.5, Vector2(0, 9) if e_martelo else Vector2.ZERO)
+	_vivo.draw_set_transform_matrix(Transform2D.IDENTITY)
 	if Perfil.tem_movel(&"gato"):
 		for i in 2:
 			var k := fposmod(t * 0.35 + i * 0.5, 1.0)
-			desenho.draw_string(fonte, MOVEIS[&"gato"].position + Vector2(20 + k * 14, 8 - k * 30), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, int(14 + k * 8), Color(1, 1, 1, 0.8 * (1.0 - k)))
+			_vivo.draw_string(_fonte, MOVEIS[&"gato"].position + Vector2(20 + k * 14, 8 - k * 30), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, int(14 + k * 8), Color(1, 1, 1, 0.8 * (1.0 - k)))

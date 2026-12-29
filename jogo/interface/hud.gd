@@ -23,6 +23,7 @@ var _sala_mostrada := {}
 
 @onready var sala: Sala = get_parent()
 @onready var perigo: TextureRect = %Perigo
+@onready var vinheta: TextureRect = $Vinheta
 @onready var topo: Control = %Topo
 @onready var coracoes: Control = %Coracoes
 @onready var contador: Label = %Contador
@@ -116,6 +117,8 @@ func _ao_mudar_vida(atual: int, _maxima: int) -> void:
 
 
 func _process(dt: float) -> void:
+	if sala.estado in [Sala.Estado.CAPA, Sala.Estado.QUARTINHO]:
+		return
 	gorjetas.text = str(Turno.gorjetas)
 	dica.text = _dica_atual()
 	dica.visible = dica.text != ""
@@ -192,6 +195,15 @@ func _ao_mudar_estado(e: Sala.Estado) -> void:
 		_piscar_cortina()
 		if e == Sala.Estado.CAPA:
 			capa.entrar()
+	# No menu, nada disto aparece: as duas imagens de tela cheia ficam por baixo.
+	var no_menu := e in [Sala.Estado.CAPA, Sala.Estado.QUARTINHO]
+	vinheta.visible = not no_menu
+	perigo.visible = not no_menu
+	if no_menu:
+		_susto = 0.0
+		perigo.modulate.a = 0.0
+		dica.visible = false
+		barra_chefe.queue_redraw()
 	_vida_mostrada = Turno.vida
 	capa.visible = e == Sala.Estado.CAPA
 	topo.visible = e not in [Sala.Estado.CAPA, Sala.Estado.QUARTINHO, Sala.Estado.MEMORANDO]
