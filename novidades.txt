@@ -1,2 +1,2 @@
-0.8.1
-Versão de teste da atualização. O jogo é o mesmo: se Opções mostrar 0.8.1 depois de reabrir, funcionou.
+0.9.0
+Começar o turno e trocar de sala ficou muito mais rápido. Luta com fogo, faíscas e muitos heróis pesa bem menos.

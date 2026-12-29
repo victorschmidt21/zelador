@@ -260,7 +260,7 @@ func _arremessar() -> void:
 ## Puxa o Zé até a ventosa.
 func _puxar() -> void:
 	var ate := ventosa - dono.global_position
-	var dist := maxf(0.0, ate.length() - (preso.raio + 30.0 if estado == Estado.HEROI else 26.0))
+	var dist := maxf(0.0, ate.length() - (preso.raio + 30.0 if estado == Estado.HEROI and is_instance_valid(preso) else 26.0))
 	_puxando = clampf(dist / d.puxao_rapidez, 0.04, 0.5)
 	dono.investir(ate.normalized(), d.puxao_rapidez, _puxando)
 	Som.tocar(&"chamar")

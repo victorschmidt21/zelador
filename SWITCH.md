@@ -38,23 +38,42 @@ A primeira versão com o botão (0.8.0) precisa ir por cabo ou FTP.
 
 **Medido no console em 29/12/2026:** 26 MB em 62 segundos, 1 segundo para conferir. Renomear por cima de um arquivo existente falha.
 
-## Medir a capa e o quartinho
-Meta: 60 quadros por segundo no portátil e nenhum quadro acima de 33 ms ao mover o foco.
+## Medir no console
+Meta: 60 quadros por segundo no portátil, nenhum quadro acima de 33 ms na luta e menos de meio segundo entre bater o ponto e andar.
 
-1. Apague `switch/o-zelador/data/medicao.txt`, se existir. Em Opções, ligue o **Medidor de quadros**.
-2. No portátil, fique 20 segundos parado na capa.
-3. Vá ao quartinho e fique 20 segundos parado.
-4. Passe por todos os objetos: primeiro com toques, depois segurando o direcional e o analógico.
-5. Troque de arma cinco vezes. Abra e feche os postais.
-6. Vá e volte entre a capa e o quartinho três vezes.
-7. Se der, repita na TV.
-8. Volte à capa, feche o jogo pelo menu e traga o `medicao.txt`.
+Apague o `medicao.txt` antigo. Em Opções, ligue o **Medidor de quadros**, feche o jogo e siga, no portátil:
 
-O arquivo diz, por tela, os quadros por segundo, o pior quadro, o tempo de script e as chamadas de desenho. Também marca o pior quadro logo depois de mover o foco e a demora de cada troca de tela. Ele fica na memória e só vai para o cartão ao trocar de tela, pausar ou fechar, para a gravação não atrapalhar a medida.
+1. Abra o jogo e comece um turno logo em seguida.
+2. Feche, abra de novo, espere 20 segundos na capa e comece.
+3. Jogue o primeiro andar inteiro, até a Brunilda.
+4. Faça uma luta com fogo: caldeirão ou melhorias da Caldeiraria.
+5. Numa sala qualquer, pause e ligue **Tochas pintadas (teste)** em Opções. Jogue uns 20 segundos, pause, desligue e jogue mais 20 na mesma sala.
+6. Se der, repita na TV, com e sem **Tela mais leve**.
+7. Feche pelo menu e traga `switch/o-zelador/data/medicao.txt`.
 
-Se ainda faltar, é esse arquivo que decide o próximo passo. Nada de otimizar no palpite.
+Todas as aberturas ficam no mesmo arquivo, separadas por uma linha com a versão e a hora.
 
-### O que já foi medido no PC (29/12/2026)
+Cada linha resume 2 segundos: quadros por segundo, física, script e desenho em separado (média/pior), preparo do desenho, tempo da placa (ou "não informa") e quantos heróis, faíscas, fogos, tiros e luzes havia. As linhas recuadas são quadros lentos ou etapas pesadas, com o que aconteceu neles: ler arquivo, montar o mapa, abrir as portas, chegar herói, gravar. Tudo fica na memória e só vai para o cartão fora da luta.
+
+Se ainda faltar, é esse arquivo que decide o próximo passo. Nada de otimizar no palpite. Não ligue o modo turbo do sistema: ele põe a placa de vídeo no mínimo.
+
+### Começo do turno e luta, medido no PC (29/12/2026)
+Modo Switch num computador sem placa de vídeo, com 12 a 16 heróis, 6 focos de fogo, faíscas e anéis. Serve para comparar, **não** diz a velocidade no console.
+
+| Medida | Antes | Depois |
+| --- | --- | --- |
+| Começar o turno: montagem mais o quadro seguinte | 155 ms | 6 ms |
+| Sortear as portas ao vencer a sala | 10 a 39 ms | cerca de 1 ms ou menos |
+| Primeira chegada de cada tipo de herói | 6 a 24 ms | 0,1 a 0,4 ms |
+| Montar uma sala de outro andar | 150 a 160 ms | 5 a 7 ms |
+| Luta cheia: chamadas de desenho por andar | 314 a 370 | 66 a 99 |
+| Seis focos de fogo | 110 a mais | 2 a mais |
+| 300 faíscas | 600 a mais | nenhuma a mais |
+| Script por quadro na luta cheia | 2,0 a 2,2 ms | 0,8 a 1,3 ms |
+
+A dificuldade não mudou: 16 lutas com a mesma semente (4 armas em 4 andares, 1.500 passos cada) deram posição e vida idênticas, passo a passo, na versão antiga e na nova.
+
+### Capa e quartinho
 Modo Switch num computador sem placa de vídeo. Serve para comparar antes e depois, **não** diz a velocidade no console.
 
 | Medida | Antes | Depois |
@@ -82,6 +101,8 @@ Tudo passa por `jogo/nucleo/plataforma.gd` (`Plataforma.switch`). No PC nada dis
 | Cenário | Pintado uma vez numa imagem ao entrar na sala | Numa luta de teste, 385 chamadas de desenho viraram 152 |
 | Relevo das pedras | Não reage às tochas | Preço da imagem pronta |
 | Fora da tela | Heróis, peças e tochas não se redesenham | Economia |
+| Tochas | Chama desenhada 30 vezes por segundo, todas juntas | Uma chamada de desenho em vez de uma dúzia |
+| Tochas pintadas (teste) | A luz das tochas no chão é pintada junto com ele | Só fica se o console provar que ajuda |
 | Quartinho | A parte viva se anima 30 vezes por segundo; o resto só quando muda | Relia arquivos e redesenhava tudo a cada quadro |
 | Botões | A confirma, B cancela, nomes do Joy-Con | O port entrega os botões pela posição |
 | HOME | Pausa a luta | O aviso de lá é outro |

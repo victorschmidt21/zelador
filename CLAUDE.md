@@ -48,7 +48,11 @@ Entre os turnos fica o **quartinho do Zé**: vales compram móveis, feitos liber
 - **Nada de obrigação:** sem prêmio diário, contagem de dias ou perda por não jogar.
 - O perfil (`user://perfil.json`) tem cópia de reserva. Campo novo sempre com valor padrão, para não invalidar o progresso.
 - **Gravar trava a tela no cartão SD.** Trocar de arma ou de periculosidade usa `salvar_logo()` (junta tudo em meio segundo); compra e fim de turno usam `salvar()`. Sair do quartinho, HOME e fechar gravam o que estiver pendente.
-- **Nunca leia `.tres` a cada quadro.** `Perfil.dados_martelo()` guarda as fichas em memória; tela que se redesenha usa dados já prontos.
+- **Nada de `load()` durante a luta.** Todo arquivo com caminho montado passa pelo `Acervo` (`imagem`, `cena`, `ficha_heroi`, `ficha_peca`), que lê uma vez e segura. Arquivo novo entra também nas listas de carga dele, que rodam em segundo plano na capa. Quem quiser alterar uma ficha usa `duplicate()`.
+- **Trocar de sala é `Sala.passar()`:** fecha a cortina, espera o que faltar carregar, monta e abre. Menus e portas chamam `bater_o_ponto()`, `ir_treinar()`, `ir_continuar()`; os testes chamam direto `novo_turno()`.
+- **O que aparece muito na luta sai de `Formas`** (disco, anel, brilho, risco, chama, tiro), tudo em `arte/formas.png`: em sequência, vira uma chamada de desenho só. `draw_circle`, `draw_arc` e traço suavizado custam uma chamada cada.
+- **Parado não se redesenha.** Peça, objeto e porta dizem em `se_mexe()` e `_estado()` quando precisam. Tochas são desenhadas juntas por `Chamas`.
+- **Listas prontas:** `Heroi.todos` em vez de procurar no grupo; `Turno.valor()`, `tem()` e `regra()` leem valores guardados. Quem mexer em `Turno.melhorias` por fora chama `Turno.refazer_valores()`.
 - **Capa e quartinho escondem a sala inteira.** Quem anima o cenário para quando não está visível. Os memorandos mostram a sala atrás.
 - **O quartinho redesenha só o que muda:** `desenho` (parado), `_vivo` (arma em foco, Zé e gato), `_etiquetas` e `_moldura`.
 - **Som em três camadas** (estalo, corpo, peso) e várias gravações por nome. O combo sobe o tom da pancada.
@@ -83,7 +87,7 @@ Desenho animado de contorno grosso numa masmorra escura, iluminada por tochas.
 | Pasta | Conteúdo |
 | --- | --- |
 | `dados/` | Números e textos. `run.tres`: roteiro do andar e preços; `andares/`; `plantas/` (geradas); `temas/`: turmas; `condicoes/`: riscos; `setores/`; `bonus/`: prêmios; `martelos/`: todas as armas; `ocorrencias/`; `maquina/` |
-| `jogo/nucleo/` | `Plataforma` (o que muda no Switch, medidor), `Atualizador` (versão nova pelo Wi-Fi), `Reacao` (o que os setores fazem), `Efeitos` (faíscas, tremor, congelamento), `Som`, `Musica`, `Opcoes`, `Traco` (desenho), `Boneco` (animação), `Entrada` (teclado ou controle, vibração) |
+| `jogo/nucleo/` | `Plataforma` (o que muda no Switch, medidor), `Acervo` (arquivos guardados e carga em segundo plano), `Formas` (desenhos prontos em lote), `Atualizador` (versão nova pelo Wi-Fi), `Reacao` (o que os setores fazem), `Efeitos` (faíscas, tremor, congelamento), `Som`, `Musica`, `Opcoes`, `Traco` (desenho), `Boneco` (animação), `Entrada` (teclado ou controle, vibração) |
 | `jogo/turno/` | `Turno`: estado da run, melhorias, sorteio das portas, gorjetas e jogo salvo. `Perfil`: o que fica entre os turnos |
 | `jogo/zelador/` | Jogador |
 | `jogo/armas/` | `arma.gd` é a base; `Martelo`, `Rodo` (e `Vapor`), `Pregadora` (e `Prego`), `Desentupidor` |
@@ -118,6 +122,7 @@ Desenho animado de contorno grosso numa masmorra escura, iluminada por tochas.
 - **Martelo novo:** `dados/martelos/<id>.tres`, a parte `martelo_<id>` em `personagens.py`, o id em `Perfil.MARTELOS` e um feito que o libere.
 - **Memorando novo:** `dados/memorandos/<id>.tres` com a descrição "ruim|bom"; use `Turno.memo(&"id", padrao)` ou `Turno.memorando == &"id"`; ícone `icone_memo_<id>.png`.
 - **Feito novo:** `dados/feitos/<id>.tres`, a conta em `Perfil.progresso()` e o postal em `quarto.py`.
+- **Forma ou tiro novo:** desenhe em `arte/como_foi_feita/formas_quadros.gd` ou `formas.py` e rode os dois: saem `arte/formas.png` e `jogo/nucleo/formas_mapa.gd`.
 - **Som novo:** receita em `arte/como_foi_feita/sons.py`, arquivos em `sons/`.
 - **Gerar o `.exe`:** Projeto > Exportar > Windows, na Godot. Na primeira vez ela pede para baixar os modelos de exportação.
 - **Gerar para o Switch:** `gerar-switch.bat` (o guia é o `SWITCH.md`). `switch-no-pc.bat` abre a mesma versão no PC. Os testes rodam nos dois modos: com `ZELADOR_SWITCH=1` e `--fixed-fps 60` para o Switch.
@@ -153,7 +158,7 @@ São amostras pequenas: servem para comparar antes e depois, não como verdade.
 - [x] **5. Acabamento:** música própria, sons gravados, opções, peças pintadas e `.exe`. Montado em 28/12/2026; aprovada em 28/12/2026.
 - [ ] **6. A Ronda:** quatro andares, 21 salas desenhadas, portas, salas de compra e cura, quatro chefes com três fases, turista e alquimista, e três armas novas com 14 melhorias. Montada em 28/12/2026; jogada em 29/12/2026: gostou das armas, mas a pregadora parecia o martelo, o rodo se jogava sozinho e dava para pegar todas as melhorias.
 - [ ] **7. Builds:** setores, crachá com limite, níveis, dez combinações de setores, rodo com ritmo, pregadora refeita e seis modelos de arma. Montada em 29/12/2026; falta jogar e aprovar.
-- [ ] **Switch:** port caseiro com `bavvtm/godot-platform-switch`. Jogo adaptado em 29/12/2026; roda no console e o combate está bom. Capa e quartinho refeitos em 29/12/2026 para ficarem fluidos; no console, a capa ficou em 60 quadros por segundo; falta medir o quartinho e as salas (a primeira ficou em 43). Atualização pelo jogo montada na versão 0.8.0: a troca de `.pck` foi provada no console em 29/12/2026; o botão foi usado lá no mesmo dia, da 0.8.0 para a 0.8.1, e funcionou.
+- [ ] **Switch:** port caseiro com `bavvtm/godot-platform-switch`. Jogo adaptado em 29/12/2026; roda no console e o combate está bom. Capa e quartinho refeitos em 29/12/2026 para ficarem fluidos; no console, a capa ficou em 60 quadros por segundo; falta medir o quartinho. Começo do turno e luta refeitos na 0.9.0 para ficarem fluidos (a primeira sala estava em 43); falta medir no console com o roteiro do `SWITCH.md` e decidir a opção de teste **Tochas pintadas**. Atualização pelo jogo montada na versão 0.8.0: a troca de `.pck` foi provada no console em 29/12/2026; o botão foi usado lá no mesmo dia, da 0.8.0 para a 0.8.1, e funcionou.
 
 Versões: https://github.com/victorschmidt21/zelador, direto na `main`.
 

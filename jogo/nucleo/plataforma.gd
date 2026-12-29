@@ -37,6 +37,7 @@ var _desenho := 0
 var _somas := [0, 0, 0, 0.0, 0.0]
 var _picos := [0, 0, 0]
 var _placa_respondeu := false
+var _lentos := 0
 ## O que demorou neste quadro, para explicar os lentos.
 var _neste_quadro: PackedStringArray = []
 
@@ -130,8 +131,14 @@ func _aplicar() -> void:
 			_desenho = Time.get_ticks_usec() - _marco if _marco else 0
 			_marco = 0)
 		get_viewport().gui_focus_changed.connect(func(_c: Control) -> void: _depois_do_foco = 3)
-		var f := FileAccess.open(MEDICAO, FileAccess.WRITE)
+		# Várias aberturas seguidas ficam no mesmo arquivo; muito grande, recomeça.
+		var continua := FileAccess.file_exists(MEDICAO)
+		var f := FileAccess.open(MEDICAO, FileAccess.READ_WRITE if continua else FileAccess.WRITE)
+		if f and f.get_length() > 400000:
+			f = FileAccess.open(MEDICAO, FileAccess.WRITE)
 		if f:
+			f.seek_end()
+			f.store_line("=== versão %s, %s" % [ProjectSettings.get_setting("application/config/version"), Time.get_datetime_string_from_system(false, true)])
 			f.store_line("aparelho: %s, %s, tela %s" % [OS.get_model_name(), OS.get_processor_name(), get_window().size])
 	if _rotulo:
 		_rotulo.visible = medidor
@@ -199,7 +206,7 @@ func _onde() -> String:
 func _fechar_linha() -> void:
 	if _quadros > 0:
 		var foco := " | pior após mover o foco %.0f ms" % _pior_foco if _pior_foco > 0.0 else ""
-		var linha := "%s | %.0f qps, média %.1f ms, pior %.0f ms%s | %d desenhos | %d heróis | física %s, script %s, desenho com espera da tela %s | preparo do desenho %.1f ms, placa %s | %d faíscas, %d fogos, %d tiros, %d luzes | %.0f MB" % [_tela, _quadros * 1000.0 / _tempo, _tempo / _quadros, _pior, foco, _desenhos, get_tree().get_node_count_in_group(&"herois"), _parte(0), _parte(1), _parte(2), _somas[3] / _quadros, _placa(), Efeitos.quantas_faiscas(), Sala.atual.fogo.quantos() if Sala.atual else 0, get_tree().get_node_count_in_group(&"projeteis"), _luzes(), OS.get_static_memory_usage() / 1048576.0]
+		var linha := "%s | %.0f qps, média %.1f ms, pior %.0f ms, %d acima de 33%s | %d desenhos | %d heróis | física %s, script %s, desenho com espera da tela %s | preparo do desenho %.1f ms, placa %s | %d faíscas, %d fogos, %d tiros, %d luzes | %.0f MB" % [_tela, _quadros * 1000.0 / _tempo, _tempo / _quadros, _pior, _lentos, foco, _desenhos, get_tree().get_node_count_in_group(&"herois"), _parte(0), _parte(1), _parte(2), _somas[3] / _quadros, _placa(), Efeitos.quantas_faiscas(), Sala.atual.fogo.quantos() if Sala.atual else 0, get_tree().get_node_count_in_group(&"projeteis"), _luzes(), OS.get_static_memory_usage() / 1048576.0]
 		_rotulo.text = linha.get_slice(" | preparo", 0)
 		_anotar(linha)
 	_quadros = 0
@@ -209,6 +216,7 @@ func _fechar_linha() -> void:
 	_desenhos = 0
 	_somas = [0, 0, 0, 0.0, 0.0]
 	_picos = [0, 0, 0]
+	_lentos = 0
 
 
 ## Média e pior de física (0), script (1) ou desenho (2).
@@ -249,8 +257,11 @@ func etapa(nome: String, desde: int) -> void:
 ## Quadro lento leva a lista do que aconteceu nele. Etapa pesada fica anotada
 ## mesmo sem quadro lento.
 func _explicar(quadro: float) -> void:
-	if quadro > 33.0 or not _neste_quadro.is_empty():
-		_anotar("  quadro de %.0f ms em %s (física %.1f, script %.1f, desenho %.1f): %s" % [quadro, _onde(), _fisica / 1000.0, _script / 1000.0, _desenho / 1000.0, "; ".join(_neste_quadro) if _neste_quadro else "nada anotado"])
+	var lento := quadro > 33.0
+	_lentos += int(lento)
+	# Numa sala toda lenta, três exemplos por linha bastam.
+	if (lento and _lentos <= 3) or not _neste_quadro.is_empty():
+		_anotar("  quadro de %.0f ms em %s (física %.1f, script %.1f, desenho %.1f): %s" % [quadro, _onde(), _fisica / 1000.0, _script / 1000.0, _desenho / 1000.0, "; ".join(_neste_quadro) if _neste_quadro else "nada anotado, com %d heróis e %d faíscas" % [get_tree().get_node_count_in_group(&"herois"), Efeitos.quantas_faiscas()]])
 		_neste_quadro.clear()
 
 
