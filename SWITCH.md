@@ -3,7 +3,7 @@
 Versão caseira (`.nro`), para um Switch desbloqueado com Atmosphère. Não serve para a eShop nem para console sem desbloqueio. Console desbloqueado corre risco de banimento online.
 
 ## Gerar
-1. **Uma vez só:** baixe o `switch_exporter` da [página de versões](https://github.com/bavvtm/godot-platform-switch/releases/latest) e extraia na pasta do projeto. Deve aparecer `addons/switch_exporter`. É o motor da Godot 4.7.2 já compilado para o Switch.
+1. **Uma vez só:** na [página de versões](https://github.com/bavvtm/godot-platform-switch/releases/latest), em Assets, baixe o arquivo que começa com `switch_exporter` e termina em `.zip`. Deixe em Downloads: o `gerar-switch.bat` extrai sozinho para `addons/switch_exporter`. É o motor da Godot 4.7.2 já compilado para o Switch.
 2. Rode `gerar-switch.bat`. Sai a pasta `pronto/switch/o-zelador`, com `o-zelador.nro` e `o-zelador.pck`.
 3. Copie a pasta `o-zelador` para dentro de `switch`, no cartão SD. Os dois arquivos andam sempre juntos: de versões diferentes, não combinam.
 
