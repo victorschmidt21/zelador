@@ -23,6 +23,8 @@ var _vida_mostrada := 0
 var _letreiro := Control.new()
 var _tween_letreiro: Tween
 var _sala_mostrada := {}
+var _tween_cortina: Tween
+var _carregando := Label.new()
 
 @onready var sala: Sala = get_parent()
 @onready var perigo: TextureRect = %Perigo
@@ -62,6 +64,14 @@ func _ready() -> void:
 	(%Abrir as Button).pressed.connect(sala.abrir_porta)
 	(%Maquina as Button).visible = false
 	_criar_letreiro()
+	_carregando.text = "Acendendo as tochas..."
+	_carregando.theme_type_variation = &"Dica"
+	_carregando.visible = false
+	_carregando.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_carregando.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	cortina.add_child(_carregando)
+	sala.cortina_fechou.connect(_fechar_cortina)
+	sala.cortina_abriu.connect(_abrir_cortina)
 	sala.anunciou.connect(_anunciar)
 	sala.estado_mudou.connect(_ao_mudar_estado)
 	Perfil.conquistou.connect(_ao_conquistar)
@@ -244,8 +254,28 @@ func _ao_mudar_estado(e: Sala.Estado) -> void:
 
 
 func _piscar_cortina() -> void:
+	if _tween_cortina:
+		_tween_cortina.kill()
 	cortina.modulate.a = 1.0
-	create_tween().tween_property(cortina, "modulate:a", 0.0, 0.45)
+	# Atravessando uma porta, quem abre é o fim da montagem.
+	if sala.passando:
+		return
+	_tween_cortina = create_tween()
+	_tween_cortina.tween_property(cortina, "modulate:a", 0.0, 0.45)
+
+
+func _fechar_cortina(demora: bool) -> void:
+	_piscar_cortina()
+	_carregando.visible = demora
+
+
+## Os dois primeiros quadros da sala nova são os mais caros: passam no escuro.
+func _abrir_cortina() -> void:
+	for i in 2:
+		await get_tree().process_frame
+	_carregando.visible = false
+	if not sala.passando:
+		_piscar_cortina()
 
 
 func _mostrar_melhorias() -> void:
@@ -256,7 +286,7 @@ func _mostrar_melhorias() -> void:
 	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return ordem.find(Turno.melhoria(a).espaco) < ordem.find(Turno.melhoria(b).espaco))
 	for id: StringName in ids:
 		var i := TextureRect.new()
-		i.texture = load(ICONE % id)
+		i.texture = Acervo.imagem(ICONE % id)
 		var lado := minf(34.0, 484.0 / ids.size() - 4.0)
 		i.custom_minimum_size = Vector2(lado, lado)
 		i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -355,8 +385,8 @@ func _capa() -> void:
 	var acoes: Array = [["Jogar", sala.ir_ao_quartinho]]
 	var salvo := Turno.lugar_salvo()
 	if salvo:
-		acoes.push_front(["Continuar", sala.continuar])
-	acoes.append_array([["Treinar", sala.treinar], ["Opções", _ver_opcoes], ["Controles", _ver_controles], ["Sair", get_tree().quit]])
+		acoes.push_front(["Continuar", sala.ir_continuar])
+	acoes.append_array([["Treinar", sala.ir_treinar], ["Opções", _ver_opcoes], ["Controles", _ver_controles], ["Sair", get_tree().quit]])
 	_por_botoes(menu_capa, acoes)
 
 
@@ -454,7 +484,7 @@ func _preparar() -> void:
 	var conta := _contar(grupos)
 	var partes := PackedStringArray()
 	for tipo: String in conta:
-		var d: DadosHeroi = load("res://dados/herois/%s.tres" % tipo)
+		var d: DadosHeroi = Acervo.ficha_heroi(tipo)
 		partes.append(d.nome if d.chefe else "%d %s" % [conta[tipo], (d.nome if conta[tipo] == 1 else d.plural).to_lower()])
 	vem_ai.text = "%s: %s" % [Turno.sala.get("tema", "Chefe do andar"), ", ".join(partes)]
 	# Encolhe a letra até a lista caber numa linha.
@@ -574,14 +604,14 @@ func _ver_cracha() -> void:
 
 func _memorandos() -> void:
 	_mostrar_cartas("Memorando do chefe", "Uma regra para o turno inteiro. Ruim em cima, bom embaixo.", sala.memorandos.map(func(m: DadosMelhoria) -> Button:
-		var b := _base_da_carta(&"Memo", sala.escolher_memorando.bind(m.id))
+		var b := _base_da_carta(&"Memo", sala.aceitar_memorando.bind(m.id))
 		var partes := m.descricao.split("|")
 		_por_icone(b, ICONE % ("memo_" + m.id), Rect2(112, 36, 76, 76))
 		_por_texto(b, m.nome, &"CartaNome", Rect2(24, 118, 252, 30))
 		_por_texto(b, partes[0], &"CartaTexto", Rect2(28, 160, 244, 66)).add_theme_color_override(&"font_color", Color("b3202e"))
 		_por_texto(b, partes[1], &"CartaTexto", Rect2(28, 246, 244, 66)).add_theme_color_override(&"font_color", Color("2f6b45"))
 		return b))
-	_acao("Turno comum", sala.escolher_memorando.bind(&""))
+	_acao("Turno comum", sala.aceitar_memorando.bind(&""))
 
 
 ## Papelzinho que desce quando um feito é cumprido, mesmo no meio da luta.
@@ -609,7 +639,7 @@ func _descer_aviso() -> void:
 
 func _peca() -> void:
 	_mostrar_cartas("Entrega da firma", "Escolha uma peça para a sala. Você decide onde ela fica.", sala.opcoes_peca.map(func(tipo: StringName) -> Button:
-		var d: DadosPeca = load("res://dados/pecas/%s.tres" % tipo)
+		var d: DadosPeca = Acervo.ficha_peca(tipo)
 		return _carta(_ficha("peca_" + tipo, "Par de portais" if tipo == &"portal" else d.nome, "Peça", d.descricao[0].to_upper() + d.descricao.substr(1) + "."), sala.escolher_peca.bind(tipo))))
 
 
@@ -629,7 +659,7 @@ func _maquina() -> void:
 		var m := _ficha("loja_" + id, item.nome, "%d gorjetas" % Turno.preco(id), item.descricao)
 		if id == &"reforma" and sala.peca_da_maquina:
 			m.id = StringName("peca_" + sala.peca_da_maquina)
-			m.nome = "Reformar " + (load("res://dados/pecas/%s.tres" % sala.peca_da_maquina) as DadosPeca).nome.to_lower()
+			m.nome = "Reformar " + Acervo.ficha_peca(sala.peca_da_maquina).nome.to_lower()
 			m.descricao = "Mais alcance, mais força e recarga mais rápida."
 		var trava := sala.impedimento(id)
 		var c := _carta(m, sala.comprar.bind(id), trava)
@@ -681,7 +711,7 @@ func _explicar(efeitos: String) -> String:
 				if risco:
 					partes.append("na próxima: %s" % risco.nome.to_lower())
 				else:
-					var d: DadosHeroi = load("res://dados/herois/%s.tres" % p[0])
+					var d: DadosHeroi = Acervo.ficha_heroi(p[0])
 					partes.append("na próxima: +%d %s" % [n, (d.nome if n == 1 else d.plural).to_lower()])
 	return ", ".join(partes)
 
@@ -734,7 +764,7 @@ func _base_da_carta(estilo: StringName, f: Callable) -> Button:
 
 func _por_icone(b: Control, caminho: String, r: Rect2) -> void:
 	var i := TextureRect.new()
-	i.texture = load(caminho)
+	i.texture = Acervo.imagem(caminho)
 	# O modo vem antes do tamanho, senão o tamanho da textura prevalece.
 	i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -776,7 +806,7 @@ func _carta(m: DadosMelhoria, f: Callable, rodape := "") -> Button:
 
 func _fim() -> void:
 	if sala.treino:
-		_montar("Fim do treino", "Você expulsou %d guerreiros antes de cair." % Turno.expulsos, [["Treinar de novo", sala.treinar], ["Voltar à capa", sala.mostrar_capa]])
+		_montar("Fim do treino", "Você expulsou %d guerreiros antes de cair." % Turno.expulsos, [["Treinar de novo", sala.ir_treinar], ["Voltar à capa", sala.mostrar_capa]])
 		return
 	var abre := "Sir Galante saiu pela porta dos fundos, despenteado. O piso ainda está um brinco." if sala.venceu else "Você caiu em: %s, sala %d. Os heróis levaram até o papel higiênico." % [Turno.dados_andar().nome, Turno.passo + 1]
 	var s := int(Turno.tempo)
@@ -790,7 +820,7 @@ func _fim() -> void:
 	numeros += "\n\nVales: +%d (%s)" % [total, ", ".join(recebe)] if total else "\n\nSem vales desta vez."
 	if novos:
 		numeros += "\n%s" % ("Um feito novo! O postal está no quartinho." if novos == 1 else "%d feitos novos! Os postais estão no quartinho." % novos)
-	_montar("Expediente encerrado" if sala.venceu else "Justa causa", abre + numeros, [["Outro turno", sala.comecar_turno], ["Quartinho", sala.ir_ao_quartinho], ["Capa", sala.mostrar_capa]])
+	_montar("Expediente encerrado" if sala.venceu else "Justa causa", abre + numeros, [["Outro turno", sala.bater_o_ponto], ["Quartinho", sala.ir_ao_quartinho], ["Capa", sala.mostrar_capa]])
 
 
 func _pausar(sim: bool) -> void:

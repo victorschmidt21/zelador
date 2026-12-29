@@ -132,7 +132,7 @@ func _carregar_pasta(pasta: String) -> Array[Resource]:
 	var nomes := ResourceLoader.list_directory(pasta)
 	nomes.sort()
 	for n in nomes:
-		lista.append(load(pasta + n))
+		lista.append(Acervo.pegar(pasta + n))
 	return lista
 
 
@@ -143,7 +143,7 @@ func novo() -> void:
 	salas_vencidas = 0
 	plantas_vistas.clear()
 	calmas_do_andar.clear()
-	vida_maxima = (load("res://dados/zelador.tres") as DadosZelador).vida
+	vida_maxima = (Acervo.pegar("res://dados/zelador.tres") as DadosZelador).vida
 	vida = vida_maxima
 	melhorias.clear()
 	niveis.clear()
@@ -368,7 +368,7 @@ func _com_planta(d: Dictionary) -> Dictionary:
 func descrever_porta(d: Dictionary) -> PackedStringArray:
 	match d.tipo:
 		"escada": return ["Escada", "Sobe para: %s" % dados_andar(andar + 1).nome]
-		"chefe": return [(load("res://dados/herois/%s.tres" % d.chefe) as DadosHeroi).nome, "Chefe do andar. Rende uma melhoria de nível 2 e %d corações." % run.cura_do_chefe]
+		"chefe": return [Acervo.ficha_heroi(d.chefe).nome, "Chefe do andar. Rende uma melhoria de nível 2 e %d corações." % run.cura_do_chefe]
 		"copa": return ["Copa", "Sem luta. A máquina vende café, reforma e surpresa."]
 		"enfermaria": return ["Enfermaria", "Sem luta. O bebedouro recupera %d corações." % run.cura_do_bebedouro]
 		"almoxarifado": return ["Almoxarifado", "Sem luta. Escolha uma peça nova."]
@@ -413,11 +413,22 @@ func bonus(id: StringName) -> DadosMelhoria:
 # --- turmas
 
 func _custo(tipo: String) -> int:
-	return (load("res://dados/herois/%s.tres" % tipo) as DadosHeroi).custo
+	return Acervo.ficha_heroi(tipo).custo
+
+
+## Quem pode aparecer num andar, pelas turmas que cabem nele. Para carregar antes.
+func tipos_do_andar(i: int) -> Array:
+	var lista := []
+	for t in _temas:
+		if t.desde <= mini(int(i * 2.0 + 2.34), 7):
+			for x: String in Array(t.tipos) + Array(t.obrigatorios):
+				if x not in lista:
+					lista.append(x)
+	return lista
 
 
 func _montar_grupos(t: DadosTema, verba: int, n: int, onde: int) -> Array:
-	var tipos := Array(t.tipos).filter(func(x: String) -> bool: return (load("res://dados/herois/%s.tres" % x) as DadosHeroi).desde <= onde)
+	var tipos := Array(t.tipos).filter(func(x: String) -> bool: return Acervo.ficha_heroi(x).desde <= onde)
 	var lista: Array = []
 	var sobra := 0
 	for i in n:
@@ -712,6 +723,10 @@ func apagar_salvo() -> void:
 func lugar_salvo() -> String:
 	var d := _ler()
 	return "%s, sala %d" % [_andares[int(d.andar)].nome, int(d.passo) + 1] if d else ""
+
+
+func andar_salvo() -> int:
+	return int(_ler().get("andar", 0))
 
 
 func carregar() -> bool:

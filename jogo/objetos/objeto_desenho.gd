@@ -11,7 +11,7 @@ var _alto := Node2D.new()
 
 static func atlas() -> DadosBoneco:
 	if _d == null:
-		_d = load("res://arte/personagens/objetos.tres")
+		_d = Acervo.pegar("res://arte/personagens/objetos.tres")
 	return _d
 
 

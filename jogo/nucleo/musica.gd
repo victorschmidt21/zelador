@@ -120,5 +120,5 @@ func tocar(nome: StringName, volumes: Array) -> void:
 
 ## Toca por cima, com a música baixa: vitória, derrota ou feito.
 func vinheta(nome: String) -> void:
-	_vinheta.stream = load(PASTA % nome)
+	_vinheta.stream = Acervo.pegar(PASTA % nome)
 	_vinheta.play()

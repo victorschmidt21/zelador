@@ -8,7 +8,7 @@ var dono: Node2D
 var alvo: Heroi = null
 ## Em vez de gorjeta, um coração.
 var coracao := false
-var _arte_coracao: Texture2D = load("res://arte/ui/coracao.png")
+var _arte_coracao: Texture2D = Acervo.imagem("res://arte/ui/coracao.png")
 
 var _v := Vector2.from_angle(randf() * TAU) * randf_range(90, 230)
 var _t := 0.0

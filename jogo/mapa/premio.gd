@@ -9,7 +9,7 @@ var _icone: Texture2D
 
 func _ready() -> void:
 	add_to_group(&"premios")
-	_icone = load("res://arte/ui/icone_bonus_%s.png" % id)
+	_icone = Acervo.imagem("res://arte/ui/icone_bonus_%s.png" % id)
 	add_child(Luz.criar(Color("ffd98a"), 1.1, 360.0, 0.05))
 	Efeitos.anel(position, 90.0, Traco.AMARELO, 0.45)
 	Efeitos.faiscas(position, 18, Traco.AMARELO, 260.0)

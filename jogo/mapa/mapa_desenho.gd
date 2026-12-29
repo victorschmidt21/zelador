@@ -28,6 +28,18 @@ var _onde_enfeites: Array = []
 var _base: Node = self
 
 
+## Tudo o que a pintura de um andar lê do disco.
+static func imagens(arte: StringName) -> PackedStringArray:
+	var lista := PackedStringArray(["res://arte/andares/capacho.png"])
+	for n: String in ["topo.webp", "piso.webp", "piso_relevo.png", "face.webp", "face_relevo.png"]:
+		lista.append(PASTA % [arte, n])
+	for i in 4:
+		lista.append(PASTA % [arte, "marca_%d.png" % i])
+	for i in 6:
+		lista.append(PASTA % [arte, "enfeite_%d.png" % i])
+	return lista
+
+
 func montar(semente: int) -> void:
 	_base = self
 	for f in get_children():
@@ -36,15 +48,15 @@ func montar(semente: int) -> void:
 	_rng.seed = semente
 	var arte := mapa.andar.arte
 	_piso = _com_relevo(arte, "piso")
-	_topo = load(PASTA % [arte, "topo.webp"])
+	_topo = Acervo.imagem(PASTA % [arte, "topo.webp"])
 	_face = _com_relevo(arte, "face")
-	_capacho = load("res://arte/andares/capacho.png")
+	_capacho = Acervo.imagem("res://arte/andares/capacho.png")
 	_marcas.clear()
 	_enfeites.clear()
 	for i in 4:
-		_marcas.append(load(PASTA % [arte, "marca_%d.png" % i]))
+		_marcas.append(Acervo.imagem(PASTA % [arte, "marca_%d.png" % i]))
 	for i in 6:
-		_enfeites.append(load(PASTA % [arte, "enfeite_%d.png" % i]))
+		_enfeites.append(Acervo.imagem(PASTA % [arte, "enfeite_%d.png" % i]))
 	if _sombra == null:
 		_sombra = GradientTexture2D.new()
 		_sombra.gradient = Gradient.new()
@@ -103,8 +115,8 @@ func _forno(t: Vector2i) -> SubViewport:
 
 func _com_relevo(arte: StringName, nome: String) -> CanvasTexture:
 	var c := CanvasTexture.new()
-	c.diffuse_texture = load(PASTA % [arte, nome + ".webp"])
-	c.normal_texture = load(PASTA % [arte, nome + "_relevo.png"])
+	c.diffuse_texture = Acervo.imagem(PASTA % [arte, nome + ".webp"])
+	c.normal_texture = Acervo.imagem(PASTA % [arte, nome + "_relevo.png"])
 	return c
 
 

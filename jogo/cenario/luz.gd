@@ -24,6 +24,7 @@ static func criar(cor: Color, intensidade: float, tamanho: float, tremor := 0.0,
 
 
 func _ready() -> void:
+	add_to_group(&"luzes")
 	texture = TEXTURA
 	height = 70.0
 	energy = forca

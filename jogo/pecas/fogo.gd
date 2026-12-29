@@ -23,6 +23,10 @@ func queima(p: Vector2) -> bool:
 	return false
 
 
+func quantos() -> int:
+	return _focos.size()
+
+
 func apagar() -> void:
 	_focos.clear()
 	queue_redraw()

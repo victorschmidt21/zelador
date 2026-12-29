@@ -10,9 +10,9 @@ var aberta := false
 var perto := false
 
 # Carregadas no uso, e não com preload, para o primeiro import não falhar.
-var _quadro: Texture2D = load("res://arte/andares/porta_quadro.png")
-var _folha_e: Texture2D = load("res://arte/sala/porta_esq.png")
-var _folha_d: Texture2D = load("res://arte/sala/porta_dir.png")
+var _quadro: Texture2D = Acervo.imagem("res://arte/andares/porta_quadro.png")
+var _folha_e: Texture2D = Acervo.imagem("res://arte/sala/porta_esq.png")
+var _folha_d: Texture2D = Acervo.imagem("res://arte/sala/porta_dir.png")
 var _k := 0.0
 var _placa := Node2D.new()
 var _luz := Luz.criar(Color("ffb45a"), 0.0, 460.0, 0.05)
@@ -34,6 +34,7 @@ func _ready() -> void:
 
 func abrir(d: Dictionary) -> void:
 	destino = d
+	_icone = Acervo.imagem(icone())
 	aberta = true
 	Som.tocar(&"porta")
 	create_tween().tween_property(self, "_k", 1.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -72,8 +73,6 @@ func _desenhar_placa() -> void:
 		return
 	# Flutua dentro do arco, onde o olho já vai.
 	var y := -50.0 + sin(_tempo * 2.4 + position.x) * 3.0
-	if _icone == null:
-		_icone = load(icone())
 	var e := 1.2 if perto else 1.0
 	var risco: bool = destino.get("risco", "") != ""
 	var cor := Traco.VERMELHO if risco or destino.tipo == "chefe" else Color("63a08e") if destino.tipo != "luta" else Traco.LARANJA

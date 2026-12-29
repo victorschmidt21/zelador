@@ -137,6 +137,10 @@ func texto(p: Vector2, s: String, cor := Traco.PLACA, tamanho := 20) -> void:
 	_textos.append({p = p, s = s, cor = cor, tam = tamanho, t = 0.8})
 
 
+func quantas_faiscas() -> int:
+	return _faiscas.size()
+
+
 func limpar() -> void:
 	_faiscas.clear()
 	_textos.clear()

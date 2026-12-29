@@ -125,7 +125,7 @@ static func sombra(c: CanvasItem, p: Vector2, r: float) -> void:
 ## Martelo pintado, com o centro da cabeça em (0, -10), apontando para cima.
 static func martelo(c: CanvasItem, t: Transform2D, cor := Color.WHITE, arte := &"martelo") -> void:
 	if _ferramentas == null:
-		_ferramentas = load("res://arte/personagens/zelador.tres")
+		_ferramentas = Acervo.pegar("res://arte/personagens/zelador.tres")
 	_ferramentas.parte(c, arte, t, cor)
 
 

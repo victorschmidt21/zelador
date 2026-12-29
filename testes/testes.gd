@@ -86,6 +86,8 @@ func _ready() -> void:
 	await _teste("quartinho: todo objeto é alcançado pelo direcional", _vizinhos)
 	await _teste("menus: segurar repete, tremor do analógico não", _repetidor)
 	await _teste("troca de arma é gravada ao sair do quartinho", _gravacao_junta)
+	await _teste("acervo: cada arquivo é lido uma vez só", _acervo)
+	await _teste("luta não lê arquivo", _luta_sem_ler)
 	await _teste("atualização: versões, ficha e motor", _atualiza_ficha)
 	await _teste("atualização: baixa, confere e troca o apontador", _atualiza_troca)
 	await _teste("atualização: falha não mexe no que está instalado", _atualiza_falha)
@@ -1290,7 +1292,10 @@ func _escada() -> bool:
 	if portas.size() != 1 or portas[0].destino.tipo != "escada":
 		return false
 	_sala.entrar_na_porta(portas[0])
-	return Turno.andar == 1 and Turno.passo == 0 and _sala.luta_pendente and _sala.mapa.andar.arte == &"cozinha"
+	var fechou := _sala.passando and Turno.andar == 0
+	while _sala.passando:
+		await get_tree().process_frame
+	return fechou and Turno.andar == 1 and Turno.passo == 0 and _sala.luta_pendente and _sala.mapa.andar.arte == &"cozinha"
 
 
 ## Cada chefe passa pelas três fases, usa todos os golpes e sai.
@@ -1461,6 +1466,61 @@ func _sala_escondida() -> bool:
 	if not (limpa and a_vista):
 		print("  ", [limpa, a_vista, _sala.estado])
 	return limpa and a_vista
+
+
+func _acervo() -> bool:
+	var ok := true
+	for tipo: String in Turno.NOMES:
+		ok = ok and is_same(Acervo.ficha_heroi(tipo), Acervo.ficha_heroi(tipo)) and is_same(Acervo.cena(Sala.PASTA_HEROIS % [tipo, tipo]), Acervo.cena(Sala.PASTA_HEROIS % [tipo, tipo]))
+		# A ficha guardada é a mesma que o herói usa: alterar pede duplicate().
+		var h := _sala.chamar_heroi(StringName(tipo), Vector2(500, 400))
+		ok = ok and is_same(h.dados, Acervo.ficha_heroi(tipo))
+		h.queue_free()
+	var antes := Acervo.leituras
+	Acervo.ficha_heroi("guerreiro")
+	# A fila de fundo entrega o mesmo objeto, sem contar como leitura na hora.
+	for c in Acervo.do_andar(3):
+		if not ResourceLoader.exists(c):
+			print("  não existe ", c)
+			ok = false
+	Acervo.pedir(Acervo.do_andar(3), true)
+	_sala.mostrar_capa()
+	while Acervo.falta_ler(Acervo.do_andar(3)):
+		await get_tree().process_frame
+	return ok and Acervo.tem_tudo(Acervo.do_andar(3)) and Acervo.leituras == antes
+
+
+## Depois da carga, uma sala inteira de cada andar roda sem tocar no disco.
+func _luta_sem_ler() -> bool:
+	Acervo.preparar_o_jogo()
+	Acervo.pedir(Acervo.do_andar(0) + Acervo.do_andar(1) + Acervo.do_andar(2) + Acervo.do_andar(3) + (Acervo.call("_icones") as PackedStringArray))
+	_sala.mostrar_capa()
+	while not (Acervo.get("_fila") as PackedStringArray).is_empty() or Acervo.get("_lendo"):
+		await get_tree().process_frame
+	var antes := Acervo.leituras
+	for a in Turno.total_andares():
+		_sala.novo_turno()
+		Turno.andar = a
+		Turno.passo = 3
+		Turno.sala = Turno.criar_luta("gorjeta", "")
+		_sala.entrar_na_sala()
+		_sala.zelador.imune = true
+		_sala.comecar_luta()
+		await _esperar(200)
+		for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+			h.machucar(9999.0)
+		await _esperar(20)
+		_sala.call("_vencer")
+		await _esperar(6)
+		for p: Premio in get_tree().get_nodes_in_group(&"premios"):
+			_sala.pegar_premio(p.id)
+			p.remove_from_group(&"premios")
+			p.queue_free()
+		_sala.call("_abrir_saidas")
+		await _esperar(30)
+	if Acervo.leituras != antes:
+		print("  leu ", Acervo.leituras - antes)
+	return Acervo.leituras == antes
 
 
 # --- atualização: uma pasta de mentira no lugar do cartão, sem internet

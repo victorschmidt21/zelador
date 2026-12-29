@@ -15,7 +15,7 @@ func _ready() -> void:
 	# Continua desenhando na capa e na preparação, com o resto parado.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if _d == null:
-		_d = load("res://arte/personagens/pecas.tres")
+		_d = Acervo.pegar("res://arte/personagens/pecas.tres")
 	Traco.destacar(self)
 	if p.tipo == &"caldeirao":
 		_luz = Luz.criar(Color("ff8a3a"), 0.8, 240.0, 0.12)

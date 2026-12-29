@@ -22,7 +22,7 @@ var _pisca := randf_range(1.0, 4.0)
 
 func _init(tipo: StringName) -> void:
 	if not _guardados.has(tipo):
-		_guardados[tipo] = load("res://arte/personagens/%s.tres" % tipo)
+		_guardados[tipo] = Acervo.pegar("res://arte/personagens/%s.tres" % tipo)
 	d = _guardados[tipo]
 
 

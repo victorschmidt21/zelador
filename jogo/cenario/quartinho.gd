@@ -142,7 +142,7 @@ func _montar() -> void:
 	_objeto("placa", PLACA, "perigo", _trocar_nivel)
 	if &"perigo" in Perfil.feitos:
 		_objeto("trofeu", TROFEU, "trofeu", _falar.bind("Funcionário do mês. De todos os meses."))
-	_objeto("porta", PORTA, "porta", func() -> void: sala.comecar_turno())
+	_objeto("porta", PORTA, "porta", func() -> void: sala.bater_o_ponto())
 	for id: StringName in MOVEIS:
 		var b := _objeto(id, MOVEIS[id], id, _usar_movel.bind(id))
 		if not Perfil.tem_movel(id):

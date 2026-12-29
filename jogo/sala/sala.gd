@@ -8,6 +8,9 @@ extends Node2D
 signal estado_mudou(estado: Estado)
 ## Letreiro grande: nome do andar, do chefe, da sala.
 signal anunciou(titulo: String, frase: String)
+## A cortina tapa a tela enquanto a sala é montada. "demora" pede o aviso de carga.
+signal cortina_fechou(demora: bool)
+signal cortina_abriu
 
 enum Estado { CAPA, PREPARAR, LUTA, PREMIO, PECA, OCORRENCIA, MAQUINA, FIM, QUARTINHO, MEMORANDO, EXPLORAR }
 
@@ -25,6 +28,8 @@ static var atual: Sala
 
 var estado := Estado.CAPA
 var venceu := false
+## Entre uma sala e outra, com a cortina fechada.
+var passando := false
 ## Treino livre: guerreiros sem fim, sem peças. Teclas 1 a 4 mudam quantos.
 var treino := false
 var treino_guerreiros := 1
@@ -139,6 +144,50 @@ func _iluminar(no_escuro: bool) -> void:
 func mostrar_capa() -> void:
 	_esvaziar_sala()
 	_mudar(Estado.CAPA)
+	Acervo.preparar_o_jogo()
+
+
+## Montar uma sala trava a tela por um instante. Fecha a cortina, espera ela
+## aparecer, carrega o que faltar e só então faz o trabalho.
+func passar(trabalho: Callable, precisa: PackedStringArray = []) -> void:
+	if passando:
+		return
+	passando = true
+	atores.process_mode = Node.PROCESS_MODE_DISABLED
+	cortina_fechou.emit(not Acervo.tem_tudo(precisa))
+	Acervo.pedir(precisa, true)
+	for i in 2:
+		await get_tree().process_frame
+	while Acervo.falta_ler(precisa):
+		await get_tree().process_frame
+	var t := Plataforma.agora()
+	trabalho.call()
+	Plataforma.etapa("entrar na sala", t)
+	passando = false
+	cortina_abriu.emit()
+
+
+func bater_o_ponto() -> void:
+	passar(comecar_turno, Acervo.da_primeira_sala())
+
+
+func ir_treinar() -> void:
+	passar(treinar, Acervo.da_primeira_sala())
+
+
+func ir_continuar() -> void:
+	passar(continuar, Acervo.da_primeira_sala() + Acervo.do_andar(Turno.andar_salvo()))
+
+
+func aceitar_memorando(id: StringName) -> void:
+	if estado == Estado.MEMORANDO:
+		passar(escolher_memorando.bind(id), Acervo.da_primeira_sala())
+
+
+## Com a cortina fechada, botão nenhum responde.
+func _input(_e: InputEvent) -> void:
+	if passando:
+		get_viewport().set_input_as_handled()
 
 
 func ir_ao_quartinho() -> void:
@@ -174,9 +223,11 @@ func _tirar_objetos() -> void:
 
 ## Troca o cenário inteiro. Nada da sala anterior sobra.
 func _montar_mapa(planta: DadosPlanta, andar: DadosAndar, espelhada: bool, semente: int) -> void:
+	var hora := Plataforma.agora()
 	_tirar_objetos()
 	_sala_intacta = false
 	mapa.montar(planta, andar, espelhada, semente)
+	Plataforma.etapa("montar o mapa", hora)
 	poeira.color = andar.poeira
 	_camera_solta = true
 	_saidas_prontas = false
@@ -281,16 +332,25 @@ func entrar_na_sala() -> void:
 		_abrir_saidas()
 		if d.tipo == "almoxarifado":
 			_por_premio(&"peca")
+	var t := Plataforma.agora()
 	Turno.salvar()
+	Plataforma.etapa("gravar o turno", t)
+	# O andar de cima começa a chegar nas salas calmas, antes do chefe.
+	if Turno.passo >= 4 and Turno.andar + 1 < Turno.total_andares():
+		Acervo.pedir(Acervo.do_andar(Turno.andar + 1), true)
 	_proxima_tela()
 
 
 ## Chamado pela porta quando o Zé passa por ela.
 func entrar_na_porta(s: Saida) -> void:
-	if estado != Estado.EXPLORAR:
+	if estado != Estado.EXPLORAR or passando:
 		return
+	passar(_atravessar.bind(s.destino), Acervo.da_sala(s.destino))
+
+
+func _atravessar(destino: Dictionary) -> void:
 	var andar := Turno.andar
-	Turno.avancar(s.destino)
+	Turno.avancar(destino)
 	entrar_na_sala()
 	if Turno.andar != andar:
 		anunciou.emit(mapa.andar.nome, mapa.andar.frase)
@@ -300,6 +360,7 @@ func _abrir_saidas() -> void:
 	if _saidas_prontas:
 		return
 	_saidas_prontas = true
+	var t := Plataforma.agora()
 	var portas := Turno.sortear_portas()
 	var nos := get_tree().get_nodes_in_group(&"saidas")
 	nos.sort_custom(func(a: Saida, b: Saida) -> bool: return a.position.x < b.position.x)
@@ -310,6 +371,7 @@ func _abrir_saidas() -> void:
 		nos = [nos[0], nos[2]]
 	for i in mini(portas.size(), nos.size()):
 		(nos[i] as Saida).abrir(portas[i])
+	Plataforma.etapa("abrir as portas", t)
 
 
 ## Arrumar as peças antes de a luta começar.
@@ -518,7 +580,7 @@ func escolher_peca(tipo: StringName) -> void:
 		return
 	for i in (2 if tipo == &"portal" else 1):
 		Turno.pecas.append([String(tipo), 0, 0])
-	_recados.append("%s vai com você para as próximas salas." % ("O par de portais" if tipo == &"portal" else (load("res://dados/pecas/%s.tres" % tipo) as DadosPeca).nome))
+	_recados.append("%s vai com você para as próximas salas." % ("O par de portais" if tipo == &"portal" else Acervo.ficha_peca(tipo).nome))
 	Som.tocar(&"melhoria", 0.0)
 	_proxima_tela()
 
@@ -590,7 +652,7 @@ func _perder_peca() -> void:
 	var p: Array = Turno.pecas.pick_random()
 	# Meio par de portais não serve para nada: vão os dois.
 	Turno.pecas = Turno.pecas.filter(func(x: Array) -> bool: return not is_same(x, p) and not (x[0] == "portal" and p[0] == "portal"))
-	_recados.append("A planta comeu: %s." % (load("res://dados/pecas/%s.tres" % p[0]) as DadosPeca).nome.to_lower())
+	_recados.append("A planta comeu: %s." % Acervo.ficha_peca(p[0]).nome.to_lower())
 
 
 ## Reforma um tipo de peça. Sem dizer qual, sorteia entre as que faltam.
@@ -601,7 +663,7 @@ func reformar(tipo := &"") -> void:
 	if tipo == &"":
 		tipo = livres.pick_random()
 	Turno.reformas.append(tipo)
-	_recados.append("Reforma pronta: %s." % (load("res://dados/pecas/%s.tres" % tipo) as DadosPeca).nome.to_lower())
+	_recados.append("Reforma pronta: %s." % Acervo.ficha_peca(tipo).nome.to_lower())
 
 
 # --- máquina
@@ -635,7 +697,7 @@ func comprar(id: StringName) -> void:
 			compra_feita = "Forte, sem açúcar e sem elogio."
 		&"reforma":
 			reformar(peca_da_maquina)
-			compra_feita = "%s: como nova. Melhor que nova." % (load("res://dados/pecas/%s.tres" % peca_da_maquina) as DadosPeca).nome
+			compra_feita = "%s: como nova. Melhor que nova." % Acervo.ficha_peca(peca_da_maquina).nome
 			_sortear_reforma()
 		&"surpresa":
 			var m: DadosMelhoria = Turno.sortear_melhorias(1)[0]
@@ -789,7 +851,8 @@ func anunciar_chegada(tipo: StringName, perto: Vector2, i := 0, nome := "", vip 
 
 ## Com "volta_de", o herói é um fugitivo rancoroso com esse nome.
 func chamar_heroi(tipo: StringName, onde: Vector2, volta_de := "", vip := false) -> Heroi:
-	var h: Heroi = (load(PASTA_HEROIS % [tipo, tipo]) as PackedScene).instantiate()
+	var t := Plataforma.agora()
+	var h: Heroi = Acervo.cena(PASTA_HEROIS % [tipo, tipo]).instantiate()
 	h.alvo = zelador
 	h.position = onde
 	h.rancoroso = volta_de != ""
@@ -802,6 +865,7 @@ func chamar_heroi(tipo: StringName, onde: Vector2, volta_de := "", vip := false)
 		for i in quantos:
 			anunciar_chegada(quem, pontos[i % pontos.size()], i))
 	atores.add_child(h)
+	Plataforma.etapa("chegou " + tipo, t)
 	return h
 
 
@@ -913,7 +977,7 @@ func _limpar_luta() -> void:
 # --- peças
 
 func criar_peca(tipo: StringName, onde: Vector2) -> Peca:
-	var p: Peca = (load(PASTA_PECAS % tipo) as PackedScene).instantiate()
+	var p: Peca = Acervo.cena(PASTA_PECAS % tipo).instantiate()
 	p.position = onde
 	atores.add_child(p)
 	return p

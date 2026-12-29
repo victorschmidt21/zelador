@@ -22,6 +22,7 @@ config/icon="res://icone.png"
 [autoload]
 
 Plataforma="*res://jogo/nucleo/plataforma.gd"
+Acervo="*res://jogo/nucleo/acervo.gd"
 Atualizador="*res://jogo/nucleo/atualizador.gd"
 Opcoes="*res://jogo/nucleo/opcoes.gd"
 Entrada="*res://jogo/nucleo/entrada.gd"
