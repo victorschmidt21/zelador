@@ -13,6 +13,8 @@ var switch := OS.has_feature("switch") or OS.has_environment("ZELADOR_SWITCH")
 ## Desenha em 1200 × 700 e estica. Ajuda na TV, onde a tela tem mais que o dobro de pontos.
 var tela_leve := false
 var medidor := false
+## Em teste: a luz das tochas no chão pintada junto com ele.
+var tochas_pintadas := false
 
 var _rotulo: Label = null
 var _quadros := 0
@@ -54,6 +56,7 @@ func _ready() -> void:
 	if cfg.load(OPCOES) == OK:
 		tela_leve = cfg.get_value("switch", "tela_leve", false)
 		medidor = cfg.get_value("switch", "medidor", false)
+		tochas_pintadas = cfg.get_value("switch", "tochas_pintadas", false)
 	_aplicar.call_deferred()
 
 
@@ -95,6 +98,8 @@ func mudar(nome: StringName, valor: bool) -> void:
 	cfg.set_value("switch", nome, valor)
 	cfg.save(OPCOES)
 	_aplicar()
+	if nome == &"tochas_pintadas" and Sala.atual:
+		Sala.atual.reacender()
 
 
 func _aplicar() -> void:
@@ -184,6 +189,8 @@ func _onde() -> String:
 	var e := String(Sala.Estado.keys()[Sala.atual.estado]).to_lower()
 	if get_tree().paused:
 		e += " em pausa"
+	if tochas_pintadas:
+		e += " (tochas pintadas)"
 	if Sala.atual.estado in [Sala.Estado.LUTA, Sala.Estado.EXPLORAR]:
 		return "%s, %s sala %d" % [e, Turno.dados_andar().nome, Turno.passo + 1]
 	return e
@@ -217,7 +224,7 @@ func _placa() -> String:
 func _luzes() -> int:
 	var n := 0
 	for l: Luz in get_tree().get_nodes_in_group(&"luzes"):
-		n += int(l.enabled and l.is_visible_in_tree())
+		n += int(l.enabled and l.is_visible_in_tree() and l.get_viewport() == get_viewport())
 	return n
 
 

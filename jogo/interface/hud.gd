@@ -424,12 +424,12 @@ func _ver_opcoes() -> void:
 		ajustes.add_child(LinhaOpcao.criar(linha[0], Opcoes.get(linha[1]), func(v: Variant) -> void: Opcoes.mudar(linha[1], v)))
 	ajustes.add_child(LinhaOpcao.criar("Vibração do controle", Entrada.vibracao, func(_v: Variant) -> void: Entrada.alternar_vibracao()))
 	if Plataforma.switch:
-		for linha: Array in [["Tela mais leve", &"tela_leve"], ["Medidor de quadros", &"medidor"]]:
+		for linha: Array in [["Tela mais leve", &"tela_leve"], ["Tochas pintadas (teste)", &"tochas_pintadas"], ["Medidor de quadros", &"medidor"]]:
 			ajustes.add_child(LinhaOpcao.criar(linha[0], Plataforma.get(linha[1]), func(v: Variant) -> void: Plataforma.mudar(linha[1], v)))
-		# Oito linhas: um pouco mais juntas, para não encostar no botão.
+		# Nove linhas: um pouco mais juntas, para não encostar no botão.
 		ajustes.add_theme_constant_override(&"separation", 0)
 		for l: LinhaOpcao in ajustes.get_children():
-			l.custom_minimum_size.y = 33.0
+			l.custom_minimum_size.y = 30.0
 	_liberar_botoes([ajustes, botoes])
 
 

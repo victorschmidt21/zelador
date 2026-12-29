@@ -2,12 +2,16 @@ class_name Tocha
 extends Node2D
 ## Tocha de parede: chama desenhada, luz tremulante e fagulhas.
 
+const FORCA := 0.95
+const ALCANCE := 620.0
 const SUPORTE: Texture2D = preload("res://arte/sala/tocha.png")
 
 ## Na capa não há iluminação 2D: a chama leva um clarão pintado.
 @export var com_luz := true
 @export var escala_chama := 1.0
 @export var cor := Color("ff9d5c")
+
+var luz: Luz = null
 
 var _chama := Node2D.new()
 var _fase := randf() * 50.0
@@ -17,9 +21,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if com_luz:
 		add_to_group(&"tochas")
-		var l := Luz.criar(cor, 0.95, 620.0, 0.12)
-		l.position = Vector2(0, 20)
-		add_child(l)
+		light_mask = 3
+		luz = Luz.criar(cor, FORCA, ALCANCE, 0.12)
+		luz.position = Vector2(0, 20)
+		add_child(luz)
 	else:
 		_chama.material = Traco.sem_luz()
 		_chama.draw.connect(desenhar_chama.bind(_chama))

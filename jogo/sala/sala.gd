@@ -133,12 +133,18 @@ func _mudar(novo: Estado) -> void:
 	estado_mudou.emit(novo)
 
 
+## Refaz a luz da sala, quando muda a opção de teste das tochas.
+func reacender() -> void:
+	mapa.pintar_tochas(penumbra.color != APAGADO)
+
+
 ## Com as luzes apagadas, as tochas somem e o zelador leva uma lanterna.
 func _iluminar(no_escuro: bool) -> void:
 	penumbra.color = APAGADO if no_escuro else mapa.andar.ambiente
 	_lanterna.forca = 0.9 if no_escuro else 0.0
 	for t in get_tree().get_nodes_in_group(&"tochas"):
 		t.visible = not no_escuro
+	mapa.pintar_tochas(not no_escuro)
 
 
 # --- fluxo

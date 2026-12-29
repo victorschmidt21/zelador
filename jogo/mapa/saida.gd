@@ -26,6 +26,8 @@ var _icone: Texture2D
 func _ready() -> void:
 	add_to_group(&"saidas")
 	z_index = -9
+	# Recebe a luz do chão e a dos personagens: não some com as tochas pintadas.
+	light_mask = 3
 	_placa.z_index = 40
 	_placa.material = Traco.sem_luz()
 	_placa.draw.connect(_desenhar_placa)

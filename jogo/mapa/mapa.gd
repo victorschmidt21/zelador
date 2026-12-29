@@ -120,6 +120,10 @@ func montar(planta: DadosPlanta, novo_andar: DadosAndar, espelhada := false, sem
 	_desenho.montar(semente)
 
 
+func pintar_tochas(acesas: bool) -> void:
+	_desenho.pintar_tochas(acesas)
+
+
 ## Quadrado de piso livre mais perto de um ponto.
 func perto_livre(p: Vector2) -> Vector2:
 	var melhor := entrada

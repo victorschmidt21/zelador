@@ -26,6 +26,12 @@ var _onde_enfeites: Array = []
 
 ## Onde entram o piso, as paredes e as manchas: direto na sala ou no forno.
 var _base: Node = self
+var _imagem: SubViewport = null
+var _pedacos: Array[Sprite2D] = []
+var _tochas: Array[Tocha] = []
+## Cópias da luz das tochas dentro do forno, e a cor ambiente de lá.
+var _pintadas: Array[Node] = []
+var _com_tochas := false
 
 
 ## Tudo o que a pintura de um andar lê do disco.
@@ -42,6 +48,11 @@ static func imagens(arte: StringName) -> PackedStringArray:
 
 func montar(semente: int) -> void:
 	_base = self
+	_imagem = null
+	_pedacos.clear()
+	_tochas.clear()
+	_pintadas.clear()
+	_com_tochas = false
 	for f in get_children():
 		remove_child(f)
 		f.queue_free()
@@ -81,7 +92,8 @@ func montar(semente: int) -> void:
 	var chamas := Chamas.new()
 	for f in get_children():
 		if f is Tocha:
-			chamas.tochas.append(f)
+			_tochas.append(f)
+	chamas.tochas = _tochas
 	add_child(chamas)
 	_pousar(_capacho, mapa.entrada + Vector2(0, 10), Vector2(152, 52), 0.0)
 
@@ -115,7 +127,42 @@ func _forno(t: Vector2i) -> SubViewport:
 			s.region_rect = Rect2(x, y, minf(lado, v.size.x - x), minf(lado, v.size.y - y))
 			s.position = Vector2(x, y)
 			add_child(s)
+			_pedacos.append(s)
+	_imagem = v
 	return v
+
+
+## Em teste no Switch (Opções > Tochas pintadas): a luz das tochas no chão é
+## pintada junto com ele, e as de verdade só iluminam personagens. Sem luz
+## ("acesas" falso, no apagão), o chão volta a ser pintado limpo.
+func pintar_tochas(acesas: bool) -> void:
+	if _imagem == null:
+		return
+	var quer := acesas and Plataforma.tochas_pintadas
+	if quer == _com_tochas:
+		return
+	_com_tochas = quer
+	for t in _tochas:
+		t.luz.range_item_cull_mask = 2 if quer else 3
+	for n in _pintadas:
+		_imagem.remove_child(n)
+		n.queue_free()
+	_pintadas.clear()
+	var ambiente := mapa.andar.ambiente
+	if quer:
+		var escuro := CanvasModulate.new()
+		escuro.color = ambiente
+		_pintadas.append(escuro)
+		for t in _tochas:
+			var l := Luz.criar(t.cor, Tocha.FORCA, Tocha.ALCANCE)
+			l.position = t.position + t.luz.position
+			_pintadas.append(l)
+		for n in _pintadas:
+			_imagem.add_child(n)
+	# A penumbra da sala escurece o chão de novo: isto desfaz.
+	for s in _pedacos:
+		s.self_modulate = Color(1.0 / ambiente.r, 1.0 / ambiente.g, 1.0 / ambiente.b) if quer else Color.WHITE
+	_imagem.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _com_relevo(arte: StringName, nome: String) -> CanvasTexture:

@@ -91,6 +91,7 @@ func _ready() -> void:
 	await _teste("crachá: valores guardados mudam na hora", _valores_na_hora)
 	await _teste("mesma semente, mesmas portas e turmas", _mesma_semente)
 	await _teste("parado não se redesenha, e mudou aparece", _redesenho)
+	await _teste("tochas pintadas: ligam, desligam e respeitam o apagão", _tochas_pintadas)
 	await _teste("atualização: versões, ficha e motor", _atualiza_ficha)
 	await _teste("atualização: baixa, confere e troca o apontador", _atualiza_troca)
 	await _teste("atualização: falha não mexe no que está instalado", _atualiza_falha)
@@ -1628,6 +1629,26 @@ func _redesenho() -> bool:
 	if not pararam:
 		print("  pararam ", conta)
 	return parados and mudaram and pararam
+
+
+func _tochas_pintadas() -> bool:
+	var era := Plataforma.switch
+	Plataforma.switch = true
+	Plataforma.tochas_pintadas = true
+	_sala.novo_turno()
+	var tocha: Tocha = get_tree().get_nodes_in_group(&"tochas")[0]
+	var ligou := tocha.luz.range_item_cull_mask == 2
+	Turno.sala.risco = "apagao"
+	_sala.call("_mudar", Sala.Estado.EXPLORAR)
+	var apagou := tocha.luz.range_item_cull_mask == 3 and not tocha.visible
+	Turno.sala.risco = ""
+	_sala.call("_mudar", Sala.Estado.EXPLORAR)
+	var voltou := tocha.luz.range_item_cull_mask == 2 and tocha.visible
+	Plataforma.tochas_pintadas = false
+	_sala.reacender()
+	var desligou := tocha.luz.range_item_cull_mask == 3
+	Plataforma.switch = era
+	return ligou and apagou and voltou and desligou
 
 
 # --- atualização: uma pasta de mentira no lugar do cartão, sem internet
