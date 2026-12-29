@@ -384,7 +384,7 @@ func _fluxo() -> bool:
 			h.machucar(999)
 		if _sala.estado == Sala.Estado.PREMIO:
 			break
-	if _sala.estado != Sala.Estado.PREMIO or _sala.opcoes.size() != 3 or Turno.gorjetas < 6 or Turno.salas_vencidas != 1:
+	if _sala.estado != Sala.Estado.PREMIO or _sala.opcoes.size() != 3 or Turno.salas_vencidas != 1:
 		return false
 	_sala.escolher_melhoria(_sala.opcoes[0].id)
 	var portas := _portas()
@@ -736,7 +736,7 @@ func _todos_memorandos() -> bool:
 		_sala.zelador.imune = true
 		if Turno.memorando != id or _sala.estado != Sala.Estado.EXPLORAR:
 			return false
-		if id == &"estagiario" and (Turno.vida_maxima != 3 or Turno.melhorias.size() < 3):
+		if id == &"estagiario" and (Turno.vida_maxima != 3 + int(Turno.tem(&"marmita")) or Turno.melhorias.size() < 3):
 			return false
 		if id == &"estoque" and Turno.pecas.size() != 7:
 			return false

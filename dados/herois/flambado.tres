@@ -23,7 +23,7 @@ numeros = {
 "rolo_aviso": 1.05,
 "rolo_largura": 104.0,
 "facas_preparo": 0.55,
-"facas_rapidez": 285.0,
+"facas_rapidez": 265.0,
 "facas_quantas": 11,
 "sopa_aviso": 1.0,
 "sopa_raio": 64.0,

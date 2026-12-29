@@ -9,7 +9,7 @@ Roguelite de ação para PC, visto de cima. O Senhor das Trevas saiu de férias 
 
 Um andar tem 7 salas (`roteiro` em `run.tres`): luta, escolha, escolha, luta, escolha, copa ou enfermaria, chefe. Andares: Masmorra (Brunilda), Cozinha (Chef Flambado), Arquivo Morto (Dona Norma) e Salão do Trono (Sir Galante).
 
-Entre os turnos fica o **quartinho do Zé**: vales compram móveis, feitos liberam martelos, melhorias e memorandos, e a placa liga a periculosidade. Do segundo turno em diante, bater o ponto oferece 3 memorandos.
+Entre os turnos fica o **quartinho do Zé**: vales compram móveis, feitos liberam armas, melhorias e memorandos, e a placa liga a periculosidade. Do segundo turno em diante, bater o ponto oferece 3 memorandos.
 
 ## Pilares (na dúvida, eles decidem)
 1. **O martelo é a estrela.** Arremessar e chamar de volta tem que ser gostoso sem nada em volta.
@@ -67,7 +67,7 @@ Desenho animado de contorno grosso numa masmorra escura, iluminada por tochas.
 | --- | --- |
 | `dados/` | Números e textos. `run.tres`: roteiro do andar e preços; `andares/`; `plantas/` (geradas); `temas/`: turmas; `condicoes/`: riscos; `bonus/`: prêmios; `martelos/`: todas as armas; `ocorrencias/`; `maquina/` |
 | `jogo/nucleo/` | `Efeitos` (faíscas, tremor, congelamento), `Som`, `Musica`, `Opcoes`, `Traco` (desenho), `Boneco` (animação), `Entrada` (teclado ou controle, vibração) |
-| `jogo/turno/` | `Turno`: estado da run, melhorias, sorteio do mural, gorjetas e jogo salvo. `Perfil`: o que fica entre os turnos |
+| `jogo/turno/` | `Turno`: estado da run, melhorias, sorteio das portas, gorjetas e jogo salvo. `Perfil`: o que fica entre os turnos |
 | `jogo/zelador/` | Jogador |
 | `jogo/armas/` | `arma.gd` é a base; `Martelo`, `Rodo`, `Pregadora` (e `Prego`), `Desentupidor` |
 | `jogo/mapa/` | `Mapa` lê a planta, ergue paredes e responde por onde se anda (`rumo`, `visao`, `prender`); `MapaDesenho` pinta; `Saida`, `Premio`, `Chegada`, `Movel`, `Perigo` |
@@ -104,7 +104,9 @@ Desenho animado de contorno grosso numa masmorra escura, iluminada por tochas.
 - **Turma, risco ou ocorrência:** crie o arquivo na pasta de `dados/`. Risco novo age com `Turno.regra(&"id", padrao)`.
 
 ## Dificuldade medida
-MEDIDA
+Robô novo (mira, desvia de avisos e se distrai como gente), em 28/12/2026, sem móveis, 5 rondas por arma, habilidade 0.6: martelo venceu 3 de 5, rodo 3 de 5, desentupidor 4 de 5, pregadora 5 de 5 (depois disso ela perdeu um pouco de força). Habilidade 0.3 com o martelo: 0 de 4. Uma ronda tem de 6 a 15 minutos só de luta. Quase toda queda é para chefe, que é o pretendido: eles acertam o robô de 2 a 5 vezes por luta.
+
+São amostras pequenas: servem para comparar antes e depois, não como verdade. Os números da etapa 5 para trás vêm de outro robô e não se comparam.
 
 ## Etapas
 - [x] **1. Base:** zelador, martelo e guerreiro. Aprovada em 28/12/2026.
