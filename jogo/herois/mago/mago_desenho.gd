@@ -15,7 +15,7 @@ func _arma(tronco: Transform2D, mira: float) -> void:
 	if truque:
 		var ponta := tronco * (boneco.d.ombro + Vector2.from_angle(giro) * 15.0 + Vector2.from_angle(-1.25) * 38.0)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
-		draw_texture_rect(Traco.mancha(), Rect2(ponta - Vector2(26, 26), Vector2(52, 52)), false, Color(MAGIA, 0.6 + 0.3 * sin(tempo * 20.0)))
+		Formas.brilho(self, Rect2(ponta - Vector2(26, 26), Vector2(52, 52)), Color(MAGIA, 0.6 + 0.3 * sin(tempo * 20.0)))
 
 
 func _aviso(c: CanvasItem) -> void:
@@ -26,5 +26,5 @@ func _aviso(c: CanvasItem) -> void:
 	for p: Variant in m.par:
 		if is_instance_valid(p):
 			var ate: Vector2 = (p as Peca).global_position - m.global_position
-			c.draw_line(Vector2(0, -10), ate, Color(MAGIA, 0.55), 4, true)
+			Formas.risco(c, Vector2(0, -10), ate, 4, Color(MAGIA, 0.55))
 			c.draw_arc(ate, 44, -PI / 2, -PI / 2 + TAU * k, 40, MAGIA, 6, true)

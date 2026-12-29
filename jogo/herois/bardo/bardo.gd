@@ -20,7 +20,7 @@ func _agir(dt: float) -> void:
 	var ate := alvo.global_position - global_position
 	frente = ate.angle()
 	var plateia := 0
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if h != self and not h.dados.chefe and global_position.distance_to(h.global_position) < d.alcance_musica:
 			plateia += 1
 			if calado <= 0.0:

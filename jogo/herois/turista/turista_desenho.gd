@@ -14,4 +14,4 @@ func _posar() -> void:
 
 func _aviso(c: CanvasItem) -> void:
 	if (h as Turista).preparando > 0.0:
-		c.draw_arc(Vector2.ZERO, h.dados.golpe_alcance, 0, TAU, 28, Color(Traco.VERMELHO, 0.55), 4, true)
+		Formas.anel(c, Vector2.ZERO, h.dados.golpe_alcance, 4, Color(Traco.VERMELHO, 0.55))

@@ -127,25 +127,21 @@ func _acertou_algo() -> bool:
 
 func _draw() -> void:
 	if tipo == Tipo.FLECHA:
-		Traco.caixa(self, Rect2(-20, -2.5, 32, 5), 1, Color("c99a5b"), 2)
-		Traco.poligono(self, [Vector2(10, -7), Vector2(23, 0), Vector2(10, 7)], Traco.LARANJA if rebatido else Color("e6ecf2"), 3)
+		draw_texture_rect_region(Formas.folha(), Rect2(-26, -14, 56, 28), FormasMapa.FLECHA[int(rebatido)])
 	elif tipo == Tipo.MULTA:
-		Traco.caixa(self, Rect2(-11, -8, 22, 16), 2, Traco.LARANJA if rebatido else Traco.PLACA, 3)
-		draw_line(Vector2(-6, -3), Vector2(6, -3), Traco.VERMELHO, 2.5)
-		draw_line(Vector2(-6, 2), Vector2(3, 2), Color(Traco.TINTA, 0.6), 2)
+		draw_texture_rect_region(Formas.folha(), Rect2(-18, -14, 36, 28), FormasMapa.MULTA[int(rebatido)])
+	elif tipo == Tipo.FACA:
+		draw_texture_rect_region(Formas.folha(), Rect2(-22, -12, 52, 24), FormasMapa.FACA[int(rebatido)])
 	elif tipo == Tipo.MACHADO:
-		draw_texture_rect(Traco.mancha(), Rect2(-52, -52, 104, 104), false, Color(1, 0.3, 0.3, 0.35))
+		Formas.brilho(self, Rect2(-52, -52, 104, 104), Color(1, 0.3, 0.3, 0.35))
 		ObjetoDesenho.atlas().parte(self, &"machado", Transform2D.IDENTITY)
 	elif tipo == Tipo.PANELA:
-		draw_texture_rect(Traco.mancha(), Rect2(-40, -40, 80, 80), false, Color(1, 0.4, 0.2, 0.35))
+		Formas.brilho(self, Rect2(-40, -40, 80, 80), Color(1, 0.4, 0.2, 0.35))
 		ObjetoDesenho.atlas().parte(self, &"panela", Transform2D.IDENTITY)
-	elif tipo == Tipo.FACA:
-		Traco.poligono(self, [Vector2(-3, -5), Vector2(22, -2), Vector2(18, 4), Vector2(-3, 5)], Traco.LARANJA if rebatido else Color("e6ecf2"), 3)
-		Traco.caixa(self, Rect2(-15, -4, 13, 8), 2, Color("8a3b4a"), 3)
 	else:
-		draw_texture_rect(Traco.mancha(), Rect2(-34, -34, 68, 68), false, Color(1, 0.95, 0.6, 0.5))
+		Formas.brilho(self, Rect2(-34, -34, 68, 68), Color(1, 0.95, 0.6, 0.5))
 		Traco.bola(self, Vector2.ZERO, 12, Traco.LARANJA if rebatido else Color("fff3a8"), 3)
-		draw_circle(Vector2.ZERO, 6, Color.WHITE)
+		Formas.disco(self, Vector2.ZERO, 6, Color.WHITE)
 
 
 func _process(_dt: float) -> void:

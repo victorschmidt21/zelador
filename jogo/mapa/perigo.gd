@@ -92,7 +92,7 @@ func _ferir() -> void:
 	if dentro(z.global_position):
 		z.apanhar(global_position + Vector2(0.1, 0) if forma != Forma.FAIXA else z.global_position + Vector2.from_angle(rotation + PI / 2), 300.0)
 	if dano_herois > 0.0 and _t < aviso + 0.05:
-		for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+		for h: Heroi in Heroi.todos:
 			if dentro(h.global_position):
 				h.machucar(dano_herois, global_position.direction_to(h.global_position) * 300.0, true)
 
@@ -109,6 +109,9 @@ func _contorno() -> PackedVector2Array:
 
 
 func _draw() -> void:
+	if forma in [Forma.CIRCULO, Forma.ANEL] and raio < 170.0:
+		_circulo()
+		return
 	var pts := _contorno()
 	if _caiu:
 		var some := clampf((aviso + maxf(dura, 0.16) - _t) / 0.16, 0.0, 1.0)
@@ -116,7 +119,7 @@ func _draw() -> void:
 			draw_colored_polygon(pts, Color(cor, 0.5 * some))
 			for i in 5:
 				var k := fposmod(_t * 0.9 + i * 0.21, 1.0)
-				draw_circle(Vector2.from_angle(i * 2.4) * raio * 0.6, 7.0 * sin(k * PI), Color(cor.lightened(0.4), 0.8 * some))
+				Formas.disco(self, Vector2.from_angle(i * 2.4) * raio * 0.6, 7.0 * sin(k * PI), Color(cor.lightened(0.4), 0.8 * some))
 			var borda := pts.duplicate()
 			borda.append(pts[0])
 			draw_polyline(borda, Color(cor.darkened(0.3), some), 4, true)
@@ -132,3 +135,22 @@ func _draw() -> void:
 	var fechado := pts.duplicate()
 	fechado.append(pts[0])
 	draw_polyline(fechado, Color(cor, 0.95), 4, true)
+
+
+## O perigo redondo é o mais comum: sai inteiro das formas prontas.
+func _circulo() -> void:
+	if not _caiu:
+		var k := clampf(_t / aviso, 0.0, 1.0)
+		Formas.disco(self, Vector2.ZERO, raio, Color(cor, 0.16 + 0.08 * k))
+		Formas.disco(self, Vector2.ZERO, raio * k, Color(cor, 0.24))
+		Formas.anel(self, Vector2.ZERO, raio, 4, Color(cor, 0.95))
+		return
+	var some := clampf((aviso + maxf(dura, 0.16) - _t) / 0.16, 0.0, 1.0)
+	if dura > 0.0:
+		Formas.disco(self, Vector2.ZERO, raio, Color(cor, 0.5 * some))
+		for i in 5:
+			var k := fposmod(_t * 0.9 + i * 0.21, 1.0)
+			Formas.disco(self, Vector2.from_angle(i * 2.4) * raio * 0.6, 7.0 * sin(k * PI), Color(cor.lightened(0.4), 0.8 * some))
+		Formas.anel(self, Vector2.ZERO, raio, 4, Color(cor.darkened(0.3), some))
+	elif Opcoes.claroes:
+		Formas.disco(self, Vector2.ZERO, raio, Color(1, 0.9, 0.8, 0.7 * some))

@@ -78,6 +78,11 @@ func montar(semente: int) -> void:
 	# Manchas e capacho cruzam a emenda dos pedaços: cada um é um nó.
 	for m: Array in _onde_marcas:
 		_pousar(_marcas[m[0]], m[1], Vector2(120, 120) * m[3], m[2])
+	var chamas := Chamas.new()
+	for f in get_children():
+		if f is Tocha:
+			chamas.tochas.append(f)
+	add_child(chamas)
 	_pousar(_capacho, mapa.entrada + Vector2(0, 10), Vector2(152, 52), 0.0)
 
 

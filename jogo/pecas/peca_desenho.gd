@@ -7,6 +7,9 @@ const AMBAR := Color("ffb14a")
 static var _d: DadosBoneco = null
 
 var _luz: Luz = null
+## Falta redesenhar: mudou, ou estava se mexendo no quadro passado.
+var _deve := true
+var _antes := -1
 
 @onready var p: Peca = get_parent()
 
@@ -27,8 +30,22 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
-	if Plataforma.vale_desenhar(global_position):
+	var mexe := se_mexe()
+	var agora := _estado()
+	_deve = _deve or mexe or agora != _antes
+	_antes = agora
+	if _deve and Plataforma.vale_desenhar(global_position):
+		_deve = mexe
 		queue_redraw()
+
+
+## Pilar, estátua, mola, ralo e sino parados ficam como estão.
+func se_mexe() -> bool:
+	return p.balanco > 0.0 or (p.recarregando > 0.0 and p.dados.recarga > 0.0) or p.tipo == &"caldeirao" or p.tipo == &"portal" or p.reformada() or (p is Ralo and (p as Ralo).sugando > 0.0)
+
+
+func _estado() -> int:
+	return int(p.desarmada) + 2 * int(p is Estatua and (p as Estatua).tombada)
 
 
 func _draw() -> void:
@@ -41,7 +58,7 @@ func _draw() -> void:
 		Traco.sombra(self, Vector2(0, 18), p.dados.raio + 7)
 	if p.reformada():
 		# Peça reformada: friso dourado no chão e um brilho que passa.
-		draw_polyline(Traco.elipse(Vector2(0, 14), p.dados.raio + 14, (p.dados.raio + 14) * 0.55), Traco.AMARELO, 4, true)
+		Formas.anel(self, Vector2(0, 14), p.dados.raio + 14, 4, Traco.AMARELO, 0.55)
 		var giro := tempo * 1.4
 		Traco.bola(self, Vector2(cos(giro) * (p.dados.raio + 14), 14 + sin(giro) * (p.dados.raio + 14) * 0.55), 4, Traco.PLACA, 2)
 	match p.tipo:
@@ -57,7 +74,7 @@ func _draw() -> void:
 		_fita()
 	elif p.recarregando > 0.0 and p.dados.recarga > 0.0:
 		var k := clampf(1.0 - p.recarregando / p.dados.recarga, 0.0, 1.0)
-		draw_arc(Vector2(0, 34), 9, 0, TAU, 24, Color(Traco.TINTA, 0.8), 8, true)
+		Formas.disco(self, Vector2(0, 34), 13, Color(Traco.TINTA, 0.8))
 		draw_arc(Vector2(0, 34), 9, -PI / 2, -PI / 2 + TAU * k, 24, Traco.PLACA, 4, true)
 
 
@@ -80,7 +97,7 @@ func _caldeirao(base: Transform2D, tempo: float) -> void:
 		_d.parte(self, &"caldo", t * _d.junta(&"caldo", 0.0, Vector2(0, sin(tempo * 5.0) * 0.5)))
 		for i in 2:
 			var k := fposmod(tempo * 0.7 + i * 0.5, 1.0)
-			draw_circle(Vector2(-6 + i * 13, -26 - k * 16), 2.6 * (1.0 - k), Color(1.0, 0.75, 0.3, 1.0 - k))
+			Formas.disco(self, Vector2(-6 + i * 13, -26 - k * 16), 2.6 * (1.0 - k), Color(1.0, 0.75, 0.3, 1.0 - k))
 
 
 func _sino(base: Transform2D, tempo: float) -> void:

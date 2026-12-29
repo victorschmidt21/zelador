@@ -28,7 +28,7 @@ func _physics_process(dt: float) -> void:
 	_vida -= dt
 	position += velocidade * dt
 	rotation += dt * 24.0
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if h not in _atingidos and global_position.distance_to(h.global_position) < h.raio + 15.0:
 			_atingidos.append(h)
 			h.machucar(dano, velocidade * 0.25)

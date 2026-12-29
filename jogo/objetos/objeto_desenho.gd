@@ -5,6 +5,9 @@ extends Node2D
 static var _d: DadosBoneco
 
 var _alto := Node2D.new()
+## Falta redesenhar: mudou, ou estava se mexendo no quadro passado.
+var _deve := true
+var _antes := 0
 
 @onready var o: Objeto = get_parent()
 
@@ -31,9 +34,36 @@ func _ready() -> void:
 		material = null
 
 
+## Caixote, coluna e estante parados não se redesenham: só quando balançam ou
+## mudam de estado, e mais uma vez no fim, para pousar no lugar certo.
 func _process(_dt: float) -> void:
-	queue_redraw()
-	_alto.queue_redraw()
+	var mexe := se_mexe()
+	var agora := _estado()
+	_deve = _deve or mexe or agora != _antes
+	_antes = agora
+	if _deve and Plataforma.vale_desenhar(global_position):
+		_deve = mexe
+		queue_redraw()
+		if o is Lustre:
+			_alto.queue_redraw()
+
+
+func se_mexe() -> bool:
+	if o.balanco > 0.0 or o is Lustre:
+		return true
+	if o is Espinho:
+		return (o as Espinho).fase() == 1
+	if o is Chapa:
+		return (o as Chapa).calor() > 0.0
+	return o is Barril and (o as Barril).aceso >= 0.0
+
+
+func _estado() -> int:
+	if o is Espinho:
+		return (o as Espinho).fase()
+	if o is Estante:
+		return int((o as Estante).tombada)
+	return 0
 
 
 func _draw() -> void:
@@ -58,7 +88,7 @@ func _draw() -> void:
 			draw_set_transform_matrix(Transform2D.IDENTITY)
 			for i in 3:
 				var k := fposmod(o.tempo * 0.7 + i * 0.33, 1.0)
-				draw_line(Vector2(-22 + i * 22, 10 - k * 40), Vector2(-20 + i * 22 + sin(k * 9.0) * 5.0, -2 - k * 40), Color(1, 0.8, 0.6, 0.45 * q * (1.0 - k)), 5, true)
+				Formas.risco(self, Vector2(-22 + i * 22, 10 - k * 40), Vector2(-20 + i * 22 + sin(k * 9.0) * 5.0, -2 - k * 40), 5, Color(1, 0.8, 0.6, 0.45 * q * (1.0 - k)))
 	elif o is Estante and (o as Estante).tombada:
 		var e := o as Estante
 		var t := Transform2D(e.queda, Vector2.ZERO)
@@ -73,8 +103,8 @@ func _draw() -> void:
 		a.parte(self, &"barril", base.scaled_local(Vector2(susto, susto)), Color(1.9, 1.3, 1.1) if br.aceso >= 0.0 and int(o.tempo * 16.0) % 2 else Color.WHITE)
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 		if br.aceso >= 0.0:
-			draw_arc(Vector2.ZERO, Barril.RAIO, 0, TAU, 48, Color(Traco.VERMELHO, 0.8), 4, true)
-			Tocha.chama(self, Vector2(6, -34), 16, 6, o.tempo)
+			Formas.anel(self, Vector2.ZERO, Barril.RAIO, 4, Color(Traco.VERMELHO, 0.8))
+			Formas.chama(self, Vector2(6, -34), o.tempo, 0.54)
 	else:
 		Traco.sombra(self, Vector2(0, 20), o.raio + 8.0)
 		if a.tem(o.tipo):
@@ -87,8 +117,8 @@ func _lustre() -> void:
 	var p := l.alvo
 	var pronto := l.espera <= 0.0
 	# Sombra e círculo no chão mostram onde ele cai.
-	_alto.draw_texture_rect(Traco.mancha(), Rect2(p - Vector2(100, 50), Vector2(200, 100)), false, Color(0.05, 0.02, 0.09, 0.55))
-	_alto.draw_arc(p, Lustre.RAIO, 0, TAU, 48, Color(Traco.AMARELO, 0.4 if pronto else 0.12), 3, true)
+	Formas.brilho(_alto, Rect2(p - Vector2(100, 50), Vector2(200, 100)), Color(0.05, 0.02, 0.09, 0.55))
+	Formas.anel(_alto, p, Lustre.RAIO, 3, Color(Traco.AMARELO, 0.4 if pronto else 0.12))
 	var alto := (1.0 - l.descida) * 250.0
 	var transparencia := 0.5 if l.descida < 0.2 else 1.0
 	var c := p + Vector2(sin(o.tempo * 1.3) * 5.0 * (1.0 - l.descida), -alto)

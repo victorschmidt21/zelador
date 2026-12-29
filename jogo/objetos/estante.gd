@@ -31,7 +31,7 @@ func golpe(direcao: Vector2) -> void:
 	for i in range(1, 5):
 		Efeitos.fumaca(global_position + d * i * 40.0, 4, Color("e9dcc0"), 32.0)
 		Efeitos.faiscas(global_position + d * i * 40.0, 5, Color("f3ead4"))
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		var ate := h.global_position - global_position
 		if ate.dot(d) > -20.0 and ate.dot(d) < COMPRIMENTO and absf(ate.cross(d)) < LARGURA + h.raio * 0.4:
 			h.machucar(DANO, d * 180.0, true)

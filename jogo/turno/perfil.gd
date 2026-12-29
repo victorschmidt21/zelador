@@ -168,7 +168,7 @@ func conferir() -> void:
 			vales += f.vales
 			Turno.feitos_novos.append(String(f.id))
 			conquistou.emit(f)
-			salvar()
+			salvar_logo()
 
 
 # --- fim do turno e compras
@@ -243,8 +243,9 @@ func gravar_pendente() -> void:
 
 
 func _process(dt: float) -> void:
-	_grava_em -= dt
-	if _grava_em <= 0.0:
+	_grava_em = maxf(0.001, _grava_em - dt)
+	# Feito conquistado no meio da luta espera ela acabar: gravar trava a tela.
+	if _grava_em <= 0.001 and not (Sala.atual and Sala.atual.estado == Sala.Estado.LUTA and not get_tree().paused):
 		salvar()
 
 

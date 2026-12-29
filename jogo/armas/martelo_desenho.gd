@@ -22,7 +22,7 @@ func _process(_dt: float) -> void:
 
 func _draw() -> void:
 	Traco.sombra(self, Vector2(0, 14), 18)
-	draw_texture_rect(Traco.mancha(), Rect2(-44, -44, 88, 88), false, Color(1.0, 0.6, 0.2, 0.35))
+	Formas.brilho(self, Rect2(-44, -44, 88, 88), Color(1.0, 0.6, 0.2, 0.35))
 	if m.estado == Martelo.Estado.CHAO:
-		draw_arc(Vector2(0, 4), 30 + sin(Time.get_ticks_msec() * 0.006) * 4, 0, TAU, 32, Traco.AMARELO, 3, true)
+		Formas.anel(self, Vector2(0, 4), 30 + sin(Time.get_ticks_msec() * 0.006) * 4, 3, Traco.AMARELO)
 	Traco.martelo(self, Transform2D(m.giro, Vector2.ONE * m.raio() / m.dados.raio, 0.0, Vector2.ZERO), Color.WHITE, m.dados.arte)

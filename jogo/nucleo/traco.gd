@@ -55,13 +55,13 @@ static func escuro(cor: Color, k := 0.32) -> Color:
 
 static func bola(c: CanvasItem, p: Vector2, r: float, cor: Color, linha := 4.0) -> void:
 	if r < 5.0 or cor.a < 1.0:
-		c.draw_circle(p, r, cor, true, -1.0, true)
+		Formas.disco(c, p, r, cor)
 	else:
-		c.draw_circle(p, r, escuro(cor), true, -1.0, true)
-		c.draw_circle(p - Vector2(r, r) * 0.1, r * 0.87, cor, true, -1.0, true)
-		c.draw_circle(p + Vector2(-0.36, -0.42) * r, r * 0.17, Color(1, 1, 1, 0.3), true, -1.0, true)
+		Formas.disco(c, p, r, escuro(cor))
+		Formas.disco(c, p - Vector2(r, r) * 0.1, r * 0.87, cor)
+		Formas.disco(c, p + Vector2(-0.36, -0.42) * r, r * 0.17, Color(1, 1, 1, 0.3))
 	if linha > 0.0:
-		c.draw_circle(p, r, TINTA, false, linha, true)
+		Formas.anel(c, p, r, linha, TINTA)
 
 
 static func caixa(c: CanvasItem, r: Rect2, raio: int, cor: Color, linha := 4) -> void:
@@ -119,7 +119,7 @@ static func elipse(centro: Vector2, rx: float, ry: float, de := 0.0, ate := TAU,
 
 ## Sombra macia no chão.
 static func sombra(c: CanvasItem, p: Vector2, r: float) -> void:
-	c.draw_texture_rect(mancha(), Rect2(p - Vector2(r * 1.9, r * 0.8), Vector2(r * 3.8, r * 1.6)), false, Color(0.05, 0.02, 0.09, 0.95))
+	Formas.brilho(c, Rect2(p - Vector2(r * 1.9, r * 0.8), Vector2(r * 3.8, r * 1.6)), Color(0.05, 0.02, 0.09, 0.95))
 
 
 ## Martelo pintado, com o centro da cabeça em (0, -10), apontando para cima.

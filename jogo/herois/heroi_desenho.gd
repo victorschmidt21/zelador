@@ -106,21 +106,21 @@ func _draw() -> void:
 			Traco.bola(self, Vector2(cos(a) * 22 * e, 2 - topo + sin(a) * 6), 4, Traco.AMARELO, 2)
 	if h.bolha:
 		var r := 45.0 * e + sin(tempo * 4) * 1.5
-		draw_circle(Vector2(0, -16 * e), r, Color(0.75, 0.93, 1.0, 0.22))
-		draw_arc(Vector2(0, -16 * e), r, 0, TAU, 40, Color("d8f3ff"), 3, true)
+		Formas.disco(self, Vector2(0, -16 * e), r, Color(0.75, 0.93, 1.0, 0.22))
+		Formas.anel(self, Vector2(0, -16 * e), r, 3, Color("d8f3ff"))
 		draw_arc(Vector2(0, -16 * e), r * 0.76, PI * 1.05, PI * 1.4, 10, Color(1, 1, 1, 0.8), 4, true)
 	if h.animado():
 		for i in 2:
 			var k := fposmod(tempo * 1.6 + i * 0.5, 1.0)
-			draw_line(Vector2(-14 + i * 28, 14 - k * 22), Vector2(-14 + i * 28, 4 - k * 22), Color(0.55, 1.0, 0.8, 1.0 - k), 3)
+			Formas.retangulo(self, Rect2(-15.5 + i * 28, 4 - k * 22, 3, 10), Color(0.55, 1.0, 0.8, 1.0 - k))
 	for i in mini(h.pregos, h.pregos_em.size()):
 		var a: float = h.pregos_em[i]
 		var de := Vector2(cos(a), sin(a) * 0.8) * -h.raio * 0.75 + Vector2(0, -8 * e)
 		var fora := de - Vector2.from_angle(a) * 13.0
-		draw_line(de, fora, Traco.TINTA, 6, true)
-		draw_line(de, fora, Color("dfe7f0"), 2.6, true)
-		draw_circle(fora, 4.0, Traco.TINTA, true, -1, true)
-		draw_circle(fora, 2.4, Color("dfe7f0"), true, -1, true)
+		Formas.risco(self, de, fora, 6, Traco.TINTA)
+		Formas.risco(self, de, fora, 2.6, Color("dfe7f0"))
+		Formas.disco(self, fora, 4.0, Traco.TINTA)
+		Formas.disco(self, fora, 2.4, Color("dfe7f0"))
 	if h.rachado():
 		# Rachadura: riscos escuros no corpo.
 		for r: Array in [[Vector2(-9, -20), Vector2(-3, -11), Vector2(-7, -3), Vector2(1, 6)], [Vector2(-3, -11), Vector2(7, -14)]]:
@@ -133,19 +133,19 @@ func _draw() -> void:
 		for i in 3:
 			var k := fposmod(tempo * 0.9 + i * 0.33, 1.0)
 			var b := Vector2(-14 + i * 14, 8 - k * 34) * e
-			draw_circle(b, 5.0 * (1.0 - k * 0.4), Color(0.85, 0.97, 1.0, 0.6 * (1.0 - k)))
-			draw_arc(b, 5.0 * (1.0 - k * 0.4), 0, TAU, 14, Color(1, 1, 1, 0.9 * (1.0 - k)), 1.5, true)
+			Formas.disco(self, b, 5.0 * (1.0 - k * 0.4), Color(0.85, 0.97, 1.0, 0.6 * (1.0 - k)))
+			Formas.anel(self, b, 5.0 * (1.0 - k * 0.4), 1.5, Color(1, 1, 1, 0.9 * (1.0 - k)))
 	if h.em_chamas():
 		for i in 4:
 			var k := fposmod(tempo * 1.7 + i * 0.25, 1.0)
 			var b := Vector2(-15 + i * 10 + sin(tempo * 9 + i) * 3, 12 - k * 40) * e
-			draw_circle(b, 7.0 * (1.0 - k) * e, Color(1.0, 0.45 + 0.35 * k, 0.12, 0.85 * (1.0 - k)))
+			Formas.disco(self, b, 7.0 * (1.0 - k) * e, Color(1.0, 0.45 + 0.35 * k, 0.12, 0.85 * (1.0 - k)))
 	if h.vip:
 		var y := 4.0 - topo
 		Traco.poligono(self, [Vector2(-13, y), Vector2(-15, y - 16), Vector2(-6, y - 8), Vector2(0, y - 20), Vector2(6, y - 8), Vector2(15, y - 16), Vector2(13, y)], Traco.AMARELO, 3)
 	if not h.dados.chefe and (h.vida < h.vida_maxima or h.rancoroso):
-		draw_rect(Rect2(-20, -topo - 8, 40, 8), Traco.TINTA)
-		draw_rect(Rect2(-18, -topo - 6, 36 * clampf(h.vida / h.vida_maxima, 0, 1), 4), Traco.VERMELHO if h.rancoroso else Color("8dff9d"))
+		Formas.retangulo(self, Rect2(-20, -topo - 8, 40, 8), Traco.TINTA)
+		Formas.retangulo(self, Rect2(-18, -topo - 6, 36 * clampf(h.vida / h.vida_maxima, 0, 1), 4), Traco.VERMELHO if h.rancoroso else Color("8dff9d"))
 	if h.rancoroso:
 		var f := ThemeDB.fallback_font if Sala.atual == null else Sala.atual.fonte_corpo
 		draw_string_outline(f, Vector2(-100, -topo - 14), h.nome + " voltou", HORIZONTAL_ALIGNMENT_CENTER, 200, 15, 6, Traco.TINTA)

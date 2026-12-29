@@ -54,7 +54,7 @@ static func _corrente_de_raios(h: Heroi, n: int, dano: float) -> void:
 
 static func _perto_fora(arvore: SceneTree, p: Vector2, alcance: float, fora: Array[Heroi]) -> Heroi:
 	var melhor: Heroi = null
-	for o: Heroi in arvore.get_nodes_in_group(&"herois"):
+	for o: Heroi in Heroi.todos:
 		var d := p.distance_to(o.global_position)
 		if o not in fora and d < alcance:
 			alcance = d
@@ -64,7 +64,7 @@ static func _perto_fora(arvore: SceneTree, p: Vector2, alcance: float, fora: Arr
 
 static func perto(arvore: SceneTree, p: Vector2, alcance: float) -> Array[Heroi]:
 	var lista: Array[Heroi] = []
-	for h: Heroi in arvore.get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if h.global_position.distance_to(p) < alcance + h.raio:
 			lista.append(h)
 	return lista

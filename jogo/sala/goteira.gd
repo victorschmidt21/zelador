@@ -46,7 +46,7 @@ func _cair(p: Vector2) -> void:
 	Efeitos.clarao(p, 70.0, Color("cfe9ff"))
 	Efeitos.impacto(0.03, 9)
 	Som.tocar(&"raio")
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if h.position.distance_to(p) < RAIO + h.raio * 0.5:
 			h.atordoar(0.8)
 			h.machucar(Turno.memo(&"goteira", 0.0), Vector2.ZERO, true)
@@ -61,6 +61,6 @@ func _cair(p: Vector2) -> void:
 func _draw() -> void:
 	for m in _marcas:
 		var k := 1.0 - float(m.t) / AVISO
-		draw_circle(m.p, RAIO, Color(0.55, 0.85, 1.0, 0.16))
-		draw_circle(m.p, RAIO * k, Color(0.55, 0.85, 1.0, 0.22))
-		draw_arc(m.p, RAIO, 0, TAU, 40, Color("9fdcff"), 4, true)
+		Formas.disco(self, m.p, RAIO, Color(0.55, 0.85, 1.0, 0.16))
+		Formas.disco(self, m.p, RAIO * k, Color(0.55, 0.85, 1.0, 0.22))
+		Formas.anel(self, m.p, RAIO, 4, Color("9fdcff"))

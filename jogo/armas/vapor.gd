@@ -31,9 +31,9 @@ func _physics_process(dt: float) -> void:
 
 func _draw() -> void:
 	var some := clampf((dados.vapor_tempo - _t) * 1.6, 0.0, 1.0) * clampf(_t * 6.0, 0.0, 1.0)
-	draw_arc(Vector2.ZERO, dados.vapor_raio, 0, TAU, 48, Color(1, 1, 1, 0.35 * some), 3, true)
+	Formas.anel(self, Vector2.ZERO, dados.vapor_raio, 3, Color(1, 1, 1, 0.35 * some))
 	for i in 9:
 		var a := TAU * i / 9.0 + _t * (0.5 if i % 2 else -0.4)
 		var r := dados.vapor_raio * (0.25 + 0.5 * absf(sin(i * 1.9)))
 		var s := 86.0 + 14.0 * sin(_t * 3.0 + i)
-		draw_texture_rect(Traco.mancha(), Rect2(Vector2.from_angle(a) * r - Vector2(s, s), Vector2(s, s) * 2.0), false, Color(0.93, 0.96, 1.0, 0.2 * some))
+		Formas.brilho(self, Rect2(Vector2.from_angle(a) * r - Vector2(s, s), Vector2(s, s) * 2.0), Color(0.93, 0.96, 1.0, 0.2 * some))

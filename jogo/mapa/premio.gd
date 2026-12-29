@@ -30,10 +30,10 @@ func _draw() -> void:
 	var y := -20.0 + sin(_t * 3.0) * 6.0
 	var e := ease(clampf(_t / 0.35, 0.0, 1.0), 0.3)
 	Traco.sombra(self, Vector2(0, 20), 26)
-	draw_texture_rect(Traco.mancha(), Rect2(-80, y - 80, 160, 160), false, Color(1, 0.85, 0.4, 0.4))
+	Formas.brilho(self, Rect2(-80, y - 80, 160, 160), Color(1, 0.85, 0.4, 0.4))
 	for i in 6:
 		var a := _t * 0.8 + i * TAU / 6.0
-		draw_line(Vector2(0, y) + Vector2.from_angle(a) * 36, Vector2(0, y) + Vector2.from_angle(a) * 48, Color(1, 0.88, 0.5, 0.8), 4, true)
-	draw_circle(Vector2(0, y), 33 * e, Traco.TINTA, true, -1, true)
-	draw_circle(Vector2(0, y), 29 * e, Color("fff4da"), true, -1, true)
+		Formas.risco(self, Vector2(0, y) + Vector2.from_angle(a) * 36, Vector2(0, y) + Vector2.from_angle(a) * 48, 4, Color(1, 0.88, 0.5, 0.8))
+	Formas.disco(self, Vector2(0, y), 33 * e, Traco.TINTA)
+	Formas.disco(self, Vector2(0, y), 29 * e, Color("fff4da"))
 	draw_texture_rect(_icone, Rect2(-23 * e, y - 23 * e, 46 * e, 46 * e), false)

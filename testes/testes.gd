@@ -88,6 +88,9 @@ func _ready() -> void:
 	await _teste("troca de arma é gravada ao sair do quartinho", _gravacao_junta)
 	await _teste("acervo: cada arquivo é lido uma vez só", _acervo)
 	await _teste("luta não lê arquivo", _luta_sem_ler)
+	await _teste("crachá: valores guardados mudam na hora", _valores_na_hora)
+	await _teste("mesma semente, mesmas portas e turmas", _mesma_semente)
+	await _teste("parado não se redesenha, e mudou aparece", _redesenho)
 	await _teste("atualização: versões, ficha e motor", _atualiza_ficha)
 	await _teste("atualização: baixa, confere e troca o apontador", _atualiza_troca)
 	await _teste("atualização: falha não mexe no que está instalado", _atualiza_falha)
@@ -130,6 +133,9 @@ func _esperar(quadros: int) -> void:
 	quadros = ceili(quadros * Engine.physics_ticks_per_second / 120.0)
 	for i in quadros:
 		await get_tree().physics_frame
+	# Atravessando a cortina: só continua quando a sala nova está montada.
+	while is_instance_valid(_sala) and _sala.passando:
+		await get_tree().process_frame
 
 
 func _guerreiro(p: Vector2, frente: float, parado := true) -> Guerreiro:
@@ -424,6 +430,7 @@ func _reacoes() -> bool:
 	arma.ferir(a, Vector2.RIGHT, 1.0, 0.0)
 	if not a.em_chamas(): ruins.append("ferro")
 	Turno.melhorias.append(&"x_gas")
+	Turno.refazer_valores()
 	b.vida = 900.0
 	a.levar_raio(5.0, Vector2.ZERO)
 	if b.vida > 880.0: ruins.append("gas")
@@ -433,6 +440,7 @@ func _reacoes() -> bool:
 		arma.ferir(b, Vector2.RIGHT, 1.0, 0.0)
 	if not b.gelado() or b.atordoado < 0.5: ruins.append("dedo")
 	Turno.melhorias.append(&"x_choque")
+	Turno.refazer_valores()
 	var v := b.vida
 	b.set("_espera_choque", 0.0)
 	b.incendiar(1.0)
@@ -696,6 +704,7 @@ func _combinacoes() -> bool:
 func _todas_melhorias() -> bool:
 	# Sem o limite do crachá, para todas agirem ao mesmo tempo.
 	Turno.melhorias.assign((Turno.get("_catalogo") as Dictionary).keys())
+	Turno.refazer_valores()
 	Turno.gorjetas = 30
 	_peca(&"pilar", Vector2(600, 250))
 	_peca(&"mola", Vector2(700, 500))
@@ -746,6 +755,7 @@ func _ocorrencias() -> bool:
 			Turno.gorjetas = 40
 			Turno.vida = 3
 			Turno.melhorias = [&"eco"]
+			Turno.refazer_valores()
 			_sala.ocorrencia = Turno.ocorrencia(id)
 			_sala.call("_mudar", Sala.Estado.OCORRENCIA)
 			_sala.resolver_ocorrencia(i)
@@ -1523,6 +1533,103 @@ func _luta_sem_ler() -> bool:
 	return Acervo.leituras == antes
 
 
+func _valores_na_hora() -> bool:
+	Turno.novo()
+	var vazio := not Turno.tem(&"pesada") and Turno.valor(&"pesada", 1.0) == 1.0
+	Turno.ganhar(&"pesada")
+	var um := Turno.valor(&"pesada", 1.0)
+	Turno.ganhar(&"pesada")
+	var subiu := Turno.tem(&"pesada") and Turno.valor(&"pesada", 1.0) > um and um > 1.0
+	# Trocar: entra uma principal do mesmo espaço, e a antiga sai com o valor dela.
+	var principais := (Turno.get("_catalogo") as Dictionary).values().filter(func(m: DadosMelhoria) -> bool: return m.espaco == &"golpe")
+	Turno.ganhar(principais[0].id)
+	Turno.ganhar(principais[1].id)
+	var trocou := not Turno.tem(principais[0].id) and Turno.valor(principais[0].id, -7.0) == -7.0 and Turno.valor(principais[1].id, -7.0) != -7.0
+	# Carregar traz tudo de volta.
+	var guardado := FileAccess.get_file_as_string(Turno.ARQUIVO) if FileAccess.file_exists(Turno.ARQUIVO) else ""
+	Turno.salvar_ligado = true
+	_sala.novo_turno()
+	Turno.ganhar(&"pesada")
+	Turno.ganhar(&"pesada")
+	var antes := Turno.valor(&"pesada", 1.0)
+	Turno.salvar()
+	Turno.novo()
+	var limpou := not Turno.tem(&"pesada")
+	var leu := Turno.carregar() and Turno.valor(&"pesada", 1.0) == antes
+	Turno.apagar_salvo()
+	if guardado:
+		_por_arquivo(Turno.ARQUIVO, guardado)
+	Turno.salvar_ligado = false
+	Turno.perder(&"pesada")
+	var perdeu := not Turno.tem(&"pesada") and Turno.valor(&"pesada", 1.0) == 1.0
+	# O risco da porta vale assim que o texto muda.
+	Turno.sala.risco = "greve"
+	var risco := Turno.regra(&"greve", 1.0) != 1.0
+	Turno.sala.risco = ""
+	risco = risco and Turno.regra(&"greve", 1.0) == 1.0
+	return vazio and subiu and trocou and limpou and leu and perdeu and risco
+
+
+func _mesma_semente() -> bool:
+	var vezes := []
+	for i in 2:
+		seed(4242)
+		Turno.novo()
+		Turno.passo = 2
+		Turno.sala = Turno.criar_luta("melhoria", "")
+		vezes.append(var_to_str([Turno.sala, Turno.sortear_portas(), Turno.sortear_portas()]))
+	randomize()
+	return vezes[0] == vezes[1]
+
+
+func _redesenho() -> bool:
+	_sala.novo_turno()
+	_sala.entrada_automatica = false
+	_sala.zelador.global_position = _sala.mapa.premio
+	var conta := {}
+	var vigiar := func(nome: String, n: CanvasItem) -> void:
+		conta[nome] = 0
+		n.draw.connect(func() -> void: conta[nome] += 1)
+	var perto := _sala.mapa.premio
+	var caixote := Objeto.criar(&"caixote", perto + Vector2(90, 0))
+	var estante := Objeto.criar(&"estante", perto + Vector2(-90, 0))
+	_sala.atores.add_child(caixote)
+	_sala.atores.add_child(estante)
+	var pilar := _sala.criar_peca(&"pilar", perto + Vector2(0, 90))
+	var estatua := _sala.criar_peca(&"estatua", perto + Vector2(0, -90))
+	var desenho := func(n: Node) -> CanvasItem: return n.get_children().filter(func(f: Node) -> bool: return f.has_method("se_mexe"))[0]
+	vigiar.call("caixote", desenho.call(caixote))
+	vigiar.call("estante", desenho.call(estante))
+	vigiar.call("pilar", desenho.call(pilar))
+	vigiar.call("estatua", desenho.call(estatua))
+	var porta: Saida = get_tree().get_nodes_in_group(&"saidas")[0]
+	vigiar.call("porta", porta)
+	await _esperar(30)
+	for n: String in conta:
+		conta[n] = 0
+	await _esperar(60)
+	var parados := conta.values().all(func(v: int) -> bool: return v == 0)
+	if not parados:
+		print("  parados ", conta)
+	caixote.balanco = 0.1
+	pilar.balanco = 0.1
+	estante.golpe(Vector2.RIGHT)
+	estatua.desarmada = true
+	porta.abrir({tipo = "copa", premio = "", risco = ""})
+	await _esperar(90)
+	var mudaram := conta.values().all(func(v: int) -> bool: return v > 0)
+	if not mudaram:
+		print("  mudaram ", conta)
+	# E param de novo quando a porta termina de abrir.
+	for n: String in conta:
+		conta[n] = 0
+	await _esperar(40)
+	var pararam := conta.values().all(func(v: int) -> bool: return v == 0)
+	if not pararam:
+		print("  pararam ", conta)
+	return parados and mudaram and pararam
+
+
 # --- atualização: uma pasta de mentira no lugar do cartão, sem internet
 
 const MOTOR := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -2130,6 +2237,7 @@ func _armas_completas() -> bool:
 			var d := Turno.melhoria(m)
 			if d.armas.is_empty() or Turno.familia() in d.armas:
 				Turno.melhorias.append(m)
+				Turno.refazer_valores()
 		var pecas: Array = [&"pilar", &"portal", &"portal", &"sino", &"mola", &"caldeirao"].map(func(t: StringName) -> Peca: return _peca(t, Vector2.ZERO))
 		for i in pecas.size():
 			pecas[i].position = Vector2(400 + (i % 3) * 180, 260 + (i / 3) * 260)

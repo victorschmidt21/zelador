@@ -13,6 +13,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
+	Sala.atual.chapas.append(self)
 	tempo = fposmod(position.x * 0.003, 1.0) * 4.0
 
 

@@ -34,7 +34,7 @@ func _agir(dt: float) -> void:
 func _mais_ferido() -> Heroi:
 	var pior: Heroi = null
 	var menor := 1.0
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		var k := h.vida / h.vida_maxima
 		if h != self and k < menor and global_position.distance_to(h.global_position) < d.alcance_cura:
 			menor = k

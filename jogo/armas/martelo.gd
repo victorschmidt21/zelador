@@ -156,7 +156,7 @@ func _tremer() -> void:
 	Efeitos.anel(global_position, 125.0, Traco.LARANJA, 0.3)
 	Efeitos.impacto(0.03, 8)
 	Som.tocar(&"estatua")
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if global_position.distance_to(h.global_position) < 125.0 + h.raio:
 			h.machucar(dano, global_position.direction_to(h.global_position) * 430.0, true)
 
@@ -214,7 +214,7 @@ func _voltar(dt: float) -> void:
 			_espera_brasa = 0.05
 			Sala.atual.fogo.acender(global_position, 26.0, Turno.valor(&"brasa", 0.0))
 	if Turno.tem(&"ima"):
-		for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+		for h: Heroi in Heroi.todos:
 			if global_position.distance_to(h.global_position) < 130.0:
 				h.empurrao += velocity.normalized() * Turno.valor(&"ima", 0.0) * h.dados.leveza * dt
 	_procurar_herois(dados.dano_volta * Turno.valor(&"volta", 1.0))
@@ -232,7 +232,7 @@ func _voltar(dt: float) -> void:
 
 
 func _procurar_herois(dano: float) -> void:
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if h in _atingidos or global_position.distance_to(h.global_position) >= h.raio + raio():
 			continue
 		_atingidos.append(h)

@@ -48,7 +48,7 @@ func _aviso(c: CanvasItem) -> void:
 			c.draw_line(dir * 40.0, dir * 520.0, Color(Traco.VERMELHO, 0.38), 44)
 	elif b.golpe == &"rodopio":
 		c.draw_circle(Vector2.ZERO, b.n("rodopio_raio"), Color(Traco.VERMELHO, 0.2))
-		c.draw_arc(Vector2.ZERO, b.n("rodopio_raio"), 0, TAU, 40, Traco.VERMELHO, 4, true)
+		Formas.anel(c, Vector2.ZERO, b.n("rodopio_raio"), 4, Traco.VERMELHO)
 		if b.etapa == 1:
 			for i in 3:
 				var a := tempo * 22.0 + i * TAU / 3.0

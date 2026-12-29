@@ -9,7 +9,6 @@ var congelamento_ligado := true
 
 ## Carregada no _ready, e não com preload, para o primeiro import do projeto não falhar.
 var _fonte: Font
-var _brilho: Texture2D
 var _nuvem: Texture2D
 var _estrela: Texture2D
 var _faiscas: Array[Dictionary] = []
@@ -21,10 +20,11 @@ var _raios: Array[Dictionary] = []
 var _congelar_ate := 0
 var _lento_ate := 0
 var _tremor := 0.0
+## A tela já foi redesenhada sem nenhum efeito.
+var _limpo := true
 
 
 func _ready() -> void:
-	_brilho = load("res://arte/sala/brilho.png")
 	_nuvem = load("res://arte/particulas/smoke_07.png")
 	_estrela = load("res://arte/particulas/star_08.png")
 	_fonte = load("res://fontes/titan_one.woff2")
@@ -40,30 +40,37 @@ func _process(_delta: float) -> void:
 	# Tempo real: as faíscas continuam voando durante o congelamento.
 	var dt := minf(_delta if Engine.time_scale > 0.0 else 1.0 / 60.0, 0.05)
 	_tremor = maxf(0.0, _tremor - 42.0 * dt)
+	var vazio := _faiscas.is_empty() and _textos.is_empty() and _nuvens.is_empty() and _claroes.is_empty() and _aneis.is_empty() and _raios.is_empty()
+	if vazio and _limpo:
+		return
+	var freio := pow(0.94, dt * 60.0)
 	for f in _faiscas:
-		f.t -= dt
 		f.p += f.v * dt
-		f.v *= pow(0.94, dt * 60.0)
-	_faiscas = _faiscas.filter(func(f: Dictionary) -> bool: return f.t > 0.0)
+		f.v *= freio
 	for t in _textos:
-		t.t -= dt
 		t.p.y -= 38.0 * dt
-	_textos = _textos.filter(func(t: Dictionary) -> bool: return t.t > 0.0)
+	freio = pow(0.92, dt * 60.0)
 	for n in _nuvens:
-		n.t -= dt
 		n.p += n.v * dt
-		n.v *= pow(0.92, dt * 60.0)
-	_nuvens = _nuvens.filter(func(n: Dictionary) -> bool: return n.t > 0.0)
-	for c in _claroes:
-		c.t -= dt
-	_claroes = _claroes.filter(func(c: Dictionary) -> bool: return c.t > 0.0)
-	for a in _aneis:
-		a.t -= dt
-	_aneis = _aneis.filter(func(a: Dictionary) -> bool: return a.t > 0.0)
-	for r in _raios:
-		r.t -= dt
-	_raios = _raios.filter(func(r: Dictionary) -> bool: return r.t > 0.0)
+		n.v *= freio
+	for lista: Array[Dictionary] in [_faiscas, _textos, _nuvens, _claroes, _aneis, _raios]:
+		if not lista.is_empty():
+			_envelhecer(lista, dt)
+	# Mais um desenho depois que tudo acaba, para apagar o último.
+	_limpo = vazio
 	queue_redraw()
+
+
+## Desconta o tempo e tira no lugar quem acabou, sem mudar a ordem.
+func _envelhecer(lista: Array[Dictionary], dt: float) -> void:
+	var fica := 0
+	for d in lista:
+		d.t -= dt
+		if d.t > 0.0:
+			lista[fica] = d
+			fica += 1
+	if fica < lista.size():
+		lista.resize(fica)
 
 
 func _atualizar_tempo() -> void:
@@ -164,34 +171,42 @@ func _draw() -> void:
 		var k: float = c.t / 0.13
 		var tam: float = c.r * (1.3 - k * 0.4)
 		draw_set_transform(c.p, c.a)
-		draw_texture_rect(_brilho, Rect2(-tam, -tam, tam * 2, tam * 2), false, Color(c.cor, k * 0.8))
+		Formas.brilho(self, Rect2(-tam, -tam, tam * 2, tam * 2), Color(c.cor, k * 0.8))
 		draw_texture_rect(_estrela, Rect2(-tam * 1.3, -tam * 1.3, tam * 2.6, tam * 2.6), false, Color(1, 1, 1, k))
 	draw_set_transform(Vector2.ZERO)
 	for a in _aneis:
 		var k: float = a.t / a.m
 		var raio_anel: float = a.r * (1.0 - k * 0.6)
-		draw_arc(a.p, raio_anel, 0, TAU, 48, Color(a.cor, k * 0.35), 26, true)
-		draw_arc(a.p, raio_anel, 0, TAU, 48, Color(a.cor, k), 8, true)
-		draw_arc(a.p, raio_anel, 0, TAU, 48, Color(1, 1, 1, k), 3, true)
+		Formas.anel(self, a.p, raio_anel, 26, Color(a.cor, k * 0.35))
+		Formas.anel(self, a.p, raio_anel, 8, Color(a.cor, k))
+		Formas.anel(self, a.p, raio_anel, 3, Color(1, 1, 1, k))
 	for r in _raios:
 		var pts := PackedVector2Array([r.a])
 		for i in range(1, 5):
 			pts.append(r.a.lerp(r.b, i / 5.0) + Vector2(randf_range(-13, 13), randf_range(-13, 13)))
 		pts.append(r.b)
-		draw_polyline(pts, Color("6fe0ff"), 8, true)
-		draw_polyline(pts, Color.WHITE, 3, true)
+		for i in 5:
+			Formas.risco(self, pts[i], pts[i + 1], 8, Color("6fe0ff"))
+			Formas.disco(self, pts[i + 1], 4, Color("6fe0ff"))
+		for i in 5:
+			Formas.risco(self, pts[i], pts[i + 1], 3, Color.WHITE)
 	for f in _faiscas:
 		var cor: Color = f.cor
 		cor.a *= clampf(f.t / f.m, 0.0, 1.0)
 		if f.v == Vector2.ZERO:
 			var g: float = f.r * 2.1 * clampf(f.t / f.m, 0.3, 1.0)
-			draw_texture_rect(_brilho, Rect2(f.p - Vector2(g, g), Vector2(g, g) * 2), false, cor)
+			Formas.brilho(self, Rect2(f.p - Vector2(g, g), Vector2(g, g) * 2), cor)
 		else:
-			# Fagulha esticada no sentido do voo, com halo.
+			Formas.brilho(self, Rect2(f.p - Vector2(f.r, f.r) * 2, Vector2(f.r, f.r) * 4), Color(cor, cor.a * 0.35))
+	# Fagulha esticada no sentido do voo. Numa volta à parte: alternar imagem e
+	# traço, ou suavizar o traço, faria de cada faísca um desenho separado.
+	for f in _faiscas:
+		if f.v != Vector2.ZERO:
+			var cor: Color = f.cor
+			cor.a *= clampf(f.t / f.m, 0.0, 1.0)
 			var dir: Vector2 = f.v.normalized()
 			var comprido: float = clampf(f.v.length() * 0.035, 1.0, 12.0)
-			draw_texture_rect(_brilho, Rect2(f.p - Vector2(f.r, f.r) * 2, Vector2(f.r, f.r) * 4), false, Color(cor, cor.a * 0.35))
-			draw_line(f.p - dir * comprido, f.p + dir * f.r, cor, f.r * 1.3, true)
+			draw_line(f.p - dir * comprido, f.p + dir * f.r, cor, f.r * 1.3)
 	var vista := (Sala.atual.camera.position if is_instance_valid(Sala.atual) and Sala.atual.camera else Vector2(600, 350)) - Vector2(600, 350)
 	for t in _textos:
 		var a := clampf(t.t * 3.0, 0.0, 1.0)

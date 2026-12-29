@@ -32,4 +32,4 @@ func _aviso(c: CanvasItem) -> void:
 			var dir := Vector2.from_angle(f.frente + (i - (quantas - 1) / 2.0) * 0.42)
 			c.draw_dashed_line(dir * 44.0, dir * 260.0, Color(Traco.VERMELHO, 0.6), 8, 16)
 	elif f.golpe == &"facas":
-		c.draw_arc(Vector2.ZERO, 58.0 + sin(tempo * 20.0) * 4.0, 0, TAU, 36, Color(Traco.VERMELHO, 0.8), 5, true)
+		Formas.anel(c, Vector2.ZERO, 58.0 + sin(tempo * 20.0) * 4.0, 5, Color(Traco.VERMELHO, 0.8))

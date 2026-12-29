@@ -19,7 +19,7 @@ func _aviso(c: CanvasItem) -> void:
 		return
 	for i in 2:
 		var k := fposmod(tempo * 0.7 + i * 0.5, 1.0)
-		c.draw_arc(Vector2(0, 8), b.d.alcance_musica * k, 0, TAU, 48, Color(0.55, 1.0, 0.8, 0.45 * (1.0 - k)), 4, true)
+		Formas.anel(c, Vector2(0, 8), b.d.alcance_musica * k, 4, Color(0.55, 1.0, 0.8, 0.45 * (1.0 - k)))
 
 
 func _extra() -> void:

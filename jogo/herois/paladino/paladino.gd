@@ -11,7 +11,7 @@ func _agir(dt: float) -> void:
 	var d: DadosPaladino = dados
 	if _recarga_bolha <= 0.0:
 		_recarga_bolha = 0.5
-		for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+		for h: Heroi in Heroi.todos:
 			if h != self and not h.bolha and not h.dados.chefe and global_position.distance_to(h.global_position) < d.bolha_alcance:
 				h.bolha = true
 				_recarga_bolha = d.bolha_recarga

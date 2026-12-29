@@ -21,7 +21,7 @@ func _ready() -> void:
 func _physics_process(dt: float) -> void:
 	_t += dt
 	position += direcao * 640.0 * dt
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if h not in _pegos and position.distance_to(h.position) < h.raio + 44.0:
 			_pegos.append(h)
 			h.varrido = dano <= 0.0

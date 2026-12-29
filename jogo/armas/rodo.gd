@@ -193,7 +193,7 @@ func _acertar() -> void:
 		_tocadas.append(&"meio")
 		_levados.clear()
 		Som.tocar(&"corte", 0.06, 0.9)
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if h in _levados or h.altura > 60.0 or not _pega(h.global_position, h.raio):
 			continue
 		if not Sala.atual.mapa.visao(dono.global_position, h.global_position):
@@ -232,7 +232,7 @@ func _empurrar(dt: float) -> void:
 	var dir := Vector2.from_angle(_angulo)
 	if Plataforma.a_cada(0.025):
 		Efeitos.fumaca(dono.global_position + Vector2(0, 16), 1, Color("bfe9ff"), 26.0)
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		var ate := h.global_position - dono.global_position
 		if ate.length() < 74.0 + h.raio and dir.dot(ate.normalized()) > -0.2:
 			if h not in _levados:
@@ -328,7 +328,7 @@ func _desenhar_anel() -> void:
 	var fixo := 46.0
 	if golpeando > 0.0:
 		var k := golpeando / _dura
-		_avisos.draw_arc(Vector2(0, -4), fixo, 0, TAU, 40, Color(1, 1, 1, 0.25), 2, true)
-		_avisos.draw_arc(Vector2(0, -4), fixo + 34.0 * k, 0, TAU, 40, Color(1, 1, 1, 0.75), 3, true)
+		Formas.anel(_avisos, Vector2(0, -4), fixo, 2, Color(1, 1, 1, 0.25))
+		Formas.anel(_avisos, Vector2(0, -4), fixo + 34.0 * k, 3, Color(1, 1, 1, 0.75))
 	elif no_tempo():
-		_avisos.draw_arc(Vector2(0, -4), fixo, 0, TAU, 40, Color(Traco.LARANJA, 1.0 - 0.4 * _depois / janela()), 6, true)
+		Formas.anel(_avisos, Vector2(0, -4), fixo, 6, Color(Traco.LARANJA, 1.0 - 0.4 * _depois / janela()))

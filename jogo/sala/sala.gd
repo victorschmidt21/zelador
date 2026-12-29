@@ -30,6 +30,8 @@ var estado := Estado.CAPA
 var venceu := false
 ## Entre uma sala e outra, com a cortina fechada.
 var passando := false
+## As chapas quentes da sala, para os heróis não procurarem a cada passo.
+var chapas: Array[Chapa] = []
 ## Treino livre: guerreiros sem fim, sem peças. Teclas 1 a 4 mudam quantos.
 var treino := false
 var treino_guerreiros := 1
@@ -215,6 +217,7 @@ func _esvaziar_sala(a_vista := false) -> void:
 
 
 func _tirar_objetos() -> void:
+	chapas.clear()
 	for grupo: StringName in [&"objetos", &"saidas", &"premios", &"moveis_da_sala"]:
 		for n in get_tree().get_nodes_in_group(grupo):
 			n.remove_from_group(grupo)
@@ -882,10 +885,10 @@ func _ao_expulsar(h: Heroi) -> void:
 		for n in get_tree().get_nodes_in_group(&"perigos") + get_tree().get_nodes_in_group(&"projeteis") + get_tree().get_nodes_in_group(&"chegadas"):
 			n.remove_from_group(&"chegadas")
 			n.queue_free()
-		for o: Heroi in get_tree().get_nodes_in_group(&"herois"):
+		for o: Heroi in Heroi.todos:
 			o.fuga = Heroi.Fuga.DE_MEDO
 	var acabou := _grupos.is_empty()
-	for o: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for o: Heroi in Heroi.todos:
 		if o.fuga != Heroi.Fuga.DE_MEDO:
 			acabou = false
 	if not treino:
@@ -967,6 +970,8 @@ func _ao_fugir(h: Heroi) -> void:
 func _limpar_luta() -> void:
 	for grupo: StringName in [&"herois", &"projeteis", &"ecos", &"perigos", &"chegadas"]:
 		for n in get_tree().get_nodes_in_group(grupo):
+			if n is Heroi:
+				(n as Heroi).sair_da_lista()
 			n.remove_from_group(grupo)
 			n.queue_free()
 	_grupos.clear()

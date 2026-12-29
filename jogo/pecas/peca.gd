@@ -124,7 +124,7 @@ func restaurar() -> void:
 
 func herois_perto(raio: float) -> Array[Heroi]:
 	var lista: Array[Heroi] = []
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if global_position.distance_to(h.global_position) < raio:
 			lista.append(h)
 	return lista

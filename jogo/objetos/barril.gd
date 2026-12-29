@@ -37,7 +37,7 @@ func _explodir() -> void:
 	Efeitos.fumaca(global_position, 14, Color("6a5a70"), 46.0)
 	Efeitos.impacto(0.05, 15)
 	Som.tocar(&"explosao")
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if global_position.distance_to(h.global_position) < RAIO + h.raio * 0.5:
 			h.machucar(DANO, global_position.direction_to(h.global_position) * 620.0, true)
 	for o: Objeto in get_tree().get_nodes_in_group(&"objetos"):

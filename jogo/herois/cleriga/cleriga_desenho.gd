@@ -11,5 +11,5 @@ func _extra() -> void:
 	var c: Cleriga = h
 	if is_instance_valid(c.curando) and c.atordoado <= 0.0:
 		var ate := c.curando.global_position - c.global_position + Vector2(0, -10)
-		draw_line(Vector2(0, -10), ate, Color("8dff9d77"), 6, true)
-		draw_line(Vector2(0, -10), ate, Color("eafff0"), 2, true)
+		Formas.risco(self, Vector2(0, -10), ate, 6, Color("8dff9d77"))
+		Formas.risco(self, Vector2(0, -10), ate, 2, Color("eafff0"))

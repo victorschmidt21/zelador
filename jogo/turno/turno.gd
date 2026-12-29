@@ -93,6 +93,13 @@ var tempo := 0.0
 ## Os testes desligam para não tocar no jogo salvo.
 var salvar_ligado := true
 
+## Valor de cada melhoria do crachá no nível dela. É o que tem() e valor() leem,
+## dezenas de vezes por quadro. Refeito sempre que o crachá muda.
+var _valores: Dictionary[StringName, float] = {}
+## O risco da porta, já convertido. O texto original continua em "sala".
+var _risco_texto := ""
+var _risco_id := &""
+
 var _catalogo: Dictionary[StringName, DadosMelhoria] = {}
 var _setores: Dictionary[StringName, DadosSetor] = {}
 var _andares: Array[DadosAndar] = []
@@ -147,6 +154,7 @@ func novo() -> void:
 	vida = vida_maxima
 	melhorias.clear()
 	niveis.clear()
+	refazer_valores()
 	nivel_da_oferta = 1
 	capacete_gasto = -1
 	setores = _setores.keys()
@@ -399,7 +407,11 @@ func riscos() -> Array[DadosMelhoria]:
 
 ## Número do risco, ou o padrão se ele não estiver valendo.
 func regra(id: StringName, padrao: float) -> float:
-	return _condicoes[id].valor if id == condicao_extra or id == StringName(sala.get("risco", "")) else padrao
+	var texto: String = sala.get("risco", "")
+	if texto != _risco_texto:
+		_risco_texto = texto
+		_risco_id = StringName(texto)
+	return _condicoes[id].valor if id == condicao_extra or id == _risco_id else padrao
 
 
 func condicao(id: StringName) -> DadosMelhoria:
@@ -520,13 +532,20 @@ func familia() -> String:
 
 # --- melhorias e crachá
 
+## Quem mexer em "melhorias" ou "niveis" por fora precisa chamar isto.
+func refazer_valores() -> void:
+	_valores.clear()
+	for id in melhorias:
+		_valores[id] = valor_no_nivel(_catalogo[id], int(niveis.get(id, 1)))
+
+
 func tem(id: StringName) -> bool:
-	return id in melhorias
+	return _valores.has(id)
 
 
 ## Valor da melhoria no nível atual, ou o padrão se o zelador não a tiver.
 func valor(id: StringName, padrao: float) -> float:
-	return valor_no_nivel(_catalogo[id], int(niveis.get(id, 1))) if id in melhorias else padrao
+	return _valores.get(id, padrao)
 
 
 func valor_no_nivel(d: DadosMelhoria, n: int) -> float:
@@ -678,6 +697,7 @@ func ganhar(id: StringName) -> void:
 			vida_maxima += 1
 			vida = mini(vida_maxima, vida + 2)
 	niveis[id] = n
+	refazer_valores()
 	if sai:
 		perder(sai.id)
 
@@ -685,10 +705,12 @@ func ganhar(id: StringName) -> void:
 func perder(id: StringName) -> void:
 	melhorias.erase(id)
 	niveis.erase(id)
+	refazer_valores()
 	# Sem uma das metades, a combinação cai junto.
 	for m in melhorias.duplicate():
 		if _catalogo[m].espaco == &"dupla" and not _completa(_catalogo[m]):
 			melhorias.erase(m)
+	refazer_valores()
 
 
 func curar(n: int) -> void:
@@ -747,6 +769,7 @@ func carregar() -> bool:
 			melhorias.append(StringName(id))
 	for id: String in d.niveis:
 		niveis[StringName(id)] = int(d.niveis[id])
+	refazer_valores()
 	setores.clear()
 	for id: String in d.setores:
 		setores.append(StringName(id))

@@ -23,4 +23,4 @@ func _arma(tronco: Transform2D, mira: float) -> void:
 
 func _aviso(c: CanvasItem) -> void:
 	if (h as Arqueira).mirando > 0.0:
-		c.draw_line(Vector2.ZERO, _ate_a_parede(), Color(Traco.VERMELHO, 0.4), 4, true)
+		Formas.risco(c, Vector2.ZERO, _ate_a_parede(), 4, Color(Traco.VERMELHO, 0.4))

@@ -210,7 +210,7 @@ func _mirar_no_controle(dt: float) -> Vector2:
 func _ajudar_mira(a: float) -> float:
 	var menor := deg_to_rad(dados.mira_assistida)
 	var melhor := a
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		var ate := h.global_position - global_position
 		var desvio := absf(angle_difference(a, ate.angle()))
 		if desvio < menor and ate.length() < 700.0 and not h.apararia(ate.normalized()):
@@ -258,7 +258,7 @@ func _quebrar_no_caminho() -> void:
 
 
 func _atropelar() -> void:
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if h not in _atropelados and global_position.distance_to(h.global_position) < h.raio + 34.0:
 			_atropelados.append(h)
 			h.machucar(Turno.valor(&"rodo", 0.0), _dir_esquiva * 520.0)
@@ -278,7 +278,7 @@ func _varrer_em_volta(abertura: float) -> void:
 	Som.tocar(&"vassoura")
 	var acertou := false
 	var frente := Vector2.from_angle(angulo)
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		var ate := h.global_position - global_position
 		if ate.length() < dados.vassoura_alcance + h.raio and absf(frente.angle_to(ate)) <= abertura:
 			h.varrido = true

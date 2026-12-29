@@ -4,6 +4,11 @@ extends CharacterBody2D
 ## Base de todo herói: vida, empurrão, tontura, fogo, batida e fuga.
 ## Cada tipo estende esta classe e escreve _agir().
 
+## Quem está na sala agora, na ordem de chegada. Vale mais que procurar no grupo
+## a cada conta. Quando muda, nasce outra lista: quem está percorrendo a antiga
+## termina em paz.
+static var todos: Array[Heroi] = []
+
 signal expulso(heroi: Heroi)
 signal fugiu(heroi: Heroi)
 ## O chefe pediu reforço.
@@ -87,7 +92,7 @@ var _lado: float = [-1.0, 1.0].pick_random()
 ## O herói mais próximo de um ponto, ou null.
 static func mais_perto(arvore: SceneTree, p: Vector2, alcance: float, menos: Heroi = null) -> Heroi:
 	var melhor: Heroi = null
-	for h: Heroi in arvore.get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		var d := p.distance_to(h.global_position)
 		if h != menos and d < alcance:
 			alcance = d
@@ -100,6 +105,21 @@ func _ready() -> void:
 	vida_maxima = roundf(dados.vida * (1.0 + Turno.peso() * dados.vida_por_invasao) * (1.6 if rancoroso else 1.0) * (Turno.regra(&"vip", 2.0) if vip else 1.0) * Turno.memo(&"atacado", 1.0) * (1.12 if Turno.nivel >= 1 else 1.0))
 	vida = vida_maxima
 	add_to_group(&"herois")
+	var nova := todos.duplicate()
+	nova.append(self)
+	todos = nova
+
+
+func sair_da_lista() -> void:
+	remove_from_group(&"herois")
+	if self in todos:
+		var nova := todos.duplicate()
+		nova.erase(self)
+		todos = nova
+
+
+func _exit_tree() -> void:
+	sair_da_lista()
 
 
 ## Decide o que fazer neste quadro. Use andar_ate() e virar_para().
@@ -352,7 +372,7 @@ func virar_bola(v: Vector2, dano: float, elastico := 0.0) -> void:
 func _rolar(dt: float) -> void:
 	_bola -= dt
 	Efeitos.rastro(global_position, Color(Traco.LARANJA, 0.4), raio)
-	for o: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for o: Heroi in Heroi.todos:
 		if o != self and o._espera_boliche <= 0.0 and global_position.distance_to(o.global_position) < raio + o.raio + 10.0:
 			o._espera_boliche = 0.45
 			Som.tocar(&"pancada_forte")
@@ -415,7 +435,7 @@ func _bater(n: Vector2, peca: Peca) -> void:
 func _derrubar_outros() -> void:
 	if _espera_boliche > 0.0:
 		return
-	for o: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for o: Heroi in Heroi.todos:
 		if o != self and o._espera_boliche <= 0.0 and global_position.distance_to(o.global_position) < raio + o.raio + 8.0:
 			o._espera_boliche = 0.5
 			_espera_boliche = 0.15
@@ -438,10 +458,10 @@ func _queimar(dt: float) -> void:
 
 
 func _na_chapa() -> bool:
-	if Sala.atual.mapa.andar.perigo != &"chapa":
+	if altura >= 5.0:
 		return false
-	for o: Objeto in get_tree().get_nodes_in_group(&"objetos"):
-		if o is Chapa and altura < 5.0 and (o as Chapa).queima(global_position):
+	for c in Sala.atual.chapas:
+		if c.queima(global_position):
 			return true
 	return false
 
@@ -490,7 +510,7 @@ func atordoar(tempo: float) -> void:
 
 
 func _sair(armadilha: bool) -> void:
-	remove_from_group(&"herois")
+	sair_da_lista()
 	saiu_por_armadilha = armadilha
 	if _queimando > 0.0 and Turno.tem(&"vela"):
 		Sala.atual.fogo.acender(global_position, 46.0, Turno.valor(&"vela", 0.0))
@@ -517,7 +537,7 @@ func _fugir() -> void:
 	frente = velocity.angle()
 	if global_position.distance_to(saida) < 46.0:
 		vida = 0.0
-		remove_from_group(&"herois")
+		sair_da_lista()
 		fugiu.emit(self)
 		queue_free()
 
@@ -569,7 +589,7 @@ func _afastar_dos_outros() -> Vector2:
 	if _vez != 0:
 		return _afasta
 	var soma := Vector2.ZERO
-	for o: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for o: Heroi in Heroi.todos:
 		var ate := global_position - o.global_position
 		var folga := (raio + o.raio) * 0.85 - ate.length()
 		if o != self and folga > 0.0:

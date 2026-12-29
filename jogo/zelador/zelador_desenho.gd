@@ -79,6 +79,6 @@ func _desenhar_avisos() -> void:
 		_avisos.draw_set_transform(Vector2.ZERO)
 	if z.carga > 0.06:
 		var cor := Traco.LARANJA if k >= 1.0 else Color(Traco.PLACA, 0.8)
-		_avisos.draw_dashed_line(frente * 42, frente * (70 + k * 190), Color(Traco.TINTA, 0.6), 8 + k * 4, 12, true, true)
-		_avisos.draw_dashed_line(frente * 42, frente * (70 + k * 190), cor, 4 + k * 4, 12, true, true)
-		_avisos.draw_texture_rect(Traco.mancha(), Rect2(-46, -46, 92, 92), false, Color(1.0, 0.55, 0.15, k * 0.55))
+		Formas.tracejado(_avisos, frente * 42, frente * (70 + k * 190), Color(Traco.TINTA, 0.6), 8 + k * 4, 12)
+		Formas.tracejado(_avisos, frente * 42, frente * (70 + k * 190), cor, 4 + k * 4, 12)
+		Formas.brilho(_avisos, Rect2(-46, -46, 92, 92), Color(1.0, 0.55, 0.15, k * 0.55))

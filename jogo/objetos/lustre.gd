@@ -50,7 +50,7 @@ func _cair() -> void:
 	Efeitos.impacto(0.08, 16)
 	Efeitos.anel(p, RAIO, Traco.AMARELO, 0.35)
 	Efeitos.faiscas(p, 26, Traco.AMARELO, 420.0)
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if h.global_position.distance_to(p) < RAIO + h.raio * 0.4:
 			h.machucar(DANO, p.direction_to(h.global_position) * 260.0, true)
 			h.atordoar(1.4)

@@ -58,7 +58,7 @@ func _na_parede(dt: float) -> void:
 
 ## Devolve true se o tiro acabou aqui.
 func _procurar() -> bool:
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if h in _atingidos or global_position.distance_to(h.global_position + Vector2(0, -6)) > h.raio + 9.0:
 			continue
 		_atingidos.append(h)
@@ -107,7 +107,7 @@ static func desenhar(c: CanvasItem, cor: Color, jeito: StringName) -> void:
 		c.draw_polyline(pts, cor, 2.6, true)
 		return
 	var g := 1.7 if jeito == &"rebite" else 1.0
-	c.draw_line(Vector2(-13, 0), Vector2(11, 0), Traco.TINTA, 7 * g, true)
-	c.draw_line(Vector2(-11, 0), Vector2(8, 0), cor, 3.2 * g, true)
-	c.draw_line(Vector2(-12, -5 * g), Vector2(-12, 5 * g), Traco.TINTA, 6, true)
-	c.draw_line(Vector2(-12, -4 * g), Vector2(-12, 4 * g), cor, 2.6, true)
+	Formas.risco(c, Vector2(-13, 0), Vector2(11, 0), 7 * g, Traco.TINTA)
+	Formas.risco(c, Vector2(-11, 0), Vector2(8, 0), 3.2 * g, cor)
+	Formas.risco(c, Vector2(-12, -5 * g), Vector2(-12, 5 * g), 6, Traco.TINTA)
+	Formas.risco(c, Vector2(-12, -4 * g), Vector2(-12, 4 * g), 2.6, cor)

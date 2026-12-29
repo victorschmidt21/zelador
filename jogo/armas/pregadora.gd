@@ -75,7 +75,7 @@ func segundo() -> void:
 	if Turno.tem(&"p_ima"):
 		_puxar_pregados()
 	var voltaram := 0
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if not _pega(h.global_position, h.raio) or not Sala.atual.mapa.visao(dono.global_position, h.global_position):
 			continue
 		var n := mini(h.pregos, d.maximo_de_pregos)
@@ -116,7 +116,7 @@ func _pega(p: Vector2, r: float) -> bool:
 
 ## Oficina, Ímã industrial: quem tem prego vem para perto antes da pancada.
 func _puxar_pregados() -> void:
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		var ate := dono.global_position - h.global_position
 		if h.pregos > 0 and h.dados.leveza > 0.3 and ate.length() < Turno.valor(&"p_ima", 0.0) and ate.length() > 110.0:
 			h.global_position = Sala.atual.mapa.prender(dono.global_position + Vector2.from_angle(_angulo).rotated(randf_range(-0.5, 0.5)) * 95.0)
@@ -202,9 +202,9 @@ func _desenhar() -> void:
 		_avisos.draw_texture_rect(Rodo.RASTRO, Rect2(-150, -196, 300, 300), false, Color(1.0, 0.72, 0.3, k))
 		_avisos.draw_set_transform(Vector2.ZERO)
 	# Quem está ao alcance da marretada e tem prego: a hora é essa.
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if h.pregos >= d.pregos_para_pregar and h.global_position.distance_to(dono.global_position) < d.alcance + h.raio:
-			_avisos.draw_arc(h.global_position - dono.global_position, h.raio + 16.0, 0, TAU, 32, Traco.LARANJA, 5, true)
+			Formas.anel(_avisos, h.global_position - dono.global_position, h.raio + 16.0, 5, Traco.LARANJA)
 	# O pente aos pés do Zé, um risco por tiro.
 	var n := pente()
 	if recarregando > 0.0:

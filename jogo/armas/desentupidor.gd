@@ -131,7 +131,7 @@ func _rodar(dt: float) -> void:
 		h.global_position = h.global_position.lerp(p, 1.0 - exp(-22.0 * dt))
 	ventosa = h.global_position + Vector2(0, -10)
 	Efeitos.rastro(h.global_position, Color(Traco.LARANJA, 0.5), h.raio)
-	for o: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for o: Heroi in Heroi.todos:
 		if o != h and o not in _rodados and o.global_position.distance_to(h.global_position) < o.raio + h.raio + 14.0:
 			_rodados.append(o)
 			ferir(o, dono.global_position.direction_to(o.global_position), d.dano_do_atropelo * Turno.valor(&"d_guerra", 1.0), 420.0, &"volta")
@@ -201,7 +201,7 @@ func _voar(dt: float) -> void:
 			Som.tocar(&"ploc")
 			Efeitos.fumaca(ventosa, 3)
 			return
-		for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+		for h: Heroi in Heroi.todos:
 			if ventosa.distance_to(h.global_position + Vector2(0, -8)) < h.raio + 15.0:
 				_grudar(h)
 				return
@@ -247,7 +247,7 @@ func _arremessar() -> void:
 		return
 	var turma: Array[Heroi] = [h]
 	if Turno.tem(&"d_dupla"):
-		for o: Heroi in get_tree().get_nodes_in_group(&"herois"):
+		for o: Heroi in Heroi.todos:
 			if o != h and o.dados.leveza >= 0.35 and o.global_position.distance_to(h.global_position) < Turno.valor(&"d_dupla", 0.0):
 				turma.append(o)
 	for o in turma:
@@ -279,7 +279,7 @@ func _seguir_puxao() -> void:
 		Efeitos.anel(dono.global_position, 130.0, Color("ff9a8a"), 0.35)
 		Efeitos.impacto(0.03, 8)
 		Som.tocar(&"estatua")
-		for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+		for h: Heroi in Heroi.todos:
 			if h.global_position.distance_to(dono.global_position) < 130.0 + h.raio:
 				h.machucar(Turno.valor(&"d_ploc", 0.0), dono.global_position.direction_to(h.global_position) * 420.0)
 

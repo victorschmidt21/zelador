@@ -521,7 +521,7 @@ func _desenhar_vivo() -> void:
 			_desenhar_arma(_vivo, g, sin(t * 3.0 + g.i) * 0.1, true)
 	_vivo.draw_set_transform_matrix(Transform2D.IDENTITY)
 	var pulo := absf(sin(_agrado * 10.0)) * _agrado * 18.0
-	_vivo.draw_texture_rect(Traco.mancha(), Rect2(ZE + Vector2(-80, 18), Vector2(160, 52)), false, Color(0.05, 0.02, 0.09, 0.8))
+	Formas.brilho(_vivo, Rect2(ZE + Vector2(-80, 18), Vector2(160, 52)), Color(0.05, 0.02, 0.09, 0.8))
 	var raiz := Transform2D(0.0, Vector2(1.95, 1.95), 0.0, ZE - Vector2(0, pulo))
 	var tronco := _ze.corpo(_vivo, raiz, 0.0)
 	var d := Perfil.dados_martelo(Perfil.martelo)

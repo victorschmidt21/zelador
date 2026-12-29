@@ -23,6 +23,9 @@ var _vida_mostrada := 0
 var _letreiro := Control.new()
 var _tween_letreiro: Tween
 var _sala_mostrada := {}
+var _gorjetas_mostradas := -1
+var _ate_a_dica := 0.0
+var _tinha_chefe := false
 var _tween_cortina: Tween
 var _carregando := Label.new()
 
@@ -133,9 +136,14 @@ func _ao_mudar_vida(atual: int, _maxima: int) -> void:
 func _process(dt: float) -> void:
 	if sala.estado in [Sala.Estado.CAPA, Sala.Estado.QUARTINHO]:
 		return
-	gorjetas.text = str(Turno.gorjetas)
-	dica.text = _dica_atual()
-	dica.visible = dica.text != ""
+	if Turno.gorjetas != _gorjetas_mostradas:
+		_gorjetas_mostradas = Turno.gorjetas
+		gorjetas.text = str(Turno.gorjetas)
+	_ate_a_dica -= dt
+	if _ate_a_dica <= 0.0:
+		_ate_a_dica = 0.1
+		dica.text = _dica_atual()
+		dica.visible = dica.text != ""
 	# Borda vermelha: forte ao apanhar, pulsando com um coração só.
 	_susto = maxf(0.0, _susto - dt * 2.2)
 	var pulso := 0.0
@@ -143,7 +151,11 @@ func _process(dt: float) -> void:
 		pulso = 0.4 + 0.2 * sin(Time.get_ticks_msec() * 0.005)
 		coracoes.queue_redraw()
 	perigo.modulate.a = maxf(_susto, pulso) * (1.0 if Opcoes.claroes else 0.35)
-	barra_chefe.queue_redraw()
+	# A barra só existe na sala do chefe. Um desenho a mais apaga a última.
+	var tem_chefe := Turno.no_chefe() and sala.estado == Sala.Estado.LUTA
+	if tem_chefe or _tinha_chefe:
+		barra_chefe.queue_redraw()
+	_tinha_chefe = tem_chefe
 
 
 func _ao_conectar_controle(_aparelho: int, conectado: bool) -> void:
@@ -880,7 +892,7 @@ func _desenhar_coracoes() -> void:
 func _desenhar_barra() -> void:
 	if sala.estado != Sala.Estado.LUTA:
 		return
-	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
+	for h: Heroi in Heroi.todos:
 		if h.dados.chefe:
 			var k := clampf(h.vida / h.vida_maxima, 0.0, 1.0)
 			Traco.caixa(barra_chefe, Rect2(0, 0, 520, 20), 6, Color("3a2440"), 4)
