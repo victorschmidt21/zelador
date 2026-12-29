@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="O Zelador"
-config/version="0.7.0"
+config/version="0.8.0"
 config/description="Você é o zelador de uma masmorra. Expulse os heróis a marteladas."
 run/main_scene="res://jogo/sala/sala.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
@@ -22,6 +22,7 @@ config/icon="res://icone.png"
 [autoload]
 
 Plataforma="*res://jogo/nucleo/plataforma.gd"
+Atualizador="*res://jogo/nucleo/atualizador.gd"
 Opcoes="*res://jogo/nucleo/opcoes.gd"
 Entrada="*res://jogo/nucleo/entrada.gd"
 Efeitos="*res://jogo/nucleo/efeitos.gd"

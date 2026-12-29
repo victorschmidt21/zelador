@@ -3,7 +3,7 @@
 Leia antes de mudar qualquer coisa. Atualize quando uma decisão mudar.
 
 ## O jogo
-Roguelite de ação para PC, visto de cima. O Senhor das Trevas saiu de férias e o zelador defende a masmorra contra heróis invasores. Tom: humor de repartição, sem piada forçada. Projeto pessoal, sem publicação.
+Roguelite de ação para PC, visto de cima. O Senhor das Trevas saiu de férias e o zelador defende a masmorra contra heróis invasores. Tom: humor de repartição, sem piada forçada. Projeto pessoal, sem publicação em loja. O repositório é público desde 29/12/2026, para o Switch baixar versões novas: nada de senha, token, IP ou arquivo pessoal aqui.
 
 **A Ronda** (desde 28/12/2026): os heróis ocuparam a masmorra inteira. O Zé sobe quatro andares, de sala em sala. Em cada sala de luta: **entrar** (as peças já vêm posicionadas; Enter, Tab ou Y arrumam), **limpar**, **pegar o prêmio** no meio e **escolher a porta**, que mostra o que vem depois.
 
@@ -56,6 +56,9 @@ Entre os turnos fica o **quartinho do Zé**: vales compram móveis, feitos liber
 - **Nunca mude `volume_db` de um tocador que está tocando.** Na Godot 4.7.2 isso derruba o jogo de vez em quando (reproduzido em 28/12/2026). Use o volume da camada ou pare antes.
 - Tremor e clarões têm opção para desligar. Efeito novo que pisca precisa respeitar `Opcoes.claroes`.
 - **Switch:** tudo o que muda lá passa por `Plataforma.switch`; no PC nada muda. Detalhes e motivos em `SWITCH.md`. O processador é o gargalo: cenário parado é pintado uma vez, nada se redesenha fora da tela, e plugin nativo ou C# não funcionam.
+- **Atualização pelo jogo** (`Atualizador`, só no Switch, em Opções): baixa o `.pck` para `data/versoes/`, confere tamanho e SHA-256 e muda o `args.txt`. O `.pck` em uso nunca é tocado, e só o apontador muda. Não procura sozinho, não aceita outro motor nem outro endereço, e volta atrás se a versão nova não rodar 5 s em três aberturas. Nada em `data/` fora de `versoes/` e `atualizacao.json` pode ser apagado.
+- **Download sem thread:** com `use_threads`, cancelar com o Wi-Fi caído congela o jogo.
+- **No cartão, renomear por cima falha:** apague antes.
 - No máximo 9 peças (`limite_de_pecas`).
 - Martelada em peça desarmada ou estátua caída conserta. Um toque do martelo vale uma vez.
 - O jogo inteiro funciona no controle, menus e preparação incluídos. Toda ação nova precisa de botão no controle e texto para os dois (`Entrada.no_controle`, `Entrada.botao()`).
@@ -80,7 +83,7 @@ Desenho animado de contorno grosso numa masmorra escura, iluminada por tochas.
 | Pasta | Conteúdo |
 | --- | --- |
 | `dados/` | Números e textos. `run.tres`: roteiro do andar e preços; `andares/`; `plantas/` (geradas); `temas/`: turmas; `condicoes/`: riscos; `setores/`; `bonus/`: prêmios; `martelos/`: todas as armas; `ocorrencias/`; `maquina/` |
-| `jogo/nucleo/` | `Plataforma` (o que muda no Switch, medidor), `Reacao` (o que os setores fazem), `Efeitos` (faíscas, tremor, congelamento), `Som`, `Musica`, `Opcoes`, `Traco` (desenho), `Boneco` (animação), `Entrada` (teclado ou controle, vibração) |
+| `jogo/nucleo/` | `Plataforma` (o que muda no Switch, medidor), `Atualizador` (versão nova pelo Wi-Fi), `Reacao` (o que os setores fazem), `Efeitos` (faíscas, tremor, congelamento), `Som`, `Musica`, `Opcoes`, `Traco` (desenho), `Boneco` (animação), `Entrada` (teclado ou controle, vibração) |
 | `jogo/turno/` | `Turno`: estado da run, melhorias, sorteio das portas, gorjetas e jogo salvo. `Perfil`: o que fica entre os turnos |
 | `jogo/zelador/` | Jogador |
 | `jogo/armas/` | `arma.gd` é a base; `Martelo`, `Rodo` (e `Vapor`), `Pregadora` (e `Prego`), `Desentupidor` |
@@ -118,6 +121,7 @@ Desenho animado de contorno grosso numa masmorra escura, iluminada por tochas.
 - **Som novo:** receita em `arte/como_foi_feita/sons.py`, arquivos em `sons/`.
 - **Gerar o `.exe`:** Projeto > Exportar > Windows, na Godot. Na primeira vez ela pede para baixar os modelos de exportação.
 - **Gerar para o Switch:** `gerar-switch.bat` (o guia é o `SWITCH.md`). `switch-no-pc.bat` abre a mesma versão no PC. Os testes rodam nos dois modos: com `ZELADOR_SWITCH=1` e `--fixed-fps 60` para o Switch.
+- **Publicar versão para o Switch:** só quando o dono pedir. Aumente a versão em `project.godot` e no preset do Switch em `export_presets.cfg`, escreva `novidades.txt` (versão na primeira linha), faça commit e push, e rode `publicar-versao.bat`.
 - **Turma, risco ou ocorrência:** crie o arquivo na pasta de `dados/`. Risco novo age com `Turno.regra(&"id", padrao)`.
 
 ## Dificuldade medida
@@ -149,7 +153,7 @@ São amostras pequenas: servem para comparar antes e depois, não como verdade.
 - [x] **5. Acabamento:** música própria, sons gravados, opções, peças pintadas e `.exe`. Montado em 28/12/2026; aprovada em 28/12/2026.
 - [ ] **6. A Ronda:** quatro andares, 21 salas desenhadas, portas, salas de compra e cura, quatro chefes com três fases, turista e alquimista, e três armas novas com 14 melhorias. Montada em 28/12/2026; jogada em 29/12/2026: gostou das armas, mas a pregadora parecia o martelo, o rodo se jogava sozinho e dava para pegar todas as melhorias.
 - [ ] **7. Builds:** setores, crachá com limite, níveis, dez combinações de setores, rodo com ritmo, pregadora refeita e seis modelos de arma. Montada em 29/12/2026; falta jogar e aprovar.
-- [ ] **Switch:** port caseiro com `bavvtm/godot-platform-switch`. Jogo adaptado em 29/12/2026; roda no console e o combate está bom. Capa e quartinho refeitos em 29/12/2026 para ficarem fluidos; falta medir no console com o roteiro do `SWITCH.md`.
+- [ ] **Switch:** port caseiro com `bavvtm/godot-platform-switch`. Jogo adaptado em 29/12/2026; roda no console e o combate está bom. Capa e quartinho refeitos em 29/12/2026 para ficarem fluidos; no console, a capa ficou em 60 quadros por segundo; falta medir o quartinho e as salas (a primeira ficou em 43). Atualização pelo jogo montada na versão 0.8.0: a troca de `.pck` foi provada no console em 29/12/2026; falta testar o botão lá.
 
 Versões: https://github.com/victorschmidt21/zelador, direto na `main`.
 

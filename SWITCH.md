@@ -4,13 +4,39 @@ Versão caseira (`.nro`), para um Switch desbloqueado com Atmosphère. Não serv
 
 ## Gerar
 1. **Uma vez só:** na [página de versões](https://github.com/bavvtm/godot-platform-switch/releases/latest), em Assets, baixe o arquivo que começa com `switch_exporter` e termina em `.zip`. Deixe em Downloads: o `gerar-switch.bat` extrai sozinho para `addons/switch_exporter`. É o motor da Godot 4.7.2 já compilado para o Switch.
-2. Rode `gerar-switch.bat`. Sai a pasta `pronto/switch/o-zelador`, com `o-zelador.nro` e `o-zelador.pck`.
-3. Copie a pasta `o-zelador` para dentro de `switch`, no cartão SD. Os dois arquivos andam sempre juntos: de versões diferentes, não combinam.
+2. Rode `gerar-switch.bat`. Sai a pasta `pronto/switch/o-zelador`, com `o-zelador.nro`, `o-zelador.pck`, `motor.txt` e `args.txt`.
+3. Copie a pasta `o-zelador` para dentro de `switch`, no cartão SD. Copie sempre os quatro e não apague a pasta `data` do cartão. Um `.pck` novo abre com um `.nro` antigo se o motor for o mesmo (testado no console em 29/12/2026); é isso que o `motor.txt` guarda.
 
 ## Abrir
 Abra o Homebrew Menu **segurando R ao iniciar um jogo instalado**. Pelo Álbum falta memória e ele não abre. A primeira vez pode passar uns 20 segundos em tela preta: não feche.
 
 O progresso fica em `switch/o-zelador/data`, no cartão, separado do PC. Apagar a pasta do jogo apaga o progresso.
+
+## Atualizar pelo próprio jogo
+No Switch: **Opções > Procurar atualização**, a partir da capa. O jogo mostra versão, tamanho e novidades, baixa com o seu sim, confere e pede para fechar e abrir de novo. Não deixe o console dormir durante o download: o port não tem como impedir, e a conexão cai. Se cair, nada muda.
+
+A primeira versão com o botão (0.8.0) precisa ir por cabo ou FTP.
+
+**Como funciona.** O jogo não troca o arquivo em uso. A versão nova vai para `data/versoes/` e o `args.txt`, ao lado do `.nro`, passa a apontar para ela. O progresso fica em `data` e não é tocado.
+
+**Se a versão nova não abrir.** O jogo conta as aberturas em que ela não rodou 5 segundos. Na terceira, volta para a anterior e avisa. Se ela travar antes de rodar qualquer coisa, essa conta não acontece: **apague `switch/o-zelador/args.txt`** por cabo ou FTP, e o jogo volta a abrir o `.pck` ao lado do `.nro`.
+
+**Instalar por cabo ou FTP depois disso.** Envie também o `args.txt` e o `motor.txt`. Sem o `args.txt` novo, o console continua abrindo a versão que baixou antes.
+
+**Publicar uma versão.**
+1. Aumente o número em `project.godot` (`config/version`) e em `export_presets.cfg` (`application/version`, no preset do Switch).
+2. Em `novidades.txt`, ponha o número na primeira linha e o texto embaixo, com até 280 letras.
+3. Faça commit e push.
+4. Rode `publicar-versao.bat`. Ele precisa do Git e do `gh` instalados, com `gh auth login` feito uma vez, e de uma pasta baixada com `git clone`.
+
+**Conferir no console, uma vez:**
+1. Atualizar com o Wi-Fi normal e conferir versão e progresso.
+2. Desligar o Wi-Fi no meio do download. Em uns 20 segundos ele avisa, e o jogo atual abre normalmente.
+3. Procurar de novo já atualizado: tem que dizer que está em dia.
+4. Atualizar uma segunda vez, partindo de uma versão que já foi baixada.
+5. Enviar uma versão por cabo ou FTP e conferir que é ela que abre.
+
+**Medido no console em 29/12/2026:** 26 MB em 62 segundos, 1 segundo para conferir. Renomear por cima de um arquivo existente falha.
 
 ## Medir a capa e o quartinho
 Meta: 60 quadros por segundo no portátil e nenhum quadro acima de 33 ms ao mover o foco.

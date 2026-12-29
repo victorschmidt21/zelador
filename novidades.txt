@@ -1,0 +1,2 @@
+0.8.0
+O jogo agora baixa versões novas pelo Wi-Fi, em Opções. Capa e quartinho ficaram mais leves, e dá para ver o objeto escolhido.

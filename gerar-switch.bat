@@ -34,15 +34,22 @@ echo Gerando o jogo para o Switch...
 "%CONSOLE%" --headless --path . --export-release "Nintendo Switch" "%SAIDA%\o-zelador.nro" > pronto\switch\geracao.txt 2>&1
 if not exist "%SAIDA%\o-zelador.nro" goto falhou
 if not exist "%SAIDA%\o-zelador.pck" goto falhou
+rem A atualizacao dentro do jogo so aceita .pck feito para o mesmo motor.
+if exist "%SAIDA%\motor.txt" del "%SAIDA%\motor.txt"
+powershell -NoProfile -Command "(Get-FileHash 'addons\switch_exporter\templates\release' -Algorithm SHA256).Hash.ToLower()" > "%SAIDA%\motor.txt"
+rem Copiar este args.txt zera o apontador: o console volta a abrir o .pck desta pasta.
+> "%SAIDA%\args.txt" echo # usado pela atualizacao dentro do jogo
 echo.
 echo Pronto. Copie a pasta pronto\switch\o-zelador para a pasta switch do cartao SD.
-echo Os dois arquivos vao sempre juntos.
+echo Os quatro arquivos vao sempre juntos. Nao apague a pasta data do cartao.
+if "%~1"=="quieto" exit /b 0
 start "" "%CD%\pronto\switch"
 pause
 exit /b 0
 :falhou
 echo.
 echo Nao saiu. O motivo esta em pronto\switch\geracao.txt
+if "%~1"=="quieto" exit /b 1
 start "" notepad "pronto\switch\geracao.txt"
 pause
 exit /b 1

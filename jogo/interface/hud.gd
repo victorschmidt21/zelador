@@ -15,6 +15,9 @@ const ESPERA_DOS_BOTOES := 0.45
 
 var _vez_da_tela := 0
 var _vendo_controles := false
+var _vendo_atualizacao := false
+var _barra: Control = null
+var _avisou := false
 var _susto := 0.0
 var _vida_mostrada := 0
 var _letreiro := Control.new()
@@ -65,6 +68,7 @@ func _ready() -> void:
 	Perfil.modelo_novo.connect(_ao_abrir_modelo)
 	Entrada.mudou.connect(_ao_trocar_aparelho)
 	Input.joy_connection_changed.connect(_ao_conectar_controle)
+	Atualizador.mudou.connect(_ao_mudar_atualizacao)
 	await sala.ready
 	capa.entrar()
 	_piscar_cortina()
@@ -174,6 +178,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		_pausar(not get_tree().paused)
 	elif get_tree().paused and e.is_action_pressed(&"ui_cancel"):
 		_pausar(false)
+	elif _vendo_atualizacao and e.is_action_pressed(&"ui_cancel"):
+		_sair_da_atualizacao()
 	elif _vendo_controles and e.is_action_pressed(&"ui_cancel"):
 		_capa()
 
@@ -298,6 +304,8 @@ func _por_botoes(caixa: BoxContainer, acoes: Array) -> void:
 		var b := Button.new()
 		b.text = a[0]
 		b.custom_minimum_size = Vector2(280 if caixa == menu_capa else 200, 58)
+		if b.text.length() > 16 and caixa == botoes:
+			b.custom_minimum_size.x = 270
 		if caixa == botoes and acoes.size() > 3:
 			# Quatro botões só cabem na folha se encolherem.
 			b.custom_minimum_size.x = 142
@@ -334,6 +342,13 @@ func _liberar_botoes(caixas: Array) -> void:
 
 func _capa() -> void:
 	_vendo_controles = false
+	_vendo_atualizacao = false
+	if Atualizador.aviso and not _avisou:
+		_avisou = true
+		menu_capa.visible = false
+		cobertura.visible = true
+		_montar("Atualização", Atualizador.aviso, [["Fechar o jogo", get_tree().quit], ["Depois", _capa]])
+		return
 	folha.visible = false
 	cobertura.visible = false
 	menu_capa.visible = true
@@ -350,7 +365,13 @@ func _ver_opcoes() -> void:
 	_vendo_controles = not na_pausa
 	menu_capa.visible = false
 	cobertura.visible = true
-	_montar("Opções", " ", [["Voltar", _pausar.bind(true) if na_pausa else _capa]])
+	var acoes: Array = [["Voltar", _pausar.bind(true) if na_pausa else _capa]]
+	# Só pela capa: no meio de uma luta não é hora de trocar o jogo.
+	if Atualizador.disponivel() and not na_pausa:
+		acoes.append(["Procurar atualização", _ver_atualizacao])
+	_montar("Opções", " ", acoes)
+	if Plataforma.switch:
+		titulo.text = "Opções (versão %s)" % Atualizador.instalada()
 	texto.visible = false
 	ajustes.visible = true
 	_esvaziar(ajustes)
@@ -368,6 +389,55 @@ func _ver_opcoes() -> void:
 		for l: LinhaOpcao in ajustes.get_children():
 			l.custom_minimum_size.y = 33.0
 	_liberar_botoes([ajustes, botoes])
+
+
+## Uma folha só para a atualização. Quem muda o texto é o Atualizador.
+func _ver_atualizacao() -> void:
+	_vendo_atualizacao = true
+	Atualizador.procurar()
+
+
+func _sair_da_atualizacao() -> void:
+	_vendo_atualizacao = false
+	Atualizador.cancelar()
+	_ver_opcoes()
+
+
+func _ao_mudar_atualizacao() -> void:
+	if not _vendo_atualizacao:
+		return
+	if Atualizador.estado == Atualizador.Estado.BAIXANDO and _barra:
+		_mostrar_progresso()
+		return
+	_barra = null
+	var sair: Array = ["Voltar", _sair_da_atualizacao]
+	var cancelar: Array = ["Cancelar", _sair_da_atualizacao]
+	var acoes: Array = [sair]
+	match Atualizador.estado:
+		Atualizador.Estado.PROCURANDO, Atualizador.Estado.BAIXANDO, Atualizador.Estado.CONFERINDO: acoes = [cancelar]
+		Atualizador.Estado.NOVA: acoes = [["Baixar", Atualizador.baixar], ["Agora não", _sair_da_atualizacao]]
+		Atualizador.Estado.PRONTO: acoes = [["Fechar o jogo", get_tree().quit], ["Depois", _sair_da_atualizacao]]
+		Atualizador.Estado.ERRO: acoes = [["Tentar de novo", Atualizador.procurar], sair]
+	_montar("Atualização", Atualizador.mensagem if Atualizador.mensagem else " ", acoes)
+	if Atualizador.estado == Atualizador.Estado.BAIXANDO:
+		_esvaziar(ajustes)
+		ajustes.visible = true
+		_barra = Control.new()
+		_barra.custom_minimum_size = Vector2(560, 210)
+		_barra.draw.connect(_desenhar_progresso)
+		ajustes.add_child(_barra)
+		_mostrar_progresso()
+
+
+func _mostrar_progresso() -> void:
+	texto.text = "Baixando a versão %s: %d de %d MB.\nNão deixe o console dormir." % [Atualizador.ficha.versao, Atualizador.baixados / 1048576, ceili(Atualizador.ficha.tamanho / 1048576.0)]
+	_barra.queue_redraw()
+
+
+func _desenhar_progresso() -> void:
+	var cheios := 20.0 * Atualizador.baixados / float(Atualizador.ficha.tamanho)
+	for i in 20:
+		Traco.caixa(_barra, Rect2(4 + i * 28, 176, 22, 26), 4, Traco.LARANJA if i < int(cheios) else Color("c9b99a"), 3)
 
 
 func _ver_controles() -> void:

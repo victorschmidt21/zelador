@@ -86,6 +86,11 @@ func _ready() -> void:
 	await _teste("quartinho: todo objeto é alcançado pelo direcional", _vizinhos)
 	await _teste("menus: segurar repete, tremor do analógico não", _repetidor)
 	await _teste("troca de arma é gravada ao sair do quartinho", _gravacao_junta)
+	await _teste("atualização: versões, ficha e motor", _atualiza_ficha)
+	await _teste("atualização: baixa, confere e troca o apontador", _atualiza_troca)
+	await _teste("atualização: falha não mexe no que está instalado", _atualiza_falha)
+	await _teste("atualização: três aberturas sem confirmar voltam atrás", _atualiza_volta)
+	await _teste("atualização: tela no controle, e nada no PC nem na pausa", _atualiza_tela)
 	await _teste("switch: botões, HOME, sala pintada e medidor", _switch)
 	await _teste("armas novas com todas as melhorias e peças", _armas_completas)
 	print("\n%s" % ("TUDO CERTO" if _falhas == 0 else "%d FALHA(S)" % _falhas))
@@ -1456,6 +1461,298 @@ func _sala_escondida() -> bool:
 	if not (limpa and a_vista):
 		print("  ", [limpa, a_vista, _sala.estado])
 	return limpa and a_vista
+
+
+# --- atualização: uma pasta de mentira no lugar do cartão, sem internet
+
+const MOTOR := "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+var _livro := {}
+var _pacote := PackedByteArray()
+var _pedidos: Array[String] = []
+var _resposta := [HTTPRequest.RESULT_SUCCESS, 200]
+
+
+## Fora de user://, que tem espaço no nome.
+func _cartao() -> String:
+	return OS.get_temp_dir().path_join("zelador_teste_cartao")
+
+
+func _apagar_pasta(p: String) -> void:
+	for n in DirAccess.get_files_at(p):
+		DirAccess.remove_absolute(p.path_join(n))
+	for n in DirAccess.get_directories_at(p):
+		_apagar_pasta(p.path_join(n))
+	DirAccess.remove_absolute(p)
+
+
+func _montar_cartao() -> String:
+	var p := _cartao()
+	if DirAccess.dir_exists_absolute(p):
+		_apagar_pasta(p)
+	DirAccess.make_dir_recursive_absolute(p.path_join("data"))
+	_por_arquivo(p.path_join("motor.txt"), MOTOR + "\r\n")
+	_por_arquivo(p.path_join("args.txt"), "# usado pela atualizacao\n")
+	_por_arquivo(p.path_join("o-zelador.pck"), "de sempre")
+	_pacote.resize(1300000)
+	_pacote.fill(7)
+	_livro = _ficha_boa("99.0.0")
+	_resposta = [HTTPRequest.RESULT_SUCCESS, 200]
+	_pedidos.clear()
+	Plataforma.switch = true
+	Atualizador.rede = _rede_de_mentira
+	Atualizador.abrir(p)
+	return p
+
+
+func _desmontar_cartao(era_switch: bool) -> void:
+	Atualizador.cancelar()
+	_apagar_pasta(_cartao())
+	Atualizador.set("_pasta", "")
+	Atualizador.rede = Callable(Atualizador, "_pedir")
+	Atualizador.estado = Atualizador.Estado.PARADO
+	Atualizador.aviso = ""
+	Plataforma.switch = era_switch
+
+
+func _ficha_boa(versao: String) -> Dictionary:
+	var conta := HashingContext.new()
+	conta.start(HashingContext.HASH_SHA256)
+	conta.update(_pacote)
+	return {versao = versao, motor = MOTOR, tamanho = _pacote.size(), sha256 = conta.finish().hex_encode(), pck = "https://github.com/victorschmidt21/zelador/releases/download/v%s/o-zelador.pck" % versao, novidades = "Teste."}
+
+
+func _por_arquivo(arquivo: String, conteudo: String) -> void:
+	FileAccess.open(arquivo, FileAccess.WRITE).store_string(conteudo)
+
+
+func _rede_de_mentira(endereco: String, destino: String) -> Array:
+	_pedidos.append(endereco)
+	await get_tree().process_frame
+	if destino == "":
+		return [_resposta[0], _resposta[1], JSON.stringify(_livro).to_utf8_buffer()]
+	FileAccess.open(destino, FileAccess.WRITE).store_buffer(_pacote)
+	return [_resposta[0], _resposta[1], PackedByteArray()]
+
+
+func _atualiza_ficha() -> bool:
+	var era := Plataforma.switch
+	var p := _montar_cartao()
+	var a := Atualizador
+	var ordem: bool = a.mais_nova("0.10.0", "0.9.0") and a.mais_nova("1.0.0", "0.99.9") and not a.mais_nova("0.9.0", "0.10.0") and not a.mais_nova("0.8.0", "0.8.0")
+	var aceita: bool = a.ler_ficha(JSON.stringify(_livro)).get("tamanho", 0) == _pacote.size()
+	var recusa := true
+	for troca: Array in [["versao", "1.0"], ["versao", "../../1"], ["versao", 1.0], ["tamanho", "1300000"], ["tamanho", -5], ["tamanho", 9.0e12], ["tamanho", 1300000.5], ["sha256", "abc"], ["motor", null], ["novidades", []], ["pck", "https://exemplo.com/o-zelador.pck"], ["pck", "http://github.com/victorschmidt21/zelador/releases/download/v99.0.0/o-zelador.pck"], ["pck", "https://github.com/victorschmidt21/zelador/releases/download/v98.0.0/o-zelador.pck"]]:
+		var f := _livro.duplicate()
+		f[troca[0]] = troca[1]
+		recusa = recusa and a.ler_ficha(JSON.stringify(f)).is_empty()
+	for campo: String in _livro:
+		var f := _livro.duplicate()
+		f.erase(campo)
+		recusa = recusa and a.ler_ficha(JSON.stringify(f)).is_empty()
+	recusa = recusa and a.ler_ficha("[1, 2").is_empty() and a.ler_ficha("[]").is_empty() and a.ler_ficha("").is_empty()
+	# Igual ou mais antiga nunca é oferecida.
+	_livro = _ficha_boa(a.instalada())
+	await a.procurar()
+	var em_dia: bool = a.estado == Atualizador.Estado.EM_DIA
+	_livro = _ficha_boa("0.0.1")
+	await a.procurar()
+	em_dia = em_dia and a.estado == Atualizador.Estado.EM_DIA
+	# Outro motor, ou motor sem registro.
+	_livro = _ficha_boa("99.0.0")
+	_livro.motor = MOTOR.replace("a", "b")
+	await a.procurar()
+	var motor: bool = a.mensagem == Atualizador.OUTRO_MOTOR
+	_livro.motor = MOTOR
+	DirAccess.remove_absolute(p.path_join("motor.txt"))
+	await a.procurar()
+	motor = motor and a.mensagem == Atualizador.OUTRO_MOTOR and a.estado == Atualizador.Estado.ERRO
+	var avisos := true
+	for caso: Array in [[HTTPRequest.RESULT_CANT_RESOLVE, 0, Atualizador.SEM_INTERNET], [HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR, 0, Atualizador.CERTIFICADO], [HTTPRequest.RESULT_SUCCESS, 404, Atualizador.NADA_PUBLICADO], [HTTPRequest.RESULT_SUCCESS, 503, Atualizador.RESPOSTA_RUIM]]:
+		_resposta = [caso[0], caso[1]]
+		await a.procurar()
+		avisos = avisos and a.mensagem == caso[2]
+	# As duas versões escritas no projeto andam juntas.
+	var preset := ConfigFile.new()
+	preset.load("res://export_presets.cfg")
+	var juntas: bool = preset.get_value("preset.1.options", "application/version") == a.instalada()
+	_desmontar_cartao(era)
+	var ok := ordem and aceita and recusa and em_dia and motor and avisos and juntas
+	if not ok:
+		print("  ", [ordem, aceita, recusa, em_dia, motor, avisos, juntas])
+	return ok
+
+
+func _atualiza_troca() -> bool:
+	var era := Plataforma.switch
+	var p := _montar_cartao()
+	var a := Atualizador
+	_por_arquivo(p.path_join("data/perfil.json"), "progresso")
+	await a.procurar()
+	var ofereceu: bool = a.estado == Atualizador.Estado.NOVA and "99.0.0" in a.mensagem
+	await a.baixar()
+	var alvo := p.path_join("data/versoes/o-zelador-99.0.0.pck")
+	var args := FileAccess.get_file_as_string(p.path_join("args.txt"))
+	var trocou: bool = a.estado == Atualizador.Estado.PRONTO and FileAccess.get_file_as_bytes(alvo) == _pacote and a.call("_apontado", args) == alvo and args.ends_with("--main-pack %s\n" % alvo) and " " not in alvo
+	var limpo := not FileAccess.file_exists(alvo + ".parte") and not FileAccess.file_exists(p.path_join("args.txt.novo"))
+	# Apertar de novo antes de reabrir não baixa outra vez.
+	_pedidos.clear()
+	await a.procurar()
+	var esperou: bool = a.estado == Atualizador.Estado.PRONTO and _pedidos.is_empty()
+	# Sem reabrir, o tempo na capa não confirma nada.
+	_sala.mostrar_capa()
+	a.set("_rodando", 10.0)
+	a.set_process(true)
+	await _esperar(6)
+	esperou = esperou and not a.call("_ler_diario").confirmada and FileAccess.file_exists(alvo)
+	# Reabriu, rodou e confirmou. Depois vem outra: a anterior só sai no fim.
+	a.abrir(p)
+	a.set("_rodando", 10.0)
+	await _esperar(6)
+	var confirmou: bool = a.call("_ler_diario").confirmada
+	_livro = _ficha_boa("99.1.0")
+	await a.procurar()
+	await a.baixar()
+	var guardou := FileAccess.file_exists(alvo)
+	a.abrir(p)
+	guardou = guardou and FileAccess.file_exists(alvo)
+	a.set("_rodando", 10.0)
+	await _esperar(6)
+	var novo := p.path_join("data/versoes/o-zelador-99.1.0.pck")
+	var tirou := not FileAccess.file_exists(alvo) and FileAccess.file_exists(novo)
+	var intacto := FileAccess.get_file_as_string(p.path_join("data/perfil.json")) == "progresso" and FileAccess.file_exists(p.path_join("o-zelador.pck"))
+	# Instalar por cabo zera o apontador: vale o .pck ao lado do .nro.
+	_por_arquivo(p.path_join("args.txt"), "# usado pela atualizacao\n")
+	a.abrir(p)
+	a.set("_rodando", 10.0)
+	await _esperar(6)
+	var cabo: bool = a.aviso == "" and not FileAccess.file_exists(novo) and "--main-pack" not in FileAccess.get_file_as_string(p.path_join("args.txt"))
+	_desmontar_cartao(era)
+	var ok := ofereceu and trocou and limpo and esperou and confirmou and guardou and tirou and intacto and cabo
+	if not ok:
+		print("  ", [ofereceu, trocou, limpo, esperou, confirmou, guardou, tirou, intacto, cabo])
+	return ok
+
+
+func _atualiza_falha() -> bool:
+	var era := Plataforma.switch
+	var p := _montar_cartao()
+	var a := Atualizador
+	var args := FileAccess.get_file_as_string(p.path_join("args.txt"))
+	var intacto := func() -> bool: return FileAccess.get_file_as_string(p.path_join("args.txt")) == args and DirAccess.get_files_at(p.path_join("data/versoes")).is_empty() and not FileAccess.file_exists(p.path_join("data/atualizacao.json"))
+	var ok := true
+	for caso: Array in [["tamanho", _pacote.size() + 1], ["sha256", MOTOR]]:
+		_livro = _ficha_boa("99.0.0")
+		_livro[caso[0]] = caso[1]
+		await a.procurar()
+		await a.baixar()
+		if a.mensagem != Atualizador.DEFEITO or not intacto.call():
+			print("  ", caso[0], " ", a.mensagem)
+			ok = false
+	# O Wi-Fi cai no meio.
+	_livro = _ficha_boa("99.0.0")
+	await a.procurar()
+	_resposta = [HTTPRequest.RESULT_CONNECTION_ERROR, 0]
+	await a.baixar()
+	ok = ok and a.mensagem == Atualizador.CAIU and intacto.call()
+	# Cancelar enquanto baixa e enquanto confere.
+	_resposta = [HTTPRequest.RESULT_SUCCESS, 200]
+	for quando: int in [Atualizador.Estado.BAIXANDO, Atualizador.Estado.CONFERINDO]:
+		await a.procurar()
+		a.baixar()
+		for i in 60:
+			if a.estado == quando:
+				break
+			await get_tree().process_frame
+		a.cancelar()
+		for i in 12:
+			await get_tree().process_frame
+		if a.estado != Atualizador.Estado.PARADO:
+			ok = false
+		# A rede de mentira ainda grava depois do cancelamento; a de verdade, não.
+		if quando == Atualizador.Estado.CONFERINDO:
+			ok = ok and intacto.call()
+	_desmontar_cartao(era)
+	# Pasta com espaço: o motor não saberia ler o caminho.
+	return ok and not a.call("_caminho_vale", "sdmc:/switch/o zelador/data/x.pck") and a.call("_caminho_vale", "sdmc:/switch/o-zelador/data/x.pck")
+
+
+func _atualiza_volta() -> bool:
+	var era := Plataforma.switch
+	var p := _montar_cartao()
+	var a := Atualizador
+	await a.procurar()
+	await a.baixar()
+	var alvo := p.path_join("data/versoes/o-zelador-99.0.0.pck")
+	var apontado := func() -> String: return a.call("_apontado", FileAccess.get_file_as_string(p.path_join("args.txt")))
+	a.abrir(p)
+	a.abrir(p)
+	var tentou: bool = apontado.call() == alvo and a.aviso == ""
+	a.abrir(p)
+	# Está em uso: só sai do cartão na abertura seguinte.
+	_sala.mostrar_capa()
+	a.set("_rodando", 10.0)
+	await _esperar(6)
+	var voltou: bool = apontado.call() == "" and "99.0.0" in a.aviso and FileAccess.file_exists(alvo)
+	a.abrir(p)
+	a.set("_rodando", 10.0)
+	await _esperar(6)
+	var limpou: bool = not FileAccess.file_exists(alvo) and a.aviso == ""
+	await a.procurar()
+	var avisou: bool = "já falhou" in a.mensagem
+	_desmontar_cartao(era)
+	var ok := tentou and voltou and limpou and avisou
+	if not ok:
+		print("  ", [tentou, voltou, limpou, avisou])
+	return ok
+
+
+func _atualiza_tela() -> bool:
+	var era := Plataforma.switch
+	var hud := _sala.get_node("Hud")
+	var textos := func() -> Array: return (hud.get("botoes") as Node).get_children().map(func(b: Button) -> String: return b.text)
+	# No PC nada muda e nada é consultado, nem com a pasta montada.
+	_montar_cartao()
+	Plataforma.switch = false
+	_sala.mostrar_capa()
+	hud.call("_ver_opcoes")
+	await Atualizador.procurar()
+	var no_pc: bool = textos.call() == ["Voltar"] and _pedidos.is_empty()
+	Plataforma.switch = true
+	# Na pausa também não.
+	_sala.novo_turno()
+	_sala.comecar_luta()
+	hud.call("_pausar", true)
+	hud.call("_ver_opcoes")
+	var na_pausa: bool = textos.call() == ["Voltar"]
+	hud.call("_pausar", false)
+	_sala.mostrar_capa()
+	hud.call("_ver_opcoes")
+	var tem: bool = textos.call().size() == 2 and _pedidos.is_empty()
+	await _esperar(80)
+	((hud.get("botoes") as Node).get_child(1) as Button).grab_focus()
+	if not era:
+		Plataforma.call("_trocar_a_e_b")
+	await _tocar(JOY_BUTTON_A)
+	await _esperar(80)
+	var nova: bool = textos.call() == ["Baixar", "Agora não"]
+	await _tocar(JOY_BUTTON_A)
+	for i in 200:
+		if Atualizador.estado == Atualizador.Estado.PRONTO:
+			break
+		await _esperar(2)
+	var pronto: bool = textos.call() == ["Fechar o jogo", "Depois"]
+	await _esperar(80)
+	await _tocar(JOY_BUTTON_B)
+	if not era:
+		Plataforma.call("_trocar_a_e_b")
+	var saiu: bool = not hud.get("_vendo_atualizacao") and textos.call().size() == 2
+	_sala.mostrar_capa()
+	_desmontar_cartao(era)
+	var ok := no_pc and na_pausa and tem and nova and pronto and saiu
+	if not ok:
+		print("  ", [no_pc, na_pausa, tem, nova, pronto, saiu], textos.call())
+	return ok
 
 
 func _abrir_quartinho() -> Quartinho:
