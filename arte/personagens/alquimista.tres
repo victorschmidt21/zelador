@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DadosBoneco" format=3]
+
+[ext_resource type="Script" path="res://jogo/nucleo/dados_boneco.gd" id="1"]
+[ext_resource type="Texture2D" path="res://arte/personagens/alquimista.png" id="2"]
+[ext_resource type="Texture2D" path="res://arte/personagens/alquimista_relevo.png" id="3"]
+
+[sub_resource type="CanvasTexture" id="t"]
+diffuse_texture = ExtResource("2")
+normal_texture = ExtResource("3")
+
+[resource]
+script = ExtResource("1")
+textura = SubResource("t")
+escala = 4.0
+partes = {
+&"cabeca": [Rect2(0, 0, 201, 212), Vector2(-26.75, -59.50), Vector2(1.00, -13.00)],
+&"tronco": [Rect2(205, 0, 153, 167), Vector2(-18.00, -18.50), Vector2(0.00, 14.00)],
+&"capa": [Rect2(362, 0, 103, 158), Vector2(-24.25, -18.75), Vector2(-6.00, -12.00)],
+&"arma": [Rect2(469, 0, 112, 138), Vector2(-7.75, -19.50), Vector2(0.00, 0.00)],
+&"braco_t": [Rect2(585, 0, 70, 104), Vector2(-20.50, -14.25), Vector2(-10.00, -8.00)],
+&"perna_t": [Rect2(659, 0, 68, 101), Vector2(-13.25, 1.50), Vector2(-6.00, 8.00)],
+&"perna_f": [Rect2(731, 0, 68, 101), Vector2(-1.25, 1.50), Vector2(6.00, 8.00)],
+&"braco": [Rect2(803, 0, 114, 63), Vector2(-7.00, -7.50), Vector2(0.00, 0.00)],
+&"olhos": [Rect2(0, 216, 100, 53), Vector2(-5.25, -33.25), Vector2(0.00, 0.00)],
+&"olhos_fecha": [Rect2(104, 216, 100, 53), Vector2(-5.25, -33.25), Vector2(0.00, 0.00)],
+&"olhos_dor": [Rect2(208, 216, 100, 53), Vector2(-5.25, -33.25), Vector2(0.00, 0.00)]
+}
+ombro = Vector2(8.0, -7.0)

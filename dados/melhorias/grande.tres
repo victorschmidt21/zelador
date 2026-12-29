@@ -8,3 +8,4 @@ id = &"grande"
 nome = "Marreta"
 descricao = "Martelo 60% maior. Mais fácil acertar, mais feio de ver."
 valor = 1.6
+armas = PackedStringArray("martelo")

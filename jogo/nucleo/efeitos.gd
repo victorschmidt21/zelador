@@ -188,9 +188,10 @@ func _draw() -> void:
 			var comprido: float = clampf(f.v.length() * 0.035, 1.0, 12.0)
 			draw_texture_rect(_brilho, Rect2(f.p - Vector2(f.r, f.r) * 2, Vector2(f.r, f.r) * 4), false, Color(cor, cor.a * 0.35))
 			draw_line(f.p - dir * comprido, f.p + dir * f.r, cor, f.r * 1.3, true)
+	var vista := (Sala.atual.camera.position if is_instance_valid(Sala.atual) and Sala.atual.camera else Vector2(600, 350)) - Vector2(600, 350)
 	for t in _textos:
 		var a := clampf(t.t * 3.0, 0.0, 1.0)
 		var largura := _fonte.get_string_size(t.s, HORIZONTAL_ALIGNMENT_LEFT, -1, t.tam).x
-		var p := Vector2(clampf(t.p.x - largura / 2.0, Sala.AREA.position.x, Sala.AREA.end.x - largura), t.p.y)
+		var p := Vector2(clampf(t.p.x - largura / 2.0, vista.x + 12.0, maxf(vista.x + 12.0, vista.x + 1188.0 - largura)), t.p.y)
 		draw_string_outline(_fonte, p, t.s, HORIZONTAL_ALIGNMENT_LEFT, -1, t.tam, 8, Color(Traco.TINTA, a))
 		draw_string(_fonte, p, t.s, HORIZONTAL_ALIGNMENT_LEFT, -1, t.tam, Color(t.cor, a))

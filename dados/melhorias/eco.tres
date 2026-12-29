@@ -8,3 +8,4 @@ id = &"eco"
 nome = "Martelo fantasma"
 descricao = "Cada arremesso solta dois ecos para os lados, com metade do dano."
 valor = 0.5
+armas = PackedStringArray("martelo")

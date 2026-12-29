@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="DadosDesentupidor" format=3]
+
+[ext_resource type="Script" path="res://jogo/armas/dados_desentupidor.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Desentupidor"
+descricao = "Gruda no herói; clique de novo e ele voa para onde você mira. O segundo botão puxa você até a ventosa."
+arte = &"desentupidor"
+familia = &"desentupidor"
+dano = 9.0
+empurrao = 60.0

@@ -9,3 +9,4 @@ categoria = "Martelo"
 nome = "Pegou o embalo"
 descricao = "Uma volta com 3 acertos deixa o próximo arremesso carregado."
 valor = 3.0
+armas = PackedStringArray("martelo")

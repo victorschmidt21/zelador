@@ -6,5 +6,5 @@
 script = ExtResource("1_pcdpd")
 id = &"pesada"
 nome = "Cabeça de chumbo"
-descricao = "O martelo causa 40% mais dano."
+descricao = "Sua arma causa 40% mais dano."
 valor = 1.4

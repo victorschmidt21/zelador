@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DadosAlquimista" format=3]
+
+[ext_resource type="Script" path="res://jogo/herois/alquimista/dados_alquimista.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Alquimista"
+plural = "Alquimistas"
+vida = 36.0
+velocidade = 84.0
+raio = 18.0
+golpe_recarga = 2.7
+custo = 3
+desde = 2

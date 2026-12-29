@@ -24,6 +24,10 @@ const FALAS_ALGOZ := {
 	"bardo": "O pior é que a música não sai da cabeça.",
 	"mago": "Quem mexeu no meu pilar?",
 	"paladino": "Bolha se estoura com vassoura. Anotado.",
+	"turista": "Perdi para um turista. Ele tirou foto.",
+	"alquimista": "A bota derreteu. Era a bota nova.",
+	"brunilda": "Ela gira. Quando para de girar, é a minha vez.",
+	"flambado": "O chef disse que eu estava cru.",
 	"fiscal": "Ela multou até a minha sombra.",
 	"galante": "Ele penteou o cabelo antes de me acertar. Antes!",
 	"raio": "Troquei a goteira por um para-raios. Era eu.",
@@ -98,8 +102,14 @@ func _montar() -> void:
 			(b.get_child(0) as CanvasItem).self_modulate = ESCURO
 	for i in Perfil.MARTELOS.size():
 		var id := Perfil.MARTELOS[i]
-		_objeto("martelo_" + id, Rect2(59 + i * 84, 84, 76, 170), "", _pegar_martelo.bind(id))
+		var g := _gancho(i)
+		_objeto("martelo_" + id, Rect2(g.x - 25, 74, 50, 186), "", _pegar_martelo.bind(id))
 	vales.text = str(Perfil.vales)
+
+
+## Onde cada arma pende no painel.
+func _gancho(i: int) -> Vector2:
+	return Vector2(78.0 + i * (360.0 / (Perfil.MARTELOS.size() - 1)), 98)
 
 
 func _objeto(nome: String, r: Rect2, arte: String, f: Callable) -> Button:
@@ -155,8 +165,8 @@ func _explicar() -> void:
 	var id := String(_focado.name)
 	var tecla := ("%s: " % Entrada.botao("a")) if Entrada.no_controle else "Clique: "
 	if id == "porta":
-		var no_meio := Turno.invasao_salva()
-		_papel("Bater o ponto", "Começa um turno. Na mão: %s%s.%s" % [Perfil.dados_martelo(Perfil.martelo).nome.to_lower(), ", periculosidade %d" % Perfil.nivel if Perfil.nivel else "", " O turno parado na invasão %d será descartado." % (no_meio + 1) if no_meio >= 0 else ""], tecla + "começar")
+		var no_meio := Turno.lugar_salvo()
+		_papel("Bater o ponto", "Começa um turno. Na mão: %s%s.%s" % [Perfil.dados_martelo(Perfil.martelo).nome.to_lower(), ", periculosidade %d" % Perfil.nivel if Perfil.nivel else "", " O turno parado em %s será descartado." % no_meio if no_meio else ""], tecla + "começar")
 	elif id == "mural":
 		_papel("Postais do chefe", "Cada feito traz um postal das férias, vales e alguma coisa nova. Você tem %d de %d." % [Perfil.feitos.size(), Perfil.lista_de_feitos().size()], tecla + "ver todos")
 	elif id == "placa":
@@ -182,12 +192,12 @@ func _explicar_martelo(id: StringName, tecla: String) -> void:
 	var d := Perfil.dados_martelo(id)
 	var feito := Perfil.trancado_por("martelo:" + id)
 	if feito:
-		_papel("Gancho vazio", "Para ganhar este martelo: %s" % feito.condicao, "Trancado")
+		_papel("Gancho vazio", "Para ganhar esta arma: %s" % feito.condicao, "Trancado")
 		return
 	var marca := ""
 	if Perfil.vitorias_com.has(String(id)):
 		var n := int(Perfil.vitorias_com[String(id)])
-		marca = " Já venceu com ele%s." % (", na periculosidade %d" % n if n else "")
+		marca = " Já venceu com ela%s." % (", na periculosidade %d" % n if n else "")
 	_papel(d.nome, d.descricao + marca, "Na sua mão" if Perfil.martelo == id else tecla + "pegar")
 
 
@@ -302,7 +312,7 @@ func _o_que_libera(f: DadosFeito) -> String:
 	for l in f.libera:
 		var p := l.split(":")
 		match p[0]:
-			"martelo": partes.append("um martelo novo, “%s”" % Perfil.dados_martelo(StringName(p[1])).nome)
+			"martelo": partes.append("a arma “%s”" % Perfil.dados_martelo(StringName(p[1])).nome)
 			"melhoria": partes.append("a melhoria " + Turno.melhoria(StringName(p[1])).nome)
 			"memorando": partes.append("o memorando " + Turno.dados_memorando(StringName(p[1])).nome)
 			"enfeite": partes.append("um troféu para o quartinho")
@@ -326,6 +336,14 @@ func _unhandled_input(e: InputEvent) -> void:
 
 # --- desenho do que se mexe
 
+## Martelo pende pela cabeça; as outras armas, em pé, porque são compridas.
+func _pendurada(i: int, id: StringName, balanco: float) -> Transform2D:
+	var g := _gancho(i)
+	if i < 5:
+		return Transform2D(balanco, Vector2(1.12, 1.12), 0.0, g) * Transform2D(0.0, Vector2(0, 24))
+	return Transform2D(balanco + PI / 2, Vector2(1.45, 1.45) if id != &"pregadora" else Vector2(1.7, 1.7), 0.0, g + Vector2(0, 26)) * Transform2D(0.0, Vector2(10, 0))
+
+
 func _desenhar() -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	# Martelos pendurados. Os trancados são só a sombra no painel.
@@ -339,7 +357,7 @@ func _desenhar() -> void:
 		var cor := Color(1.2, 1.15, 1.05) if foco else Color.WHITE
 		if not Perfil.liberado("martelo:" + id):
 			cor = Color(0.22, 0.11, 0.08, 0.55)
-		Traco.martelo(desenho, Transform2D(balanco, Vector2(1.55, 1.55), 0.0, Vector2(92 + i * 84, 106)) * Transform2D(0.0, Vector2(0, 24)), cor, Perfil.dados_martelo(id).arte)
+		Traco.martelo(desenho, _pendurada(i, id, balanco), cor, Perfil.dados_martelo(id).arte)
 	desenho.draw_set_transform_matrix(Transform2D.IDENTITY)
 	# Número na placa de periculosidade.
 	var fonte: Font = titulo.get_theme_font(&"font")
@@ -350,7 +368,7 @@ func _desenhar() -> void:
 	desenho.draw_texture_rect(Traco.mancha(), Rect2(ZE + Vector2(-80, 18), Vector2(160, 52)), false, Color(0.05, 0.02, 0.09, 0.8))
 	var raiz := Transform2D(0.0, Vector2(1.95, 1.95), 0.0, ZE - Vector2(0, pulo))
 	var tronco := _ze.corpo(desenho, raiz, 0.0)
-	_ze.braco(desenho, tronco, 0.85 + sin(t * 1.6) * 0.03, Perfil.dados_martelo(Perfil.martelo).arte, 1.15, Vector2(0, 9))
+	_ze.braco(desenho, tronco, 0.85 + sin(t * 1.6) * 0.03, Perfil.dados_martelo(Perfil.martelo).arte, 1.15 if Perfil.dados_martelo(Perfil.martelo).familia == &"martelo" else -0.5, Vector2(0, 9) if Perfil.dados_martelo(Perfil.martelo).familia == &"martelo" else Vector2.ZERO)
 	desenho.draw_set_transform_matrix(Transform2D.IDENTITY)
 	# Etiqueta de preço nos móveis que faltam.
 	for id: StringName in MOVEIS:

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosAndar" format=3]
+
+[ext_resource type="Script" path="res://jogo/mapa/dados_andar.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Arquivo Morto"
+frase = "Terceiro andar. Três vias de tudo, inclusive disto."
+arte = &"arquivo"
+quebravel = &"papelada"
+obstaculo = &"armario"
+perigo = &"estante"
+chefe = &"fiscal"
+frase_chefe = "Documento, por favor. Os dois."
+verba = 30.0
+verba_por_sala = 4.4
+grupos = 3
+ambiente = Color(0.549, 0.612, 0.580, 1)
+tocha = Color(1.000, 0.878, 0.541, 1)
+poeira = Color(1.000, 0.941, 0.784, 0.55)
+postal = "Esqueci de avisar: a fiscalização passa hoje. Sorria."

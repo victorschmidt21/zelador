@@ -7,6 +7,7 @@ const SUPORTE: Texture2D = preload("res://arte/sala/tocha.png")
 ## Na capa não há iluminação 2D: a chama leva um clarão pintado.
 @export var com_luz := true
 @export var escala_chama := 1.0
+@export var cor := Color("ff9d5c")
 
 var _chama := Node2D.new()
 var _calor: Node2D = null
@@ -18,14 +19,14 @@ func _ready() -> void:
 	if com_luz:
 		add_to_group(&"tochas")
 	if com_luz:
-		var l := Luz.criar(Color("ff9d5c"), 0.95, 680.0, 0.12)
+		var l := Luz.criar(cor, 0.95, 620.0, 0.12)
 		l.position = Vector2(0, 20)
 		add_child(l)
 		var calor := Node2D.new()
 		calor.material = Traco.soma()
 		calor.draw.connect(func() -> void:
 			var k := 1.0 + 0.1 * sin(Time.get_ticks_msec() * 0.009 + _fase)
-			calor.draw_texture_rect(Traco.mancha(), Rect2(-250, -120, 500, 430), false, Color(1.0, 0.42, 0.12, 0.2 * k)))
+			calor.draw_texture_rect(Traco.mancha(), Rect2(-250, -120, 500, 430), false, Color(cor.r, cor.g * 0.68, cor.b * 0.4, 0.17 * k)))
 		_calor = calor
 		add_child(calor)
 	_chama.material = Traco.sem_luz()

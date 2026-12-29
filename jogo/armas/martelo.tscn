@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jogo/armas/martelo.gd" id="1_mx4ey"]
+[ext_resource type="Resource" path="res://dados/martelo.tres" id="2_x6452"]
+[ext_resource type="Script" path="res://jogo/armas/martelo_desenho.gd" id="3_g4hka"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7l7k6"]
+radius = 14.0
+
+[node name="Martelo" type="CharacterBody2D" unique_id=1377037106]
+collision_layer = 8
+motion_mode = 1
+script = ExtResource("1_mx4ey")
+dados = ExtResource("2_x6452")
+
+[node name="Colisao" type="CollisionShape2D" parent="." unique_id=1415234641]
+shape = SubResource("CircleShape2D_7l7k6")
+
+[node name="Desenho" type="Node2D" parent="." unique_id=35594438]
+script = ExtResource("3_g4hka")

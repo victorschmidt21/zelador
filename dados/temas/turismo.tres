@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DadosTema" format=3]
+
+[ext_resource type="Script" path="res://jogo/turno/dados_tema.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Pacote turístico"
+frase = "Tudo incluso, menos educação."
+tipos = PackedStringArray("turista", "turista", "turista", "ladino", "guerreiro")
+obrigatorios = PackedStringArray("turista", "turista")
+desde = 0

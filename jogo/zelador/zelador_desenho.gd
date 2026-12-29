@@ -33,7 +33,7 @@ func _draw() -> void:
 	var alfa := 0.45 if z.invencivel > 0.0 and z.esquivando <= 0.0 and int(tempo * 18) % 2 else 1.0
 	modulate.a = alfa
 	var lado := -1.0 if cos(z.angulo) < 0.0 else 1.0
-	var k := clampf(z.carga / z.martelo.dados.tempo_carga, 0.0, 1.0)
+	var k := clampf(z.carga / z.arma.dados.tempo_carga, 0.0, 1.0)
 	Traco.sombra(self, Vector2(0, 22), 22)
 	var mira := Vector2(cos(z.angulo) * lado, sin(z.angulo)).angle()
 	var varrida := (0.5 - z.varrendo / 0.18) * 2.4 if z.varrendo > 0.0 else 0.0
@@ -44,7 +44,14 @@ func _draw() -> void:
 	if caiu:
 		raiz = Transform2D(-PI / 2 * lado, Vector2(lado, 1), 0.0, Vector2(0, 14))
 	var ferido := caiu or (z.invencivel > 0.25 and z.esquivando <= 0.0)
-	if z.martelo.na_mao():
+	if z.arma != z.martelo and z.vida > 0 and z.varrendo <= 0.0:
+		pose += z.arma.pose()
+		var pega := func(t: Transform2D) -> void: z.arma.segurar(self, boneco, t, mira, tinta)
+		if z.arma.erguida():
+			boneco.corpo(self, raiz, z.passo, pose, ferido, tinta, pega)
+		else:
+			pega.call(boneco.corpo(self, raiz, z.passo, pose, ferido, tinta))
+	elif z.arma == z.martelo and z.martelo.na_mao():
 		# Descansa à frente do corpo; carregando, vai para trás da cabeça.
 		var tremor := sin(tempo * 46.0) * 0.03 if k >= 1.0 else 0.0
 		var braco := lerpf(mira * 0.45 + 0.8, -2.0, ease(k, 0.5)) + tremor
@@ -64,7 +71,7 @@ func _draw() -> void:
 
 func _desenhar_avisos() -> void:
 	var frente := Vector2.from_angle(z.angulo)
-	var k := clampf(z.carga / z.martelo.dados.tempo_carga, 0.0, 1.0)
+	var k := clampf(z.carga / z.arma.dados.tempo_carga, 0.0, 1.0)
 	if z.varrendo > 0.0:
 		var a := clampf(z.varrendo / 0.18, 0.0, 1.0)
 		_avisos.draw_set_transform(Vector2.ZERO, z.angulo + PI / 2 + (0.5 - a) * 0.9)

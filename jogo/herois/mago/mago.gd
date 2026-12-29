@@ -34,13 +34,13 @@ func _agir(dt: float) -> void:
 		trocando = d.troca_preparo
 		Som.tocar(&"magia")
 		return
-	if _recarga <= 0.0 and ate.length() < 600.0:
+	if _recarga <= 0.0 and ate.length() < 600.0 and vendo():
 		_recarga = d.golpe_recarga
 		Projetil.disparar(Projetil.Tipo.LUZ, global_position + Vector2(0, -8), ate.normalized() * d.luz_velocidade)
 		Som.tocar(&"luz")
 	if ate.length() < 260.0:
 		afastar_de(alvo.global_position)
-	elif ate.length() > 420.0:
+	elif ate.length() > 420.0 or not vendo():
 		andar_ate(alvo.global_position)
 
 
@@ -77,11 +77,11 @@ func _sumir() -> void:
 	Efeitos.fumaca(global_position, 12, Color("b9a0ff"), 34.0)
 	var melhor := global_position
 	for i in 14:
-		var p := Vector2(randf_range(110, 1090), randf_range(200, 600))
+		var p := Sala.atual.mapa.ponto_solto(alvo.global_position, 260.0, 560.0)
 		var livre := true
 		for x: Peca in get_tree().get_nodes_in_group(&"pecas"):
 			livre = livre and p.distance_to(x.global_position) > 60.0
-		if livre and p.distance_to(alvo.global_position) > melhor.distance_to(alvo.global_position):
+		if livre and p.distance_to(alvo.global_position) < 600.0 and p.distance_to(alvo.global_position) > melhor.distance_to(alvo.global_position):
 			melhor = p
 	global_position = melhor
 	Efeitos.fumaca(global_position, 12, Color("b9a0ff"), 34.0)

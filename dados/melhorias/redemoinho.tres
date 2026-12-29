@@ -10,3 +10,4 @@ nome = "Redemoinho"
 descricao = "Pegar o martelo dá uma vassourada em toda a volta."
 valor = 1.0
 requer = PackedStringArray("ima", "aco")
+armas = PackedStringArray("martelo")

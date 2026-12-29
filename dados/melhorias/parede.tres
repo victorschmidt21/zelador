@@ -8,3 +8,4 @@ id = &"parede"
 nome = "Martelo teimoso"
 descricao = "Ao bater na parede, ele vira na direção de um herói."
 valor = 700.0
+armas = PackedStringArray("martelo")

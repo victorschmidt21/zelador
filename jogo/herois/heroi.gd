@@ -51,6 +51,15 @@ var saiu_por_armadilha := false
 var _ritmo := 1.0
 var _animado := 0.0
 var _espera_boliche := 0.0
+## Arremessado pelo desentupidor: atropela quem encontrar.
+var _bola := 0.0
+var _bola_dano := 0.0
+var _elastico := 0.0
+var _queda := 0.0
+var _pisos := 0.0
+var _rumo := Vector2.INF
+var _destino := Vector2.INF
+var _reto := true
 var _frio := 0.0
 
 var _queimando := 0.0
@@ -72,7 +81,7 @@ static func mais_perto(arvore: SceneTree, p: Vector2, alcance: float, menos: Her
 
 func _ready() -> void:
 	raio = dados.raio * (1.2 if rancoroso or vip else 1.0)
-	vida_maxima = roundf(dados.vida * (1.0 + Turno.invasao * dados.vida_por_invasao) * (1.6 if rancoroso else 1.0) * (Turno.regra(&"vip", 2.0) if vip else 1.0) * Turno.memo(&"atacado", 1.0) * (1.12 if Turno.nivel >= 1 else 1.0))
+	vida_maxima = roundf(dados.vida * (1.0 + Turno.peso() * dados.vida_por_invasao) * (1.6 if rancoroso else 1.0) * (Turno.regra(&"vip", 2.0) if vip else 1.0) * Turno.memo(&"atacado", 1.0) * (1.12 if Turno.nivel >= 1 else 1.0))
 	vida = vida_maxima
 	add_to_group(&"herois")
 
@@ -131,6 +140,10 @@ func _physics_process(dt: float) -> void:
 	_espera_boliche -= dt
 	_frio -= dt
 	_queimar(dt)
+	_pisos -= dt
+	if _queda > 0.0:
+		_cair(dt)
+		return
 	if vida <= 0.0:
 		return
 	velocity = Vector2.ZERO
@@ -140,7 +153,7 @@ func _physics_process(dt: float) -> void:
 		_fugir()
 	elif entrando > 0.0:
 		entrando -= dt
-		velocity = Vector2(0, 70)
+		pass
 	else:
 		var pressa := (_ritmo if _animado > 0.0 else 1.0) * (1.0 if dados.chefe else Turno.regra(&"pressa", 1.0))
 		if Turno.memorando == &"rush":
@@ -155,8 +168,55 @@ func _physics_process(dt: float) -> void:
 	empurrao *= exp(-ATRITO_EMPURRAO * Turno.valor(&"cera", 1.0) * Turno.memo(&"sabao", 1.0) * dt)
 	move_and_slide()
 	_tratar_batidas()
-	if empurrao.length() > 330.0 and Turno.tem(&"boliche"):
+	if _bola > 0.0:
+		_rolar(dt)
+	elif empurrao.length() > 330.0 and Turno.tem(&"boliche"):
 		_derrubar_outros()
+
+
+## Chega pela corda: cai do alto e só então começa a agir.
+func cair_do_teto() -> void:
+	_queda = 0.42
+	altura = 330.0
+
+
+func _cair(dt: float) -> void:
+	_queda -= dt
+	var k := clampf(_queda / 0.42, 0.0, 1.0)
+	altura = 330.0 * k * k
+	if _queda <= 0.0:
+		altura = 0.0
+		Efeitos.fumaca(global_position + Vector2(0, 14), 5)
+		if dados.chefe:
+			Efeitos.impacto(0.05, 15)
+			Efeitos.anel(global_position, 140.0, Traco.PLACA, 0.4)
+			Som.tocar(&"estatua")
+
+
+## Vira projétil: voa reto e machuca os outros no caminho.
+func virar_bola(v: Vector2, dano: float, elastico := 0.0) -> void:
+	empurrao = v
+	_bola = 0.7
+	_bola_dano = dano
+	_elastico = elastico
+	atordoado = maxf(atordoado, 0.7)
+	_interromper()
+
+
+func _rolar(dt: float) -> void:
+	_bola -= dt
+	Efeitos.rastro(global_position, Color(Traco.LARANJA, 0.4), raio)
+	for o: Heroi in get_tree().get_nodes_in_group(&"herois"):
+		if o != self and o._espera_boliche <= 0.0 and global_position.distance_to(o.global_position) < raio + o.raio + 10.0:
+			o._espera_boliche = 0.45
+			Som.tocar(&"pancada_forte")
+			Efeitos.clarao(o.global_position, 40.0)
+			Efeitos.impacto(0.04, 8)
+			o.machucar(_bola_dano, empurrao * 0.75, true)
+	for x: Objeto in get_tree().get_nodes_in_group(&"objetos"):
+		if x is Quebravel or x is Barril or x is Estante:
+			if global_position.distance_to(x.global_position) < raio + x.raio + 6.0:
+				x.golpe(empurrao.normalized())
 
 
 func _tratar_batidas() -> void:
@@ -164,17 +224,22 @@ func _tratar_batidas() -> void:
 	for i in get_slide_collision_count():
 		var c := get_slide_collision(i)
 		var peca := c.get_collider() as Peca
+		var objeto := c.get_collider() as Objeto
+		if objeto and empurrao.dot(c.get_normal()) < -BATIDA_MINIMA:
+			objeto.golpe(-c.get_normal())
 		if empurrao.dot(c.get_normal()) < -BATIDA_MINIMA:
 			_bater(c.get_normal(), peca)
 			return
-		if peca:
+		if peca or objeto:
 			_desvio = c.get_normal()
 		_esbarrar(peca)
 
 
 func _bater(n: Vector2, peca: Peca) -> void:
 	var forca := empurrao
-	empurrao = empurrao.bounce(n) * 0.4
+	empurrao = empurrao.bounce(n) * (0.85 if _bola > 0.0 and _elastico > 0.0 else 0.4)
+	if _bola > 0.0 and _elastico > 0.0:
+		atordoado = maxf(atordoado, _elastico)
 	Som.tocar(&"parede")
 	Efeitos.fumaca(global_position - n * raio, 6)
 	Efeitos.impacto(0.03, 5)
@@ -200,7 +265,7 @@ func _derrubar_outros() -> void:
 
 
 func _queimar(dt: float) -> void:
-	if Sala.atual.fogo.queima(global_position):
+	if _queda <= 0.0 and (Sala.atual.fogo.queima(global_position) or _na_chapa()):
 		_queimando = 0.25
 	if _queimando <= 0.0:
 		return
@@ -211,9 +276,16 @@ func _queimar(dt: float) -> void:
 		machucar(FOGO_DANO, Vector2.ZERO, true)
 
 
+func _na_chapa() -> bool:
+	for o: Objeto in get_tree().get_nodes_in_group(&"objetos"):
+		if o is Chapa and altura < 5.0 and (o as Chapa).queima(global_position):
+			return true
+	return false
+
+
 ## "armadilha" marca dano que não veio direto do martelo ou da vassoura.
 func machucar(dano: float, forca := Vector2.ZERO, armadilha := false) -> void:
-	if vida <= 0.0:
+	if vida <= 0.0 or intocavel():
 		return
 	if bolha:
 		bolha = false
@@ -237,6 +309,11 @@ func machucar(dano: float, forca := Vector2.ZERO, armadilha := false) -> void:
 	else:
 		Sala.atual.talvez_fugir(self)
 	varrido = false
+
+
+## Chefe gritando entre uma fase e outra não sente nada.
+func intocavel() -> bool:
+	return false
 
 
 func atordoar(tempo: float) -> void:
@@ -268,9 +345,10 @@ func _sair(armadilha: bool) -> void:
 
 
 func _fugir() -> void:
-	andar_ate(Sala.PORTA, 175.0)
+	var saida := Sala.atual.saida_de_fuga(global_position)
+	andar_ate(saida, 175.0)
 	frente = velocity.angle()
-	if global_position.distance_to(Sala.PORTA) < 42.0:
+	if global_position.distance_to(saida) < 46.0:
 		vida = 0.0
 		remove_from_group(&"herois")
 		fugiu.emit(self)
@@ -278,7 +356,13 @@ func _fugir() -> void:
 
 
 func andar_ate(p: Vector2, rapidez := dados.velocidade) -> void:
-	var dir := global_position.direction_to(p)
+	# O caminho é recalculado algumas vezes por segundo, ou se o destino mudar muito.
+	if _pisos <= 0.0 or _destino.distance_squared_to(p) > 3600.0 or global_position.distance_squared_to(_rumo) < 400.0:
+		_pisos = 0.18 + randf() * 0.08
+		_destino = p
+		_rumo = Sala.atual.mapa.rumo(global_position, p, raio * 0.8)
+		_reto = _rumo.is_equal_approx(p)
+	var dir := global_position.direction_to(p if _reto else _rumo)
 	if _desvio != Vector2.ZERO:
 		# Encostou numa peça: contorna em vez de empurrar.
 		dir = (dir + _desvio.orthogonal() * _lado * 1.3).normalized()
@@ -286,8 +370,19 @@ func andar_ate(p: Vector2, rapidez := dados.velocidade) -> void:
 	passo += get_physics_process_delta_time() * rapidez * 0.09
 
 
+## Enxerga o zelador, sem parede no meio?
+func vendo() -> bool:
+	return Sala.atual.mapa.visao(global_position, alvo.global_position)
+
+
 func afastar_de(p: Vector2, rapidez := dados.velocidade) -> void:
-	andar_ate(global_position * 2.0 - p, rapidez)
+	var longe := global_position + p.direction_to(global_position) * 90.0
+	var mapa := Sala.atual.mapa
+	if not mapa.livre(longe, raio):
+		# Encurralado: escapa pelo lado que tiver mais espaço.
+		var lado := p.direction_to(global_position).orthogonal() * 110.0
+		longe = global_position + (lado if mapa.livre(global_position + lado, raio) else -lado)
+	andar_ate(longe, rapidez)
 
 
 func virar_para(angulo: float, dt: float) -> void:

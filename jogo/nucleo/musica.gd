@@ -102,7 +102,7 @@ func _decidir() -> void:
 
 
 func tensa(quantos: int) -> bool:
-	return quantos >= 5 or Turno.vida == 1 or Turno.invasao >= 6
+	return quantos >= 5 or Turno.vida == 1 or Turno.andar == 3
 
 
 func tocar(nome: StringName, volumes: Array) -> void:

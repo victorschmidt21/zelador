@@ -8,3 +8,4 @@ id = &"brasa"
 nome = "Cabo em brasa"
 descricao = "O martelo deixa fogo no caminho de volta."
 valor = 1.6
+armas = PackedStringArray("martelo")

@@ -28,7 +28,7 @@ func martelada(m: Martelo) -> void:
 	if alvo:
 		dir = saida.global_position.direction_to(alvo.global_position)
 	var rapidez := maxf(780.0, m.velocity.length() * 1.3)
-	m.global_position = (saida.global_position + dir * 48.0).clamp(Sala.AREA.position + Vector2(16, 16), Sala.AREA.end - Vector2(16, 16))
+	m.global_position = saida.global_position + dir * 48.0 if Sala.atual.mapa.livre(saida.global_position + dir * 48.0, 16.0) else saida.global_position
 	m.redirecionar(dir * rapidez, multiplicador() if m.ricochetes < 6 else 1.0, 0.3)
 	Efeitos.faiscas(global_position, 10, Color("6fe0ff"))
 	Efeitos.faiscas(saida.global_position, 10, Color("ffb14a"))
@@ -39,3 +39,20 @@ func martelada(m: Martelo) -> void:
 func martelada_na_volta(_m: Martelo) -> void:
 	if desarmada:
 		consertar()
+
+
+## O golpe atravessa e sai pelo outro lado, na direção de um herói.
+func golpeada(direcao: Vector2) -> void:
+	if desarmada:
+		consertar()
+		return
+	var saida := par()
+	if saida == null or recarregando > 0.0:
+		return
+	recarregando = 0.5
+	balanco = 0.3
+	saida.balanco = 0.3
+	var h := Heroi.mais_perto(get_tree(), saida.global_position, alcance())
+	var dir := saida.global_position.direction_to(h.global_position) if h else direcao
+	MarteloEco.soltar(saida.global_position, dir * 900.0, 26.0)
+	Som.tocar(&"portal")

@@ -7,5 +7,5 @@ script = ExtResource("1")
 id = &"furia"
 categoria = "Zelador"
 nome = "Último dia do mês"
-descricao = "Com 2 corações ou menos, o martelo causa 45% mais dano."
+descricao = "Com 2 corações ou menos, sua arma causa 45% mais dano."
 valor = 1.45

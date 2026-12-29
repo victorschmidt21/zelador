@@ -12,3 +12,5 @@ extends Resource
 @export var valor := 1.0
 ## Combinação: só aparece para quem já tem estas duas melhorias.
 @export var requer: PackedStringArray
+## Só aparece para estas famílias de arma. Vazio = todas.
+@export var armas: PackedStringArray

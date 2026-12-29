@@ -16,10 +16,10 @@ func _arma(tronco: Transform2D, mira: float) -> void:
 	var caido := g.atordoado > 0.0
 	var escudo := Transform2D(0.5 if caido else 0.0, Vector2(0.6 + 0.4 * absf(sin(mira)), 1.0), 0.0, Vector2(cos(mira) * 20.0, 3.0 + sin(mira) * 9.0 + (9.0 if caido else 0.0)))
 	# Olhando para o fundo da sala, o escudo fica atrás do braço.
-	if mira < -0.6:
+	if mira < -0.6 and not g.sem_escudo:
 		boneco.d.parte(self, &"escudo", tronco * escudo, tinta)
 	boneco.braco(self, tronco, (-1.3 if g.preparando > 0.0 else espada * 0.45 + 0.5), &"arma", espada, Vector2.ZERO, tinta)
-	if mira >= -0.6:
+	if mira >= -0.6 and not g.sem_escudo:
 		boneco.d.parte(self, &"escudo", tronco * escudo, tinta)
 
 

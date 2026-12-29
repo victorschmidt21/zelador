@@ -25,7 +25,7 @@ func _agir(dt: float) -> void:
 			plateia += 1
 			if calado <= 0.0:
 				h.animar(d.ritmo)
-	if plateia == 0 and _recarga <= 0.0 and ate.length() < 560.0:
+	if plateia == 0 and _recarga <= 0.0 and ate.length() < 560.0 and vendo():
 		_recarga = d.golpe_recarga
 		Projetil.disparar(Projetil.Tipo.LUZ, global_position + Vector2(0, -8), ate.normalized() * d.nota_velocidade)
 		Som.tocar(&"luz")

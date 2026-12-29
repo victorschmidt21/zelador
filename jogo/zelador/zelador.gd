@@ -8,6 +8,9 @@ signal caiu
 @export var dados: DadosZelador
 @export var martelo: Martelo
 
+## A arma na mão. É o próprio martelo, a menos que ele tenha trocado.
+var arma: Arma
+
 var vida := 0
 ## Ponto para onde olha. Vem do mouse, a menos que controle_externo esteja ligado.
 var mira := Vector2.ZERO
@@ -23,6 +26,8 @@ var varrendo := 0.0
 var passo := 0.0
 ## Melhoria Pegou o embalo: o próximo arremesso já sai carregado.
 var embalado := false
+## Só para testes e fotos: apanha, mas não perde vida.
+var imune := false
 
 var _empurrao := Vector2.ZERO
 var _ataque_apertado := false
@@ -40,7 +45,37 @@ var _andar := Vector2.ZERO
 
 
 func _ready() -> void:
+	arma = martelo
 	preparar(global_position)
+
+
+## Troca a arma. "id" é um dos nomes de Perfil.MARTELOS.
+func empunhar(id: StringName) -> void:
+	var d := Perfil.dados_martelo(id)
+	martelo.recolher()
+	if arma != martelo:
+		arma.recolher()
+		arma.queue_free()
+	arma = martelo
+	match d.familia:
+		&"rodo": arma = Rodo.new()
+		&"pregadora": arma = Pregadora.new()
+		&"desentupidor": arma = Desentupidor.new()
+	arma.dados = d
+	if arma != martelo:
+		arma.dono = self
+		get_parent().add_child(arma)
+
+
+## Coice, onda, qualquer empurrão que não machuca.
+func empurrar(v: Vector2) -> void:
+	_empurrao += v
+
+
+func recolher_arma() -> void:
+	carregando = false
+	carga = 0.0
+	arma.recolher()
 
 
 ## Deixa pronto para uma nova invasão.
@@ -49,8 +84,7 @@ func preparar(onde: Vector2) -> void:
 	vida = Turno.vida
 	velocity = Vector2.ZERO
 	_empurrao = Vector2.ZERO
-	carregando = false
-	carga = 0.0
+	recolher_arma()
 	_ataque_apertado = Input.is_action_pressed(&"arremessar")
 	_chamar_apertado = Input.is_action_pressed(&"chamar")
 	invencivel = 0.0
@@ -84,23 +118,20 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif e.is_action(&"chamar"):
 		var apertado := Input.is_action_pressed(&"chamar")
 		if apertado and not _chamar_apertado:
-			martelo.chamar()
+			arma.segundo()
 		_chamar_apertado = apertado
 	elif e.is_action_pressed(&"esquivar"):
 		esquivar()
 
 
 func apertar_ataque() -> void:
-	if martelo.na_mao():
-		carregando = true
-	else:
-		varrer()
+	arma.apertar()
 
 
 func soltar_ataque() -> void:
-	if carregando and martelo.na_mao():
-		martelo.arremessar(global_position, Vector2.from_angle(angulo), martelo.dados.tempo_carga if embalado else carga)
-		embalado = false
+	var tinha := carregando
+	arma.soltar()
+	if tinha:
 		_recarga_vassoura = 0.2
 	carregando = false
 	carga = 0.0
@@ -128,11 +159,12 @@ func _physics_process(dt: float) -> void:
 	if esquivando > 0.0:
 		esquivando -= dt
 		velocity = _dir_esquiva * _v_esquiva
+		_quebrar_no_caminho()
 		if Turno.tem(&"rodo"):
 			_atropelar()
 		Efeitos.rastro(global_position + Vector2(0, 8), Color(1, 1, 1, 0.4), 12)
 	else:
-		var v := dados.velocidade if martelo.na_mao() else dados.velocidade_sem_martelo
+		var v := dados.velocidade if arma.na_mao() else dados.velocidade_sem_martelo
 		v *= Turno.valor(&"cafe", 1.0) * Turno.memo(&"rush", 1.0)
 		if carga > 0.1:
 			v *= dados.freio_ao_carregar
@@ -185,7 +217,7 @@ func esquivar() -> void:
 	_dir_esquiva = direcao.normalized() if direcao != Vector2.ZERO else Vector2.from_angle(angulo)
 	esquivando = dados.esquiva_duracao
 	_v_esquiva = dados.esquiva_velocidade
-	if Turno.tem(&"plantao") and not martelo.na_mao():
+	if Turno.tem(&"plantao") and arma == martelo and not martelo.na_mao():
 		# Troca de plantão: ele e o martelo correm um para o outro.
 		var ate := martelo.global_position - global_position
 		_dir_esquiva = ate.normalized()
@@ -197,6 +229,21 @@ func esquivar() -> void:
 	_recarga_esquiva = dados.esquiva_recarga * (0.5 if Turno.tem(&"cafe") else 1.0)
 	Som.tocar(&"esquiva")
 	Efeitos.fumaca(global_position + Vector2(0, 16), 5)
+
+
+## Investida curta de uma arma: como a esquiva, mas quem manda é ela.
+func investir(dir: Vector2, rapidez: float, tempo: float) -> void:
+	_dir_esquiva = dir
+	_v_esquiva = rapidez
+	esquivando = tempo
+	invencivel = maxf(invencivel, tempo + 0.12)
+	_atropelados.clear()
+
+
+func _quebrar_no_caminho() -> void:
+	for o: Objeto in get_tree().get_nodes_in_group(&"objetos"):
+		if o is Quebravel and global_position.distance_to(o.global_position) < o.raio + 26.0:
+			o.golpe(_dir_esquiva)
 
 
 func _atropelar() -> void:
@@ -232,6 +279,10 @@ func _varrer_em_volta(abertura: float) -> void:
 		if not p.rebatido and p.global_position.distance_to(global_position) < 110.0:
 			p.rebater(frente)
 			acertou = true
+	for o: Objeto in get_tree().get_nodes_in_group(&"objetos"):
+		var ate := o.global_position - global_position
+		if ate.length() < dados.vassoura_alcance + o.raio and absf(frente.angle_to(ate)) <= abertura:
+			o.golpe(frente)
 	if acertou:
 		Efeitos.impacto(0.03, 4)
 	if Turno.tem(&"vento") and abertura < PI:
@@ -266,6 +317,8 @@ func apanhar(de_onde: Vector2, forca := 320.0) -> void:
 		Efeitos.anel(global_position, 120.0, Traco.AMARELO, 0.4)
 		Efeitos.camera_lenta(0.5)
 		Som.tocar(&"miau", 0.0)
+		return
+	if imune:
 		return
 	vida -= 1
 	Turno.vida = vida

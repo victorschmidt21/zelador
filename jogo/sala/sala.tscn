@@ -1,33 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://jogo/sala/sala.gd" id="1_b4kd2"]
-[ext_resource type="Texture2D" path="res://arte/sala/sala.webp" id="2_fm08o"]
+[ext_resource type="Script" path="res://jogo/mapa/mapa.gd" id="mapa"]
 [ext_resource type="PackedScene" path="res://jogo/zelador/zelador.tscn" id="3_fm08o"]
-[ext_resource type="Texture2D" path="res://arte/sala/sala_normal.png" id="3_m1mpx"]
 [ext_resource type="Script" path="res://jogo/pecas/fogo.gd" id="3_xwvl1"]
-[ext_resource type="Script" path="res://jogo/cenario/porta.gd" id="4_lq6vs"]
-[ext_resource type="Texture2D" path="res://arte/sala/porta_esq.png" id="5_jsth7"]
 [ext_resource type="Script" path="res://jogo/sala/preparador.gd" id="6_b2keg"]
-[ext_resource type="Texture2D" path="res://arte/sala/porta_dir.png" id="6_biivg"]
-[ext_resource type="PackedScene" path="res://jogo/martelo/martelo.tscn" id="6_jsth7"]
-[ext_resource type="Script" path="res://jogo/cenario/tocha.gd" id="7_jcmq0"]
+[ext_resource type="PackedScene" path="res://jogo/armas/martelo.tscn" id="6_jsth7"]
 [ext_resource type="PackedScene" path="res://jogo/interface/hud.tscn" id="12_wfuqk"]
-
-[sub_resource type="CanvasTexture" id="CanvasTexture_8ih0c"]
-diffuse_texture = ExtResource("2_fm08o")
-normal_texture = ExtResource("3_m1mpx")
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_i3toy"]
-size = Vector2(1300, 200)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_l1gyh"]
-size = Vector2(1300, 200)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_87uxb"]
-size = Vector2(200, 940)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_lo2tg"]
-size = Vector2(200, 940)
 
 [sub_resource type="Curve" id="Curve_51vwf"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -36,64 +15,10 @@ point_count = 3
 [node name="Sala" type="Node2D" unique_id=1091595193]
 script = ExtResource("1_b4kd2")
 
-[node name="Cenario" type="Node2D" parent="." unique_id=223604582]
-z_index = -10
-
-[node name="Fundo" type="Sprite2D" parent="Cenario" unique_id=14376307]
-scale = Vector2(0.5, 0.5)
-texture = SubResource("CanvasTexture_8ih0c")
-centered = false
-
-[node name="Porta" type="Node2D" parent="Cenario" unique_id=1261911276]
+[node name="Mapa" type="Node2D" parent="."]
 unique_name_in_owner = true
-script = ExtResource("4_lq6vs")
-
-[node name="Esquerda" type="Sprite2D" parent="Cenario/Porta" unique_id=1801162244]
-position = Vector2(538, 32)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("5_jsth7")
-centered = false
-
-[node name="Direita" type="Sprite2D" parent="Cenario/Porta" unique_id=194443292]
-position = Vector2(662, 32)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("6_biivg")
-centered = false
-offset = Vector2(-124, 0)
-
-[node name="Tocha1" type="Node2D" parent="Cenario" unique_id=406642603]
-position = Vector2(212, 72)
-script = ExtResource("7_jcmq0")
-
-[node name="Tocha2" type="Node2D" parent="Cenario" unique_id=1712333741]
-position = Vector2(430, 72)
-script = ExtResource("7_jcmq0")
-
-[node name="Tocha3" type="Node2D" parent="Cenario" unique_id=127094937]
-position = Vector2(770, 72)
-script = ExtResource("7_jcmq0")
-
-[node name="Tocha4" type="Node2D" parent="Cenario" unique_id=579402213]
-position = Vector2(990, 72)
-script = ExtResource("7_jcmq0")
-
-[node name="Paredes" type="StaticBody2D" parent="." unique_id=593231858]
-
-[node name="Cima" type="CollisionShape2D" parent="Paredes" unique_id=11871584]
-position = Vector2(600, 20)
-shape = SubResource("RectangleShape2D_i3toy")
-
-[node name="Baixo" type="CollisionShape2D" parent="Paredes" unique_id=838535440]
-position = Vector2(600, 760)
-shape = SubResource("RectangleShape2D_l1gyh")
-
-[node name="Esquerda" type="CollisionShape2D" parent="Paredes" unique_id=1970593036]
-position = Vector2(-50, 390)
-shape = SubResource("RectangleShape2D_87uxb")
-
-[node name="Direita" type="CollisionShape2D" parent="Paredes" unique_id=163278995]
-position = Vector2(1250, 390)
-shape = SubResource("RectangleShape2D_lo2tg")
+z_index = -10
+script = ExtResource("mapa")
 
 [node name="Fogo" type="Node2D" parent="." unique_id=1702021418]
 unique_name_in_owner = true

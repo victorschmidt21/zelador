@@ -10,3 +10,4 @@ nome = "Coro de martelos"
 descricao = "Ao chamar o martelo, dois fantasmas voltam junto com ele."
 valor = 0.6
 requer = PackedStringArray("eco", "volta")
+armas = PackedStringArray("martelo")

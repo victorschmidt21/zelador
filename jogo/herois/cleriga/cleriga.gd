@@ -17,7 +17,7 @@ func _agir(dt: float) -> void:
 	if curando:
 		var ritmo := d.cura_no_chefe if curando.dados.chefe else d.cura_por_segundo
 		curando.vida = minf(curando.vida_maxima, curando.vida + ritmo * dt)
-	elif _recarga <= 0.0 and ate.length() < 560.0:
+	elif _recarga <= 0.0 and ate.length() < 560.0 and vendo():
 		_recarga = d.golpe_recarga
 		Projetil.disparar(Projetil.Tipo.LUZ, global_position + Vector2(0, -8), ate.normalized() * d.luz_velocidade)
 		Som.tocar(&"luz")
@@ -27,6 +27,8 @@ func _agir(dt: float) -> void:
 		var amigo := Heroi.mais_perto(get_tree(), global_position, 900.0, self)
 		if amigo and global_position.distance_to(amigo.global_position) > 170.0:
 			andar_ate(amigo.global_position)
+		elif amigo == null and (ate.length() > 460.0 or not vendo()):
+			andar_ate(alvo.global_position)
 
 
 func _mais_ferido() -> Heroi:

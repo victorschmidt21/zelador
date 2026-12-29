@@ -4,14 +4,11 @@ extends Node2D
 
 const DISTANCIA_ENTRE_PECAS := 74.0
 const ALCANCE_DO_MOUSE := 42.0
-## Lugares sugeridos para peças que chegam.
-const VAGAS: Array[Vector2] = [Vector2(420, 520), Vector2(780, 520), Vector2(180, 520), Vector2(1020, 250), Vector2(250, 300), Vector2(950, 420), Vector2(300, 430)]
-
 const RAPIDEZ_DO_CURSOR := 620.0
 
 var na_mao: Peca = null
 ## Posição do cursor quando se joga no controle.
-var cursor := Sala.INICIO_ZELADOR + Vector2(0, -130)
+var cursor := Vector2(600, 300)
 
 var _origem := Vector2.ZERO
 var _clique := Vector2.ZERO
@@ -37,7 +34,7 @@ func _process(dt: float) -> void:
 		return
 	if Entrada.no_controle:
 		cursor += Input.get_vector(&"esquerda", &"direita", &"cima", &"baixo") * RAPIDEZ_DO_CURSOR * dt
-		cursor = cursor.clamp(Sala.AREA.position + Vector2(20, 50), Sala.AREA.end - Vector2(20, 20))
+		cursor = cursor.clamp(sala.mapa.piso.position, sala.mapa.piso.end)
 	else:
 		cursor = get_global_mouse_position()
 	if na_mao:
@@ -92,10 +89,12 @@ func peca_em(p: Vector2) -> Peca:
 
 
 func cabe(peca: Peca, p: Vector2) -> bool:
-	var a := Sala.AREA
-	if p.x < a.position.x + 45 or p.x > a.end.x - 45 or p.y < a.position.y + 75 or p.y > a.end.y - 35:
+	if not sala.mapa.livre(p, 30.0):
 		return false
-	if p.distance_to(Sala.INICIO_ZELADOR) < 62.0:
+	for o: Objeto in get_tree().get_nodes_in_group(&"objetos"):
+		if p.distance_to(o.global_position) < o.raio + 26.0:
+			return false
+	if p.distance_to(sala.mapa.entrada) < 62.0:
 		return false
 	for x: Peca in get_tree().get_nodes_in_group(&"pecas"):
 		if x != peca and p.distance_to(x.global_position) < DISTANCIA_ENTRE_PECAS:
@@ -123,20 +122,8 @@ func soltar_no_lugar() -> void:
 		na_mao = null
 
 
-func colocar_nova(tipo: StringName) -> Peca:
-	var p := sala.criar_peca(tipo, Vector2.ZERO)
-	var vagas := VAGAS.duplicate()
-	for i in 200:
-		vagas.append(Vector2(randf_range(100, 1100), randf_range(200, 620)))
-	for v: Vector2 in vagas:
-		if cabe(p, v):
-			p.position = v
-			break
-	return p
-
-
 func _draw() -> void:
-	draw_polyline(Traco.elipse(Sala.INICIO_ZELADOR + Vector2(0, 22), 38, 17), Color(Traco.PLACA, 0.7), 3, true)
+	draw_polyline(Traco.elipse(sala.mapa.entrada + Vector2(0, 22), 38, 17), Color(Traco.PLACA, 0.7), 3, true)
 	if na_mao:
 		draw_arc(na_mao.global_position, 46, 0, TAU, 36, Traco.PLACA if cabe(na_mao, na_mao.global_position) else Traco.VERMELHO, 4, true)
 	else:

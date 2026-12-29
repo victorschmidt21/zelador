@@ -1,23 +1,23 @@
 class_name Sala
 extends Node2D
-## A masmorra e o fluxo da run:
-## CAPA -> QUARTINHO -> MEMORANDO -> PREPARAR -> LUTA -> prêmios -> MURAL -> PREPARAR ... -> FIM
-## Os prêmios são PREMIO (melhoria), PECA e OCORRENCIA, numa fila.
-## A MAQUINA abre e fecha dentro da preparação.
+## A sala em que o Zé está e o fluxo da ronda:
+## CAPA -> QUARTINHO -> MEMORANDO -> EXPLORAR -> LUTA -> EXPLORAR (prêmio e portas) -> outra sala ... -> FIM
+## EXPLORAR é andar pela sala sem inimigos. Dali se abrem PREPARAR (arrumar as
+## peças antes da luta), MAQUINA, OCORRENCIA e as telas de prêmio, numa fila.
 
 signal estado_mudou(estado: Estado)
+## Letreiro grande: nome do andar, do chefe, da sala.
+signal anunciou(titulo: String, frase: String)
 
-enum Estado { CAPA, PREPARAR, LUTA, PREMIO, PECA, OCORRENCIA, MURAL, MAQUINA, FIM, QUARTINHO, MEMORANDO }
+enum Estado { CAPA, PREPARAR, LUTA, PREMIO, PECA, OCORRENCIA, MAQUINA, FIM, QUARTINHO, MEMORANDO, EXPLORAR }
 
-## Piso jogável, em pixels do mundo.
-const AREA := Rect2(50, 120, 1100, 540)
-const CENTRO := Vector2(600, 350)
-const PORTA := Vector2(600, 138)
-const INICIO_ZELADOR := Vector2(600, 430)
+const VISTA := Vector2(1200, 700)
+## A luta começa quando ele se afasta tanto da entrada, arremessa ou espera isto.
+const DISTANCIA_DA_ENTRADA := 210.0
+const ESPERA_DA_LUTA := 6.0
 const PASTA_HEROIS := "res://jogo/herois/%s/%s.tscn"
 const PASTA_PECAS := "res://jogo/pecas/%s.tscn"
 const TIPOS_DE_PECA: Array[StringName] = [&"pilar", &"caldeirao", &"sino", &"estatua", &"portal", &"ralo", &"mola"]
-const CLARO := Color(0.6, 0.56, 0.72)
 const APAGADO := Color(0.3, 0.29, 0.44)
 
 ## A sala em uso. Peças, heróis e projéteis chegam ao cenário por aqui.
@@ -30,12 +30,13 @@ var treino := false
 var treino_guerreiros := 1
 var opcoes: Array[DadosMelhoria] = []
 var opcoes_peca: Array[StringName] = []
-var avisos: Array[Dictionary] = []
 var ocorrencia: DadosOcorrencia
 var memorandos: Array = []
 ## Vales ganhos no fim do turno, linha por linha.
 var extrato: Array = []
 var apanhou_na_invasao := false
+## Ainda vai haver luta nesta sala?
+var luta_pendente := false
 ## A peça que a máquina oferece reformar e o que saiu da última compra.
 var peca_da_maquina := &""
 var compra_feita := ""
@@ -44,7 +45,6 @@ var recado := ""
 var entrada_automatica := true
 
 var _grupos: Array[PackedStringArray] = []
-var _inv: DadosInvasao
 var _fila: Array[StringName] = []
 var _recados: PackedStringArray = []
 var _lanterna := Luz.criar(Color("ffdca0"), 0.0, 430.0)
@@ -52,7 +52,9 @@ var _voltando: Array = []
 var _tempo_grupo := 0.0
 var _espera := 0.0
 var _alguem_fugiu := false
-var _tween_camera: Tween
+var _na_sala := 0.0
+var _camera_solta := true
+var _saidas_prontas := false
 var _goteira := Goteira.new()
 var _troca := 0.0
 
@@ -61,7 +63,8 @@ var _troca := 0.0
 @onready var martelo: Martelo = %Martelo
 @onready var fogo: Fogo = %Fogo
 @onready var preparador: Preparador = %Preparador
-@onready var porta: Porta = %Porta
+@onready var mapa: Mapa = %Mapa
+@onready var poeira: CPUParticles2D = $Poeira
 @onready var camera: Camera2D = %Camera
 @onready var penumbra: CanvasModulate = $Penumbra
 @onready var fonte_corpo: Font = load("res://fontes/rubik.woff2")
@@ -80,20 +83,42 @@ func _ready() -> void:
 	mostrar_capa()
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
 	camera.offset = Efeitos.desvio_camera()
+	_mover_camera(dt)
+
+
+## Segue o Zé, olha um pouco para onde ele mira e não mostra o lado de fora.
+func _mover_camera(dt: float) -> void:
+	var l := mapa.limites
+	var quer := zelador.global_position
+	var zoom := 1.0
+	if estado == Estado.PREPARAR:
+		# Mostra a sala inteira, deixando livre a faixa do painel.
+		zoom = minf(1.0, minf(VISTA.x / l.size.x, (VISTA.y - 150.0) / l.size.y))
+		quer = l.get_center() + Vector2(0, 75.0 / zoom)
+	else:
+		quer += (zelador.mira - zelador.global_position).limit_length(420.0) * 0.16
+		var meia := VISTA / 2.0
+		for i in 2:
+			quer[i] = l.get_center()[i] if l.size[i] <= VISTA[i] else clampf(quer[i], l.position[i] + meia[i], l.end[i] - meia[i])
+	var k := 1.0 if _camera_solta else 1.0 - exp(-7.0 * dt)
+	_camera_solta = false
+	camera.position = camera.position.lerp(quer, k)
+	camera.zoom = camera.zoom.lerp(Vector2(zoom, zoom), k)
+	poeira.position = camera.position
 
 
 func _mudar(novo: Estado) -> void:
 	estado = novo
-	atores.process_mode = Node.PROCESS_MODE_INHERIT if novo == Estado.LUTA else Node.PROCESS_MODE_DISABLED
-	_iluminar(novo == Estado.LUTA and (Turno.regra(&"apagao", 0.0) > 0.0 or Turno.memorando == &"energia"))
+	atores.process_mode = Node.PROCESS_MODE_INHERIT if novo in [Estado.LUTA, Estado.EXPLORAR] else Node.PROCESS_MODE_DISABLED
+	_iluminar(novo in [Estado.LUTA, Estado.EXPLORAR, Estado.PREPARAR] and not Turno.sala.get("tipo", "") in Turno.CALMAS and (Turno.regra(&"apagao", 0.0) > 0.0 or Turno.memorando == &"energia"))
 	estado_mudou.emit(novo)
 
 
 ## Com as luzes apagadas, as tochas somem e o zelador leva uma lanterna.
 func _iluminar(no_escuro: bool) -> void:
-	penumbra.color = APAGADO if no_escuro else CLARO
+	penumbra.color = APAGADO if no_escuro else mapa.andar.ambiente
 	_lanterna.forca = 0.9 if no_escuro else 0.0
 	for t in get_tree().get_nodes_in_group(&"tochas"):
 		t.visible = not no_escuro
@@ -116,13 +141,39 @@ func _esvaziar_sala() -> void:
 	_remover_pecas()
 	Turno.novo()
 	treino = false
-	martelo.dados = Perfil.dados_martelo(Turno.martelo)
-	zelador.preparar(INICIO_ZELADOR)
-	martelo.recolher()
-	if _tween_camera:
-		_tween_camera.kill()
-	camera.position = CENTRO
-	camera.zoom = Vector2.ONE
+	luta_pendente = false
+	zelador.empunhar(Turno.martelo)
+	_montar_mapa(Turno.planta("treino"), Turno.dados_andar(0), false, 7)
+	zelador.preparar(mapa.entrada)
+
+
+## Troca o cenário inteiro. Nada da sala anterior sobra.
+func _montar_mapa(planta: DadosPlanta, andar: DadosAndar, espelhada: bool, semente: int) -> void:
+	for grupo: StringName in [&"objetos", &"saidas", &"premios", &"moveis_da_sala"]:
+		for n in get_tree().get_nodes_in_group(grupo):
+			n.remove_from_group(grupo)
+			n.queue_free()
+	mapa.montar(planta, andar, espelhada, semente)
+	poeira.color = andar.poeira
+	_camera_solta = true
+	_saidas_prontas = false
+	for p in mapa.saidas:
+		var s := Saida.new()
+		s.position = p
+		add_child(s)
+	var t := mapa.tamanho()
+	for y in t.y:
+		for x in t.x:
+			var c := Vector2i(x, y)
+			var qual: StringName = {"b": andar.quebravel, "B": &"barril", "x": andar.perigo, "o": andar.obstaculo}.get(mapa.letra(c), &"")
+			if qual:
+				atores.add_child(Objeto.criar(qual, mapa.meio(c)))
+	for par: Array in [[&"maquina", mapa.maquina], [&"bebedouro", mapa.bebedouro], [&"papel", mapa.papel]]:
+		if par[1] != Vector2.INF:
+			var m := Movel.new()
+			m.id = par[0]
+			m.position = par[1]
+			atores.add_child(m)
 
 
 ## Bater o ponto: do segundo turno em diante, o chefe manda memorandos.
@@ -145,22 +196,23 @@ func novo_turno(memorando := &"") -> void:
 	Turno.novo()
 	Turno.vestir(memorando)
 	treino = false
-	martelo.dados = Perfil.dados_martelo(Turno.martelo)
-	_montar_pecas()
+	zelador.empunhar(Turno.martelo)
 	_fila.clear()
 	_recados.clear()
-	_recados.append("Estas são suas peças. Clique ou arraste para mudar de lugar e depois abra a porta.")
+	Turno.trocas_gratis = int(Perfil.tem_movel(&"radio"))
 	for i in int(Turno.memo(&"estoque", 0.0)) + int(Perfil.tem_movel(&"caixa")):
 		var tipos := TIPOS_DE_PECA.filter(func(t: StringName) -> bool: return t != &"portal")
-		preparador.colocar_nova(tipos.pick_random())
-	guardar_pecas()
+		Turno.pecas.append([String(tipos.pick_random()), 0, 0])
 	if Turno.memorando == &"estoque":
 		reformar()
 	for i in (3 if Turno.memorando == &"estagiario" else 0):
 		Turno.ganhar(Turno.sortear_melhorias(1)[0].id)
+	Turno.sala = Turno.primeira_sala()
+	Turno.plantas_vistas.append(Turno.sala.planta)
 	if Perfil.tem_movel(&"ideias"):
 		_fila.append(&"melhoria")
-	_proxima_tela()
+	entrar_na_sala()
+	anunciou.emit(mapa.andar.nome, mapa.andar.frase)
 
 
 func continuar() -> void:
@@ -168,107 +220,215 @@ func continuar() -> void:
 		ir_ao_quartinho()
 		return
 	treino = false
-	martelo.dados = Perfil.dados_martelo(Turno.martelo)
-	_montar_pecas()
-	preparar()
+	zelador.empunhar(Turno.martelo)
+	_fila.clear()
+	entrar_na_sala()
+	anunciou.emit(mapa.andar.nome, mapa.andar.frase)
 
 
 func treinar() -> void:
 	Turno.novo()
 	treino = true
 	Turno.martelo = Perfil.martelo
-	martelo.dados = Perfil.dados_martelo(Turno.martelo)
+	zelador.empunhar(Turno.martelo)
 	_limpar_luta()
 	_remover_pecas()
-	_enquadrar(CENTRO)
-	zelador.preparar(INICIO_ZELADOR)
-	martelo.recolher()
+	_montar_mapa(Turno.planta("treino"), Turno.dados_andar(0), false, 7)
+	zelador.preparar(mapa.entrada)
+	luta_pendente = false
 	_espera = 0.8
 	_mudar(Estado.LUTA)
 
 
-func preparar(mensagem := "Clique ou arraste para mudar as peças de lugar.") -> void:
-	recado = mensagem
+## Monta a sala que está em Turno.sala e põe o Zé na entrada.
+func entrar_na_sala() -> void:
+	var d := Turno.sala
 	_limpar_luta()
-	for p: Peca in get_tree().get_nodes_in_group(&"pecas"):
-		p.restaurar()
-	zelador.preparar(INICIO_ZELADOR)
-	martelo.recolher()
-	guardar_pecas()
-	_sortear_reforma()
+	_remover_pecas()
+	_montar_mapa(Turno.planta(d.planta), Turno.dados_andar(), d.espelhada, int(d.semente))
+	zelador.preparar(mapa.entrada)
+	luta_pendente = d.tipo in ["luta", "chefe"]
+	_na_sala = 0.0
 	_recados.clear()
+	recado = "Clique ou arraste para mudar as peças de lugar."
+	if luta_pendente:
+		_montar_pecas()
+	else:
+		_abrir_saidas()
+		if d.tipo == "almoxarifado":
+			_por_premio(&"peca")
 	Turno.salvar()
-	# A sala sobe um pouco para o painel não cobrir as peças de baixo.
-	_enquadrar(CENTRO + Vector2(0, 82))
+	_proxima_tela()
+
+
+## Chamado pela porta quando o Zé passa por ela.
+func entrar_na_porta(s: Saida) -> void:
+	if estado != Estado.EXPLORAR:
+		return
+	var andar := Turno.andar
+	Turno.avancar(s.destino)
+	entrar_na_sala()
+	if Turno.andar != andar:
+		anunciou.emit(mapa.andar.nome, mapa.andar.frase)
+
+
+func _abrir_saidas() -> void:
+	if _saidas_prontas:
+		return
+	_saidas_prontas = true
+	var portas := Turno.sortear_portas()
+	var nos := get_tree().get_nodes_in_group(&"saidas")
+	nos.sort_custom(func(a: Saida, b: Saida) -> bool: return a.position.x < b.position.x)
+	# Com menos destinos que portas, as do meio têm preferência.
+	if portas.size() == 1 and nos.size() == 3:
+		nos = [nos[1]]
+	elif portas.size() == 2 and nos.size() == 3:
+		nos = [nos[0], nos[2]]
+	for i in mini(portas.size(), nos.size()):
+		(nos[i] as Saida).abrir(portas[i])
+
+
+## Arrumar as peças antes de a luta começar.
+func preparar() -> void:
+	if estado != Estado.EXPLORAR or not luta_pendente:
+		return
+	zelador.recolher_arma()
 	_mudar(Estado.PREPARAR)
 
 
+## Termina a arrumação e volta para a sala.
 func abrir_porta() -> void:
 	if estado != Estado.PREPARAR:
 		return
 	preparador.soltar_no_lugar()
 	guardar_pecas()
-	Turno.salvar()
+	_mudar(Estado.EXPLORAR)
+	comecar_luta()
+
+
+func comecar_luta() -> void:
+	if not luta_pendente or estado not in [Estado.EXPLORAR, Estado.PREPARAR]:
+		return
+	luta_pendente = false
+	guardar_pecas()
 	for p: Peca in get_tree().get_nodes_in_group(&"pecas"):
 		p.lugar = p.position
-	_grupos.clear()
-	_inv = Turno.invasao_atual()
-	for g in _inv.grupos:
-		_grupos.append(g.split(" ", false))
+	_grupos = Turno.grupos_da_sala()
 	_voltando = Turno.rancorosos.duplicate()
 	Turno.rancorosos.clear()
 	_alguem_fugiu = false
 	apanhou_na_invasao = false
 	_goteira.limpar()
 	_troca = 12.0
-	_espera = 1.0
-	_enquadrar(CENTRO)
+	_espera = 0.9
 	_mudar(Estado.LUTA)
-	_entrar_grupo()
+	if Turno.no_chefe():
+		_grupos.clear()
+		var h := chamar_heroi(StringName(Turno.dados_andar().chefe), mapa.chefe)
+		h.cair_do_teto()
+		anunciou.emit(h.dados.nome, Turno.dados_andar().frase_chefe)
+	else:
+		_entrar_grupo()
 
 
-## Fim da invasão: junta o que ela rendeu e abre as telas em sequência.
+## Fim da luta: o prêmio aparece no meio da sala. As portas abrem depois dele.
 func _vencer() -> void:
-	if Turno.invasao >= 2 and not apanhou_na_invasao:
+	Turno.salas_vencidas += 1
+	if Turno.andar >= 1 and not apanhou_na_invasao:
 		Turno.intacto = true
 	if not Turno.riscos().is_empty():
 		Turno.riscos_vencidos += 1
-	Turno.trocas_gratis = int(Perfil.tem_movel(&"radio"))
 	Perfil.conferir()
 	if Turno.ultima():
 		venceu = true
 		_encerrar()
 		return
-	# Peças que o mago tirou do lugar voltam antes de chegar outra.
+	# Peças que o mago tirou do lugar voltam antes da próxima sala.
 	for p: Peca in get_tree().get_nodes_in_group(&"pecas"):
 		p.restaurar()
-	var inv := Turno.invasao_atual()
-	Turno.curar(1)
-	_fila = [&"melhoria"]
-	if Turno.memorando == &"atacado":
-		_fila.append(&"melhoria")
-	_recados.clear()
-	for b in inv.bonus:
-		match b:
-			"dupla": _fila.append(&"melhoria")
-			"peca": _fila.append(&"peca")
-			"cafe": Turno.curar(int(Turno.bonus(&"cafe").valor))
-			"gorjeta": Turno.gorjetas += int(Turno.bonus(&"gorjeta").valor)
-			"reforma": reformar()
-	if Turno.invasao in Turno.run.ocorrencias_depois_de:
-		_fila.append(&"ocorrencia")
-	Turno.invasao += 1
+	for grupo: StringName in [&"projeteis", &"perigos"]:
+		for n in get_tree().get_nodes_in_group(grupo):
+			n.queue_free()
+	if Turno.no_chefe():
+		zelador.curar(Turno.run.cura_do_chefe)
+	var premio := StringName(Turno.sala.premio)
 	Turno.limpar_proxima()
+	Turno.sala.risco = ""
+	_mudar(Estado.EXPLORAR)
+	_por_premio(premio)
+
+
+func _por_premio(id: StringName) -> void:
+	var p := Premio.new()
+	p.id = id
+	p.position = mapa.premio
+	atores.add_child.call_deferred(p)
+
+
+func pegar_premio(id: StringName) -> void:
+	_recados.clear()
+	var aviso := ""
+	match id:
+		&"melhoria": _fila = [&"melhoria"]
+		&"dupla": _fila = [&"melhoria", &"melhoria"]
+		&"peca": _fila = [&"peca"]
+		&"cafe":
+			zelador.curar(int(Turno.bonus(id).valor))
+			aviso = "Café quente"
+		&"coracao":
+			Turno.vida_maxima += 1
+			zelador.curar(1)
+			aviso = "+1 coração"
+		&"gorjeta":
+			Turno.gorjetas += int(Turno.bonus(id).valor)
+			aviso = "+%d gorjetas" % int(Turno.bonus(id).valor)
+		&"vales":
+			Perfil.vales += int(Turno.bonus(id).valor)
+			Perfil.salvar()
+			aviso = "+%d vales" % int(Turno.bonus(id).valor)
+		&"reforma":
+			reformar()
+			aviso = _recados[-1] if _recados else ""
+	if Turno.memorando == &"atacado" and Turno.sala.tipo == "luta":
+		_fila.append(&"melhoria")
+	if aviso:
+		Efeitos.texto(zelador.global_position + Vector2(0, -80), aviso, Traco.AMARELO, 26)
+		Som.tocar(&"compra", 0.0)
+	Perfil.conferir()
 	_proxima_tela()
+
+
+## Encostou na máquina, no bebedouro ou no papel.
+func usar_movel(m: Movel) -> void:
+	match m.id:
+		&"maquina":
+			if Turno.memorando == &"estoque":
+				Efeitos.texto(m.global_position + Vector2(0, -90), "Quebrada. Fale com o almoxarifado.", Traco.PLACA, 20)
+				return
+			_sortear_reforma()
+			compra_feita = ""
+			_mudar(Estado.MAQUINA)
+		&"bebedouro":
+			m.usado = true
+			zelador.curar(Turno.run.cura_do_bebedouro)
+			Som.tocar(&"compra", 0.0)
+			Efeitos.anel(zelador.global_position, 90.0, Color("7fd6e8"), 0.5)
+			Efeitos.texto(zelador.global_position + Vector2(0, -80), "Água gelada. Vida nova.", Color("bfe9ff"), 24)
+			Turno.salvar()
+		&"papel":
+			m.usado = true
+			ocorrencia = Turno.sortear_ocorrencia()
+			_mudar(Estado.OCORRENCIA)
 
 
 func _proxima_tela() -> void:
 	if _fila.is_empty():
-		if not Turno.fixa() and Turno.proxima.is_empty():
-			avisos = Turno.sortear_avisos()
-			_mudar(Estado.MURAL)
-		else:
-			preparar(" ".join(_recados) if _recados else "Clique ou arraste para mudar as peças de lugar.")
+		_mudar(Estado.EXPLORAR)
+		if not _recados.is_empty():
+			Efeitos.texto(zelador.global_position + Vector2(0, -84), _recados[-1], Traco.PLACA, 19)
+			_recados.clear()
+		if not luta_pendente and get_tree().get_node_count_in_group(&"premios") == 0:
+			_abrir_saidas()
 		return
 	match _fila.pop_front():
 		&"melhoria":
@@ -313,20 +473,10 @@ func _sortear_pecas() -> void:
 func escolher_peca(tipo: StringName) -> void:
 	if estado != Estado.PECA:
 		return
-	var nova: Peca
 	for i in (2 if tipo == &"portal" else 1):
-		nova = preparador.colocar_nova(tipo)
-	guardar_pecas()
-	_recados.append("Chegou %s: %s." % ["um par de portais" if tipo == &"portal" else "mais uma peça, " + nova.dados.nome.to_lower(), nova.dados.descricao])
+		Turno.pecas.append([String(tipo), 0, 0])
+	_recados.append("%s vai com você para as próximas salas." % ("O par de portais" if tipo == &"portal" else (load("res://dados/pecas/%s.tres" % tipo) as DadosPeca).nome))
 	Som.tocar(&"melhoria", 0.0)
-	_proxima_tela()
-
-
-func escolher_aviso(i: int) -> void:
-	if estado != Estado.MURAL:
-		return
-	Turno.proxima = avisos[i]
-	Som.tocar(&"pousar")
 	_proxima_tela()
 
 
@@ -369,7 +519,9 @@ func resolver_ocorrencia(i: int) -> void:
 	for par in _ler_efeitos(ocorrencia.efeitos[i]):
 		var n: int = par[1]
 		match par[0]:
-			"vida": Turno.vida = clampi(Turno.vida + n, 1, Turno.vida_maxima)
+			"vida":
+				Turno.vida = clampi(Turno.vida + n, 1, Turno.vida_maxima)
+				zelador.vida = Turno.vida
 			"gorjeta": Turno.gorjetas += n
 			"melhoria":
 				for k in n:
@@ -392,15 +544,10 @@ func resolver_ocorrencia(i: int) -> void:
 
 
 func _perder_peca() -> void:
-	var todas := get_tree().get_nodes_in_group(&"pecas")
-	var p: Peca = todas.pick_random()
+	var p: Array = Turno.pecas.pick_random()
 	# Meio par de portais não serve para nada: vão os dois.
-	for x: Peca in todas:
-		if x == p or (x is Portal and p is Portal):
-			x.remove_from_group(&"pecas")
-			x.queue_free()
-	_recados.append("A planta comeu: %s." % p.dados.nome.to_lower())
-	guardar_pecas()
+	Turno.pecas = Turno.pecas.filter(func(x: Array) -> bool: return not is_same(x, p) and not (x[0] == "portal" and p[0] == "portal"))
+	_recados.append("A planta comeu: %s." % (load("res://dados/pecas/%s.tres" % p[0]) as DadosPeca).nome.to_lower())
 
 
 ## Reforma um tipo de peça. Sem dizer qual, sorteia entre as que faltam.
@@ -416,20 +563,11 @@ func reformar(tipo := &"") -> void:
 
 # --- máquina
 
-func abrir_maquina() -> void:
-	if estado != Estado.PREPARAR or Turno.memorando == &"estoque":
-		return
-	preparador.soltar_no_lugar()
-	compra_feita = ""
-	_mudar(Estado.MAQUINA)
-
-
 func fechar_maquina() -> void:
 	if estado != Estado.MAQUINA:
 		return
-	guardar_pecas()
 	Turno.salvar()
-	_mudar(Estado.PREPARAR)
+	_mudar(Estado.EXPLORAR)
 
 
 ## Por que não dá para comprar, ou vazio se der.
@@ -493,10 +631,15 @@ func _encerrar() -> void:
 # --- luta
 
 func _physics_process(dt: float) -> void:
+	if estado == Estado.EXPLORAR and luta_pendente and entrada_automatica:
+		_na_sala += dt
+		if _na_sala > ESPERA_DA_LUTA or zelador.global_position.distance_to(mapa.entrada) > DISTANCIA_DA_ENTRADA or not zelador.arma.na_mao():
+			comecar_luta()
+		return
 	if estado != Estado.LUTA or not entrada_automatica or zelador.vida <= 0:
 		return
 	Turno.tempo += dt
-	var restam := get_tree().get_node_count_in_group(&"herois")
+	var restam := get_tree().get_node_count_in_group(&"herois") + get_tree().get_node_count_in_group(&"chegadas")
 	if treino:
 		if restam == 0:
 			_espera -= dt
@@ -514,9 +657,8 @@ func _physics_process(dt: float) -> void:
 		if _troca <= 0.0:
 			_troca = 12.0
 			_trocar_duas_pecas()
-	var inv := _inv
 	if not _grupos.is_empty():
-		if restam <= inv.restantes_para_proximo + int(Turno.nivel >= 5) or _tempo_grupo > inv.espera_maxima * (0.7 if Turno.nivel >= 5 else 1.0):
+		if restam <= Turno.run.restantes_para_proximo + int(Turno.nivel >= 5) or _tempo_grupo > Turno.run.espera_maxima * (0.7 if Turno.nivel >= 5 else 1.0):
 			_entrar_grupo()
 	elif restam == 0:
 		_espera -= dt
@@ -538,22 +680,51 @@ func _trocar_duas_pecas() -> void:
 	Som.tocar(&"magia")
 
 
+## O grupo cai do teto em volta do Zé, em um ou dois pontos da sala.
 func _entrar_grupo() -> void:
 	var g: PackedStringArray = _grupos.pop_front()
 	_tempo_grupo = 0.0
-	var n := g.size() + _voltando.size()
+	var pontos := _pontos_de_chegada(2 if g.size() > 3 else 1)
 	for i in g.size():
-		chamar_heroi(StringName(g[i]), _vaga(i, n), "", i == 0 and Turno.regra(&"vip", 0.0) > 0.0)
+		anunciar_chegada(StringName(g[i]), pontos[i % pontos.size()], i, "", i == 0 and Turno.regra(&"vip", 0.0) > 0.0)
 	for i in _voltando.size():
-		chamar_heroi(StringName(_voltando[i][0]), _vaga(g.size() + i, n), _voltando[i][1])
+		anunciar_chegada(StringName(_voltando[i][0]), pontos[0], g.size() + i, _voltando[i][1])
 	_voltando.clear()
-	porta.abrir()
 	Som.tocar(&"porta")
-	Efeitos.impacto(0.0, 5)
 
 
-func _vaga(i: int, n: int) -> Vector2:
-	return PORTA + Vector2((i - (n - 1) / 2.0) * 46, -(i % 2) * 6)
+## Nem em cima do Zé, nem longe demais para se ver.
+func _pontos_de_chegada(n: int) -> Array[Vector2]:
+	var z := zelador.global_position
+	var lista := mapa.chegadas.duplicate()
+	var notas := {}
+	for p: Vector2 in lista:
+		notas[p] = _nota_da_chegada(p, z)
+	lista.sort_custom(func(a: Vector2, b: Vector2) -> bool: return notas[a] < notas[b])
+	var escolhidos: Array[Vector2] = []
+	for p: Vector2 in lista:
+		if escolhidos.size() < n and escolhidos.all(func(o: Vector2) -> bool: return o.distance_to(p) > 260.0):
+			escolhidos.append(p)
+	if escolhidos.is_empty():
+		escolhidos.append(mapa.ponto_solto(z, 300.0, 520.0))
+	return escolhidos
+
+
+func _nota_da_chegada(p: Vector2, z: Vector2) -> float:
+	var d := p.distance_to(z)
+	return (900.0 - d) if d < 250.0 else absf(d - 430.0) + randf() * 160.0
+
+
+## Marca o lugar no chão; o herói cai ali um instante depois.
+func anunciar_chegada(tipo: StringName, perto: Vector2, i := 0, nome := "", vip := false) -> void:
+	var c := Chegada.new()
+	c.tipo = tipo
+	c.nome = nome
+	c.vip = vip
+	var a := i * 2.4
+	c.position = mapa.prender(perto + Vector2.from_angle(a) * (0.0 if i == 0 else 30.0 + i * 15.0))
+	c._t = -i * 0.1
+	atores.add_child.call_deferred(c)
 
 
 ## Com "volta_de", o herói é um fugitivo rancoroso com esse nome.
@@ -567,9 +738,9 @@ func chamar_heroi(tipo: StringName, onde: Vector2, volta_de := "", vip := false)
 	h.expulso.connect(_ao_expulsar)
 	h.fugiu.connect(_ao_fugir)
 	h.chamou.connect(func(quem: StringName, quantos: int) -> void:
-		porta.abrir()
+		var pontos := _pontos_de_chegada(2)
 		for i in quantos:
-			chamar_heroi(quem, _vaga(i, quantos)))
+			anunciar_chegada(quem, pontos[i % pontos.size()], i))
 	atores.add_child(h)
 	return h
 
@@ -583,6 +754,9 @@ func _ao_expulsar(h: Heroi) -> void:
 		if not treino:
 			Turno.chefes.append(String(h.tipo))
 		_grupos.clear()
+		for n in get_tree().get_nodes_in_group(&"perigos") + get_tree().get_nodes_in_group(&"projeteis") + get_tree().get_nodes_in_group(&"chegadas"):
+			n.remove_from_group(&"chegadas")
+			n.queue_free()
 		for o: Heroi in get_tree().get_nodes_in_group(&"herois"):
 			o.fuga = Heroi.Fuga.DE_MEDO
 	var acabou := _grupos.is_empty()
@@ -602,7 +776,7 @@ func _dar_gorjeta(h: Heroi) -> void:
 	var n := run.gorjeta_chefe if h.dados.chefe else 1
 	if h.saiu_por_armadilha:
 		n += 1
-	if martelo.combo >= run.acertos_para_gorjeta and not martelo.na_mao():
+	if zelador.arma.combo >= run.acertos_para_gorjeta:
 		n += 1
 	if h.vip:
 		n += run.gorjeta_vip
@@ -632,15 +806,42 @@ func talvez_fugir(h: Heroi) -> void:
 	Efeitos.texto(h.global_position + Vector2(0, -70), "Eu volto!", Color("ffb3a0"), 22)
 
 
+## Caixote quebrado: às vezes tinha gorjeta, raramente um coração.
+func quebraram(q: Quebravel) -> void:
+	if treino or not entrada_automatica:
+		return
+	if Turno.vida < Turno.vida_maxima and randf() < Quebravel.CHANCE_DE_CORACAO:
+		var c := Moeda.new()
+		c.coracao = true
+		c.position = q.position
+		c.dono = zelador
+		atores.add_child.call_deferred(c)
+	elif randf() < Quebravel.CHANCE_DE_GORJETA:
+		Turno.gorjetas += 1
+		var m := Moeda.new()
+		m.position = q.position
+		m.dono = zelador
+		atores.add_child.call_deferred(m)
+
+
+## Por onde um herói foge: a corda mais próxima.
+func saida_de_fuga(p: Vector2) -> Vector2:
+	var melhor := mapa.entrada
+	for c in mapa.chegadas:
+		if c.distance_squared_to(p) < melhor.distance_squared_to(p):
+			melhor = c
+	return melhor
+
+
 func _ao_fugir(h: Heroi) -> void:
 	if h.fuga == Heroi.Fuga.COM_RANCOR:
 		Turno.rancorosos.append([String(h.tipo), h.nome])
-		Efeitos.texto(PORTA + Vector2(0, 40), "%s fugiu e vai voltar!" % h.nome, Color("ffb3a0"), 24)
+		Efeitos.texto(h.global_position + Vector2(0, -40), "%s fugiu e vai voltar!" % h.nome, Color("ffb3a0"), 24)
 		Som.tocar(&"fuga")
 
 
 func _limpar_luta() -> void:
-	for grupo: StringName in [&"herois", &"projeteis", &"ecos"]:
+	for grupo: StringName in [&"herois", &"projeteis", &"ecos", &"perigos", &"chegadas"]:
 		for n in get_tree().get_nodes_in_group(grupo):
 			n.remove_from_group(grupo)
 			n.queue_free()
@@ -659,15 +860,41 @@ func criar_peca(tipo: StringName, onde: Vector2) -> Peca:
 
 
 func guardar_pecas() -> void:
-	if treino:
+	var nos := get_tree().get_nodes_in_group(&"pecas")
+	if treino or nos.size() != Turno.pecas.size():
 		return
-	Turno.pecas = get_tree().get_nodes_in_group(&"pecas").map(func(p: Peca) -> Array: return [String(p.tipo), p.position.x, p.position.y])
+	Turno.pecas = nos.map(func(p: Peca) -> Array: return [String(p.tipo), p.position.x, p.position.y])
 
 
+## Distribui as peças do Zé pelos lugares da planta. Portais ficam afastados.
 func _montar_pecas() -> void:
 	_remover_pecas()
+	var vagas := mapa.vagas.duplicate()
+	vagas.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x + a.y * 0.3 < b.x + b.y * 0.3)
+	var usadas: Array[Vector2] = []
+	var portais := Turno.pecas.filter(func(p: Array) -> bool: return p[0] == "portal")
+	for i in mini(portais.size(), 2):
+		var v: Vector2 = vagas.pop_front() if i == 0 else vagas.pop_back()
+		criar_peca(&"portal", v)
+		usadas.append(v)
+	var sorteio := RandomNumberGenerator.new()
+	sorteio.seed = int(Turno.sala.semente)
 	for d: Array in Turno.pecas:
-		criar_peca(StringName(d[0]), Vector2(d[1], d[2]))
+		if d[0] == "portal":
+			continue
+		var onde := Vector2.INF
+		if not vagas.is_empty():
+			onde = vagas.pop_at(sorteio.randi() % vagas.size())
+		else:
+			for t in 60:
+				var p := mapa.ponto_solto(mapa.premio, 90.0, 620.0)
+				if usadas.all(func(u: Vector2) -> bool: return u.distance_to(p) > 100.0) and p.distance_to(mapa.entrada) > 130.0:
+					onde = p
+					break
+			if onde == Vector2.INF:
+				onde = mapa.ponto_solto(mapa.premio, 90.0, 620.0)
+		criar_peca(StringName(d[0]), onde)
+		usadas.append(onde)
 
 
 func _remover_pecas() -> void:
@@ -676,20 +903,12 @@ func _remover_pecas() -> void:
 		p.queue_free()
 
 
-func _enquadrar(centro: Vector2) -> void:
-	var t := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	t.tween_property(camera, "position", centro, 0.4)
-	if _tween_camera:
-		_tween_camera.kill()
-	_tween_camera = t
-
-
 func _unhandled_input(e: InputEvent) -> void:
 	if estado == Estado.PREPARAR and e.is_action_pressed(&"confirmar"):
 		abrir_porta()
-	elif estado == Estado.PREPARAR and e.is_action_pressed(&"maquina"):
+	elif estado == Estado.EXPLORAR and luta_pendente and e.is_action_pressed(&"confirmar"):
 		get_viewport().set_input_as_handled()
-		abrir_maquina()
+		preparar()
 	elif estado == Estado.MAQUINA and (e.is_action_pressed(&"maquina") or e.is_action_pressed(&"ui_cancel")):
 		fechar_maquina()
 	elif treino and estado == Estado.LUTA and e is InputEventKey and e.pressed and e.physical_keycode >= KEY_1 and e.physical_keycode <= KEY_4:

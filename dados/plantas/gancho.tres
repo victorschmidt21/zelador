@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DadosPlanta" format=3]
+
+[ext_resource type="Script" path="res://jogo/mapa/dados_planta.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tipo = "luta"
+tamanho = 2
+andares = PackedInt32Array()
+desenho = "######################
+###D####D#############
+#h.....h....##########
+#..b.p....x.###D######
+#.....##......h....b.#
+#.x...##..p......p...#
+#.....##....R.......h#
+#h..p.......##..x....#
+#..B...x....##...p.B.#
+#.......b...##.......#
+#h....E...........h..#
+######################"

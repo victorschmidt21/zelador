@@ -1,21 +1,26 @@
 class_name DadosRun
 extends Resource
-## A forma da run. Um item por invasão em cada lista.
+## A forma da ronda. Quem mora em cada andar está em dados/andares/.
 
-## Quanto custa a turma toda. O custo de cada herói está na ficha dele.
-@export var orcamentos: PackedInt32Array
-@export var grupos: PackedInt32Array
-@export var cartoes: PackedStringArray
-## Depois de vencer estas invasões (contando do zero) acontece uma ocorrência.
-@export var ocorrencias_depois_de: PackedInt32Array
+## As salas de um andar, em ordem: "luta", "escolha" (portas variadas),
+## "copa" (compra ou cura) e "chefe".
+@export var roteiro: PackedStringArray
+## Chance de uma das portas da escolha levar a uma sala sem luta.
+@export var chance_de_sala_calma := 0.85
+@export var cura_do_bebedouro := 3
+@export var cura_do_chefe := 2
 @export var limite_de_pecas := 9
-@export var maior_grupo := 6
+## O próximo grupo entra quando sobrarem tantos heróis ou menos...
+@export var restantes_para_proximo := 1
+## ...ou depois de tantos segundos.
+@export var espera_maxima := 17.0
+@export var maior_grupo := 7
 
 ## O que cada nível de periculosidade acrescenta. Eles se acumulam.
 @export var periculosidade: PackedStringArray
 
 @export_group("Vales")
-@export var vales_por_invasao := 2
+@export var vales_por_sala := 1
 @export var vales_por_chefe := 3
 @export var vales_por_vitoria := 8
 

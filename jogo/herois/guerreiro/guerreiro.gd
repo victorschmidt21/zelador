@@ -7,6 +7,7 @@ extends Heroi
 const ABERTURA_ESCUDO := 0.25
 
 var preparando := 0.0
+var sem_escudo := false
 var golpeando := 0.0
 var _recarga := 1.0
 
@@ -39,8 +40,16 @@ func _interromper() -> void:
 	preparando = 0.0
 
 
+## O desentupidor arranca. Diz se havia escudo para arrancar.
+func perder_escudo() -> bool:
+	if sem_escudo or not apararia(-Vector2.from_angle(frente)):
+		return false
+	sem_escudo = true
+	return true
+
+
 func apararia(direcao: Vector2) -> bool:
-	return atordoado <= 0.0 and direcao.dot(Vector2.from_angle(frente)) <= -ABERTURA_ESCUDO
+	return not sem_escudo and atordoado <= 0.0 and direcao.dot(Vector2.from_angle(frente)) <= -ABERTURA_ESCUDO
 
 
 func bloqueia(direcao: Vector2) -> bool:

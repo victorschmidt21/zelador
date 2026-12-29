@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DadosPlanta" format=3]
+
+[ext_resource type="Script" path="res://jogo/mapa/dados_planta.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+tipo = "chefe"
+tamanho = 3
+andares = PackedInt32Array(3)
+desenho = "########################
+###########D############
+#h....................h#
+#...p....x....x....p...#
+#......................#
+#..o...............o...#
+#..........C...........#
+#......................#
+#.p........R.........p.#
+#......................#
+#..o...............o...#
+#....p...x....x...p....#
+#h....................h#
+######.....E......######
+########################"

@@ -10,3 +10,4 @@ nome = "Curto-circuito"
 descricao = "Cada ricochete do martelo solta um raio em um herói."
 valor = 16.0
 requer = PackedStringArray("raio", "parede")
+armas = PackedStringArray("martelo")

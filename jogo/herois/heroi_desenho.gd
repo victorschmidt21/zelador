@@ -126,8 +126,4 @@ func _draw() -> void:
 ## Do herói até a parede, na direção da frente. Para as linhas de mira.
 func _ate_a_parede() -> Vector2:
 	var dir := Vector2.from_angle(h.frente)
-	var a := Sala.AREA
-	var p := h.global_position
-	var tx := INF if is_zero_approx(dir.x) else ((a.end.x if dir.x > 0 else a.position.x) - p.x) / dir.x
-	var ty := INF if is_zero_approx(dir.y) else ((a.end.y if dir.y > 0 else a.position.y) - p.y) / dir.y
-	return dir * maxf(0.0, minf(minf(tx, ty), 900.0))
+	return Sala.atual.mapa.ate_a_parede(h.global_position, dir) - h.global_position

@@ -6,6 +6,8 @@ extends Node2D
 var dono: Node2D
 ## Melhoria Troco na cara: passa por este herói antes.
 var alvo: Heroi = null
+## Em vez de gorjeta, um coração.
+var coracao := false
 
 var _v := Vector2.from_angle(randf() * TAU) * randf_range(90, 230)
 var _t := 0.0
@@ -31,12 +33,17 @@ func _physics_process(dt: float) -> void:
 				_t = 0.35
 				(destino as Heroi).machucar(Turno.valor(&"bolada", 0.0), Vector2.ZERO, true)
 				return
-			Som.tocar(&"moeda")
+			if coracao:
+				(dono as Zelador).curar(1)
+			Som.tocar(&"compra" if coracao else &"moeda")
 			queue_free()
 	queue_redraw()
 
 
 func _draw() -> void:
+	if coracao:
+		draw_texture_rect(load("res://arte/ui/coracao.png"), Rect2(-15, -15, 30, 30), false)
+		return
 	var giro := absf(cos(_t * 9.0 + _v.x)) * 0.8 + 0.2
 	draw_set_transform(Vector2(0, -absf(sin(_t * 8.0)) * 6.0), 0, Vector2(giro, 1))
 	Traco.bola(self, Vector2.ZERO, 8, Traco.AMARELO, 3)

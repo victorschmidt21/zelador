@@ -90,6 +90,14 @@ func martelada_na_volta(m: Martelo) -> void:
 		reagir(m.velocity)
 
 
+## Levou golpe de uma arma que não é o martelo.
+func golpeada(direcao: Vector2) -> void:
+	if desarmada:
+		consertar()
+	else:
+		reagir(direcao)
+
+
 func desarmar() -> void:
 	desarmada = true
 	Efeitos.texto(global_position + Vector2(0, -50), "Desarmado", Color("ffb3a0"))

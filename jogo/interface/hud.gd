@@ -2,10 +2,9 @@ extends CanvasLayer
 ## Tudo o que fica por cima do jogo: corações, preparação, capa, prêmio,
 ## pausa e fim. A disposição está em hud.tscn e o visual, em tema.tres.
 
-const CONTROLES_TECLADO := [["W A S D", "andar"], ["Clique esquerdo", "arremessar; segure para carregar"], ["Clique direito ou E", "chamar o martelo de volta"], ["Clique esquerdo sem martelo", "vassourada, que rebate flechas"], ["Espaço", "esquivar"], ["Esc", "pausar"]]
-const CONTROLES_CONTROLE := [["Analógico esquerdo", "andar"], ["Analógico direito", "mirar"], ["{rt}", "arremessar; segure para carregar"], ["{lt}", "chamar o martelo de volta"], ["{rt} sem martelo", "vassourada, que rebate flechas"], ["{a}", "esquivar"], ["{start}", "pausar"]]
+const CONTROLES_TECLADO := [["W A S D", "andar"], ["Clique esquerdo", "usar a arma; no martelo, segure para carregar"], ["Clique direito ou E", "segundo golpe; no martelo, chamar de volta"], ["Clique sem martelo", "vassourada, que rebate flechas"], ["Espaço", "esquivar"], ["Enter ou Tab", "arrumar as peças antes da luta"], ["Esc", "pausar"]]
+const CONTROLES_CONTROLE := [["Analógico esquerdo", "andar"], ["Analógico direito", "mirar"], ["{rt}", "usar a arma; no martelo, segure para carregar"], ["{lt}", "segundo golpe; no martelo, chamar de volta"], ["{rt} sem martelo", "vassourada, que rebate flechas"], ["{a}", "esquivar"], ["{y}", "arrumar as peças antes da luta"], ["{start}", "pausar"]]
 const ICONE := "res://arte/ui/icone_%s.png"
-const ICONE_HEROI := "res://arte/ui/heroi_%s.png"
 const CORACAO: Texture2D = preload("res://arte/ui/coracao.png")
 const CORACAO_VAZIO: Texture2D = preload("res://arte/ui/coracao_vazio.png")
 const CURSOR: Texture2D = preload("res://arte/ui/cursor.png")
@@ -18,6 +17,9 @@ var _vez_da_tela := 0
 var _vendo_controles := false
 var _susto := 0.0
 var _vida_mostrada := 0
+var _letreiro := Control.new()
+var _tween_letreiro: Tween
+var _sala_mostrada := {}
 
 @onready var sala: Sala = get_parent()
 @onready var perigo: TextureRect = %Perigo
@@ -54,7 +56,9 @@ func _ready() -> void:
 	coracoes.draw.connect(_desenhar_coracoes)
 	barra_chefe.draw.connect(_desenhar_barra)
 	(%Abrir as Button).pressed.connect(sala.abrir_porta)
-	(%Maquina as Button).pressed.connect(sala.abrir_maquina)
+	(%Maquina as Button).visible = false
+	_criar_letreiro()
+	sala.anunciou.connect(_anunciar)
 	sala.estado_mudou.connect(_ao_mudar_estado)
 	Perfil.conquistou.connect(_ao_conquistar)
 	Entrada.mudou.connect(_ao_trocar_aparelho)
@@ -63,6 +67,44 @@ func _ready() -> void:
 	capa.entrar()
 	_piscar_cortina()
 	sala.zelador.vida_mudou.connect(_ao_mudar_vida)
+
+
+## Andando pela sala, com ou sem inimigos.
+func _em_jogo() -> bool:
+	return sala.estado in [Sala.Estado.LUTA, Sala.Estado.EXPLORAR]
+
+
+## Letreiro grande que anuncia andar e chefe, sem parar o jogo.
+func _criar_letreiro() -> void:
+	_letreiro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_letreiro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_letreiro.modulate.a = 0.0
+	add_child(_letreiro)
+	move_child(_letreiro, cobertura.get_index())
+	for i in 2:
+		var l := Label.new()
+		l.theme_type_variation = &"Letreiro" if i == 0 else &"Dica"
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		l.position = Vector2(600, 150 if i == 0 else 222)
+		_letreiro.add_child(l)
+
+
+func _anunciar(nome: String, frase: String) -> void:
+	(_letreiro.get_child(0) as Label).text = nome
+	(_letreiro.get_child(1) as Label).text = frase
+	for l: Label in _letreiro.get_children():
+		l.reset_size()
+		l.position.x = 600.0 - l.size.x / 2.0
+	if _tween_letreiro:
+		_tween_letreiro.kill()
+	_letreiro.position.x = -60.0
+	_tween_letreiro = create_tween()
+	_tween_letreiro.tween_property(_letreiro, "modulate:a", 1.0, 0.25)
+	_tween_letreiro.parallel().tween_property(_letreiro, "position:x", 0.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween_letreiro.tween_interval(2.0)
+	_tween_letreiro.tween_property(_letreiro, "modulate:a", 0.0, 0.5)
 
 
 func _ao_mudar_vida(atual: int, _maxima: int) -> void:
@@ -79,7 +121,7 @@ func _process(dt: float) -> void:
 	# Borda vermelha: forte ao apanhar, pulsando com um coração só.
 	_susto = maxf(0.0, _susto - dt * 2.2)
 	var pulso := 0.0
-	if sala.estado == Sala.Estado.LUTA and Turno.vida == 1:
+	if _em_jogo() and Turno.vida == 1:
 		pulso = 0.4 + 0.2 * sin(Time.get_ticks_msec() * 0.005)
 		coracoes.queue_redraw()
 	perigo.modulate.a = maxf(_susto, pulso) * (1.0 if Opcoes.claroes else 0.35)
@@ -87,7 +129,7 @@ func _process(dt: float) -> void:
 
 
 func _ao_conectar_controle(_aparelho: int, conectado: bool) -> void:
-	if not conectado and Entrada.no_controle and sala.estado == Sala.Estado.LUTA and sala.zelador.vida > 0:
+	if not conectado and Entrada.no_controle and _em_jogo() and sala.zelador.vida > 0:
 		_pausar(true)
 
 
@@ -124,7 +166,7 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e.is_action_pressed(&"pausar") and sala.estado == Sala.Estado.LUTA and sala.zelador.vida > 0:
+	if e.is_action_pressed(&"pausar") and _em_jogo() and sala.zelador.vida > 0:
 		_pausar(not get_tree().paused)
 	elif get_tree().paused and e.is_action_pressed(&"ui_cancel"):
 		_pausar(false)
@@ -133,7 +175,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _notification(o_que: int) -> void:
-	if o_que == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and sala.estado == Sala.Estado.LUTA and sala.zelador.vida > 0:
+	if o_que == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and _em_jogo() and sala.zelador.vida > 0:
 		_pausar(true)
 
 
@@ -152,14 +194,18 @@ func _ao_mudar_estado(e: Sala.Estado) -> void:
 	capa.visible = e == Sala.Estado.CAPA
 	topo.visible = e not in [Sala.Estado.CAPA, Sala.Estado.QUARTINHO, Sala.Estado.MEMORANDO]
 	painel.visible = e == Sala.Estado.PREPARAR
-	cobertura.visible = e not in [Sala.Estado.CAPA, Sala.Estado.PREPARAR, Sala.Estado.LUTA, Sala.Estado.QUARTINHO]
-	premio.visible = e in [Sala.Estado.PREMIO, Sala.Estado.PECA, Sala.Estado.MURAL, Sala.Estado.MAQUINA, Sala.Estado.MEMORANDO]
+	cobertura.visible = e not in [Sala.Estado.CAPA, Sala.Estado.PREPARAR, Sala.Estado.LUTA, Sala.Estado.EXPLORAR, Sala.Estado.QUARTINHO]
+	premio.visible = e in [Sala.Estado.PREMIO, Sala.Estado.PECA, Sala.Estado.MAQUINA, Sala.Estado.MEMORANDO]
 	folha.visible = e == Sala.Estado.FIM or e == Sala.Estado.OCORRENCIA
 	gorjetas.visible = not sala.treino
-	contador.text = "Treino" if sala.treino else "Invasão %d de %d" % [Turno.invasao + 1, Turno.total_invasoes()]
+	contador.text = "Treino" if sala.treino else "%s %d/%d" % [Turno.dados_andar().nome, Turno.passo + 1, Turno.run.roteiro.size()]
 	_mostrar_melhorias()
 	coracoes.queue_redraw()
-	if e == Sala.Estado.LUTA:
+	# Sala nova: a cortina pisca, como quem passa por uma porta.
+	if e in [Sala.Estado.EXPLORAR, Sala.Estado.PREMIO] and not is_same(_sala_mostrada, Turno.sala):
+		_sala_mostrada = Turno.sala
+		_piscar_cortina()
+	if _em_jogo():
 		Input.set_custom_mouse_cursor(MIRA, Input.CURSOR_ARROW, Vector2(24, 24))
 	else:
 		Input.set_custom_mouse_cursor(CURSOR, Input.CURSOR_ARROW, Vector2(5, 4))
@@ -169,7 +215,6 @@ func _ao_mudar_estado(e: Sala.Estado) -> void:
 		Sala.Estado.PREMIO: _premio()
 		Sala.Estado.PECA: _peca()
 		Sala.Estado.OCORRENCIA: _ocorrencia()
-		Sala.Estado.MURAL: _mural()
 		Sala.Estado.MAQUINA: _maquina()
 		Sala.Estado.FIM: _fim()
 		Sala.Estado.QUARTINHO: quartinho.entrar()
@@ -265,9 +310,9 @@ func _capa() -> void:
 	cobertura.visible = false
 	menu_capa.visible = true
 	var acoes: Array = [["Jogar", sala.ir_ao_quartinho]]
-	var salva := Turno.invasao_salva()
-	if salva >= 0:
-		acoes.push_front(["Continuar (invasão %d)" % (salva + 1), sala.continuar])
+	var salvo := Turno.lugar_salvo()
+	if salvo:
+		acoes.push_front(["Continuar", sala.continuar])
 	acoes.append_array([["Treinar", sala.treinar], ["Opções", _ver_opcoes], ["Controles", _ver_controles], ["Sair", get_tree().quit]])
 	_por_botoes(menu_capa, acoes)
 
@@ -295,14 +340,15 @@ func _ver_controles() -> void:
 
 
 func _preparar() -> void:
-	var conta := {}
-	var inv := Turno.invasao_atual()
-	conta = _contar(inv.grupos)
+	var grupos := []
+	for g in Turno.grupos_da_sala():
+		grupos.append(" ".join(g))
+	var conta := _contar(grupos)
 	var partes := PackedStringArray()
 	for tipo: String in conta:
 		var d: DadosHeroi = load("res://dados/herois/%s.tres" % tipo)
 		partes.append(d.nome if d.chefe else "%d %s" % [conta[tipo], (d.nome if conta[tipo] == 1 else d.plural).to_lower()])
-	vem_ai.text = "%s: %s" % [inv.nome, ", ".join(partes)]
+	vem_ai.text = "%s: %s" % [Turno.sala.get("tema", "Chefe do andar"), ", ".join(partes)]
 	# Encolhe a letra até a lista caber numa linha.
 	var tamanho := 22
 	while tamanho > 11 and vem_ai.get_theme_font(&"font").get_string_size(vem_ai.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x > vem_ai.size.x:
@@ -315,14 +361,12 @@ func _preparar() -> void:
 		volta += " Memorando: %s." % Turno.dados_memorando(Turno.memorando).nome.to_lower()
 	for risco in Turno.riscos():
 		volta += " %s: %s" % [risco.nome, risco.descricao]
-	recado.text = "%s%s\nCartão-postal: “%s”" % [_recado(), volta, Turno.run.cartoes[Turno.invasao]]
+	recado.text = "%s%s\nCartão-postal: “%s”" % [_recado(), volta, Turno.dados_andar().postal]
 	var letra := 15
 	while letra > 12 and recado.get_theme_font(&"font").get_multiline_string_size(recado.text, HORIZONTAL_ALIGNMENT_LEFT, recado.size.x, letra).y > recado.size.y - 14.0:
 		letra -= 1
 	recado.add_theme_font_size_override(&"font_size", letra)
-	(%Abrir as Button).text = ("%s: abrir" % Entrada.botao("y")) if Entrada.no_controle else "Abrir a porta"
-	(%Maquina as Button).visible = Turno.memorando != &"estoque"
-	(%Maquina as Button).text = ("%s: máquina" % Entrada.botao("x")) if Entrada.no_controle else "Máquina"
+	(%Abrir as Button).text = ("%s: pronto" % Entrada.botao("y")) if Entrada.no_controle else "Pronto"
 
 
 func _recado() -> String:
@@ -340,7 +384,7 @@ func _contar(grupos: Array) -> Dictionary:
 
 
 func _premio() -> void:
-	var comeco := Turno.invasao == 0
+	var comeco := Turno.salas_vencidas == 0
 	_mostrar_cartas("Caderno de ideias" if comeco else "Achados e perdidos", "Uma ideia para começar o turno." if comeco else "Os heróis largaram coisas na saída. Fique com uma.", sala.opcoes.map(func(m: DadosMelhoria) -> Button:
 		var par := Turno.abriria(m.id)
 		return _carta(m, sala.escolher_melhoria.bind(m.id), "Combina: %s" % par.nome if par else "")))
@@ -405,10 +449,6 @@ func _maquina() -> void:
 		lista.append(c)
 	_mostrar_cartas("Máquina da copa", sala.compra_feita if sala.compra_feita else "Aceita gorjeta. Não dá troco nem conselho.", lista, sala.compra_feita == "")
 	_acao("Voltar", sala.fechar_maquina)
-
-
-func _mural() -> void:
-	_mostrar_cartas("Mural de avisos", "Quem vem na próxima? Mais risco, melhor prêmio.", range(sala.avisos.size()).map(func(i: int) -> Button: return _aviso(sala.avisos[i], sala.escolher_aviso.bind(i))))
 
 
 func _ocorrencia() -> void:
@@ -543,37 +583,11 @@ func _carta(m: DadosMelhoria, f: Callable, rodape := "") -> Button:
 	return b
 
 
-## Folha do mural: a turma, o risco e o prêmio, tudo à vista.
-func _aviso(a: Dictionary, f: Callable) -> Button:
-	var b := _base_da_carta(&"Aviso", f)
-	_por_texto(b, a.tema, &"CartaNome", Rect2(22, 34, 256, 30))
-	_por_texto(b, a.frase, &"CartaTexto", Rect2(26, 62, 248, 44)).add_theme_font_size_override(&"font_size", 14)
-	var conta := _contar(a.grupos)
-	var largura := minf(62.0, 252.0 / conta.size())
-	var x := 150.0 - largura * conta.size() / 2.0
-	for tipo: String in conta:
-		_por_icone(b, ICONE_HEROI % tipo, Rect2(x, 102, largura, 62))
-		_por_texto(b, "%d×" % conta[tipo], &"CartaNome", Rect2(x, 161, largura, 24)).add_theme_font_size_override(&"font_size", 17)
-		x += largura
-	var risco := Turno.condicao(StringName(a.condicao))
-	_por_texto(b, "Risco: " + risco.nome if risco else "Sem risco extra", &"CartaTipo", Rect2(20, 194, 260, 20)).add_theme_color_override(&"font_color", Color("b3202e") if risco else Color("3d6b45"))
-	_por_texto(b, risco.descricao if risco else "Só a turma mesmo.", &"CartaTexto", Rect2(24, 212, 252, 42)).add_theme_font_size_override(&"font_size", 14)
-	var n: int = a.bonus.size()
-	for i in n:
-		var premio := Turno.bonus(StringName(a.bonus[i]))
-		var y := 262.0 + i * 36.0 + (18.0 if n == 1 else 0.0)
-		_por_icone(b, ICONE % ("bonus_" + premio.id), Rect2(40, y, 36, 36))
-		var l := _por_texto(b, premio.nome, &"CartaNome", Rect2(82, y + 4, 180, 28))
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		l.add_theme_font_size_override(&"font_size", 17)
-	return b
-
-
 func _fim() -> void:
 	if sala.treino:
 		_montar("Fim do treino", "Você expulsou %d guerreiros antes de cair." % Turno.expulsos, [["Treinar de novo", sala.treinar], ["Voltar à capa", sala.mostrar_capa]])
 		return
-	var abre := "Sir Galante saiu pela porta dos fundos, despenteado. O piso ainda está um brinco." if sala.venceu else "Você caiu na invasão %d. Os heróis levaram até o papel higiênico." % (Turno.invasao + 1)
+	var abre := "Sir Galante saiu pela porta dos fundos, despenteado. O piso ainda está um brinco." if sala.venceu else "Você caiu em: %s, sala %d. Os heróis levaram até o papel higiênico." % [Turno.dados_andar().nome, Turno.passo + 1]
 	var s := int(Turno.tempo)
 	var recebe := PackedStringArray()
 	var total := 0
@@ -581,7 +595,7 @@ func _fim() -> void:
 		recebe.append("%s: %d" % linha)
 		total += linha[1]
 	var novos := Turno.feitos_novos.size()
-	var numeros := "\n\nHeróis expulsos: %d, sendo %d por armadilha, fogo ou parede\nMelhor arremesso: %d acertos\nTempo de luta: %d:%02d" % [Turno.expulsos, Turno.por_armadilha, Turno.melhor_combo, s / 60, s % 60]
+	var numeros := "\n\nSalas limpas: %d\nHeróis expulsos: %d, sendo %d por armadilha, fogo ou parede\nMelhor sequência: %d acertos\nTempo de luta: %d:%02d" % [Turno.salas_vencidas, Turno.expulsos, Turno.por_armadilha, Turno.melhor_combo, s / 60, s % 60]
 	numeros += "\n\nVales: +%d (%s)" % [total, ", ".join(recebe)] if total else "\n\nSem vales desta vez."
 	if novos:
 		numeros += "\n%s" % ("Um feito novo! O postal está no quartinho." if novos == 1 else "%d feitos novos! Os postais estão no quartinho." % novos)
@@ -598,12 +612,29 @@ func _pausar(sim: bool) -> void:
 
 
 func _dica_atual() -> String:
-	if sala.estado != Sala.Estado.LUTA or sala.zelador.vida <= 0:
+	if not _em_jogo() or sala.zelador.vida <= 0:
 		return ""
 	if sala.treino:
 		return _com_botoes("Direcional para cima e para baixo: quantos guerreiros (%d)   |   {start}: pausar" % sala.treino_guerreiros) if Entrada.no_controle else "1 a 4: quantos guerreiros entram   |   Esc: pausar"
-	if Turno.invasao > 0 or Turno.tempo > 45.0:
+	if sala.estado == Sala.Estado.EXPLORAR:
+		if sala.luta_pendente:
+			return _com_botoes("{y}: arrumar as peças   |   ande para começar") if Entrada.no_controle else "Enter ou Tab: arrumar as peças   |   ande para começar"
+		if Turno.salas_vencidas <= 1 and Turno.passo == 0 and Turno.andar == 0:
+			return "Pegue o prêmio" if get_tree().get_node_count_in_group(&"premios") else "Escolha uma porta: chegue perto para ver o que há do outro lado"
 		return ""
+	if Turno.salas_vencidas > 0 or Turno.tempo > 45.0 or Turno.no_chefe():
+		return ""
+	return _dica_da_arma()
+
+
+func _dica_da_arma() -> String:
+	match String(sala.zelador.arma.dados.familia):
+		"rodo":
+			return _com_botoes("{rt}: golpear   |   {lt}: passar o rodo") if Entrada.no_controle else "Clique: golpear   |   Clique direito ou E: passar o rodo"
+		"pregadora":
+			return _com_botoes("Segure {rt}: atirar   |   {lt}: chamar os pregos de volta") if Entrada.no_controle else "Segure o clique: atirar   |   Clique direito ou E: chamar os pregos de volta"
+		"desentupidor":
+			return _com_botoes("{rt}: grudar, e de novo para arremessar   |   {lt}: puxar você até lá") if Entrada.no_controle else "Clique: grudar, e de novo para arremessar   |   Clique direito ou E: puxar você até lá"
 	if sala.martelo.estado == Martelo.Estado.CHAO:
 		return _com_botoes("{lt}: chamar o martelo de volta") if Entrada.no_controle else "Clique direito ou E: chamar o martelo de volta"
 	if sala.martelo.na_mao() and Turno.expulsos == 0:

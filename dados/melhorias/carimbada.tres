@@ -9,3 +9,4 @@ categoria = "Martelo"
 nome = "Carimbo pesado"
 descricao = "Arremesso com a carga completa atordoa quem ele acerta."
 valor = 0.9
+armas = PackedStringArray("martelo")

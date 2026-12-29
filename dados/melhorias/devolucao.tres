@@ -7,5 +7,5 @@ script = ExtResource("1")
 id = &"devolucao"
 categoria = "Zelador"
 nome = "Devolver ao remetente"
-descricao = "O que a vassoura rebate persegue um herói e causa o dobro."
+descricao = "Tiro rebatido persegue um herói e causa o dobro."
 valor = 2.0

@@ -5,6 +5,8 @@ extends Node2D
 const RASTRO: Texture2D = preload("res://arte/particulas/slash_04.png")
 
 var direcao := Vector2.RIGHT
+## Dano próprio, para a onda do rodo. 0 = o da melhoria Vendaval.
+var dano := 0.0
 
 var _t := 0.0
 var _pegos: Array[Heroi] = []
@@ -22,8 +24,8 @@ func _physics_process(dt: float) -> void:
 	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
 		if h not in _pegos and position.distance_to(h.position) < h.raio + 44.0:
 			_pegos.append(h)
-			h.varrido = true
-			h.machucar(Turno.valor(&"vento", 0.0) * Turno.memo(&"vassoura", 1.0), direcao * 430.0)
+			h.varrido = dano <= 0.0
+			h.machucar(dano if dano > 0.0 else Turno.valor(&"vento", 0.0) * Turno.memo(&"vassoura", 1.0), direcao * 430.0)
 	for p: Projetil in get_tree().get_nodes_in_group(&"projeteis"):
 		if not p.rebatido and p.position.distance_to(position) < 50.0:
 			p.rebater(direcao)

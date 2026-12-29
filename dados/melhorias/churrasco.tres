@@ -10,3 +10,4 @@ nome = "Churrasco na laje"
 descricao = "A onda da queda do martelo põe fogo no chão."
 valor = 3.0
 requer = PackedStringArray("brasa", "tremor")
+armas = PackedStringArray("martelo")

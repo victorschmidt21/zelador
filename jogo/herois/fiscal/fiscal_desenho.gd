@@ -2,34 +2,40 @@ extends HeroiDesenho
 
 
 func _posar() -> void:
-	match (h as Fiscal).golpe:
-		Fiscal.Golpe.CARIMBA:
+	var f: Fiscal = h
+	match f.golpe:
+		&"carimbos", &"marcha":
 			pose = sin(tempo * 18.0) * 0.14
 			braco_giro = 0.3 + sin(tempo * 18.0) * 0.5
 			arma_giro = 0.7 + sin(tempo * 18.0) * 0.6
-		Fiscal.Golpe.MULTA:
+		&"multa":
 			pose = -0.18
 			erguida = true
 			braco_giro = -1.5
 			arma_giro = -1.3
-		Fiscal.Golpe.INTERDITA:
+		&"espiral":
+			pose = 0.08
+			braco_giro = -0.6
+		&"interdita":
 			pose = 0.12
 			arma_giro = 0.6
+	if f.gritando > 0.0:
+		pose = -0.2 + sin(tempo * 40.0) * 0.04
+		erguida = true
+		braco_giro = -1.8
 
 
 func _aviso(c: CanvasItem) -> void:
 	var f: Fiscal = h
-	for q in f.carimbos:
-		var p: Vector2 = q.p - f.global_position
-		var k := clampf(1.0 - q.t / f.d.carimbo_queda, 0.0, 1.0)
-		c.draw_circle(p, f.d.carimbo_raio, Color(Traco.VERMELHO, 0.2))
-		c.draw_circle(p, f.d.carimbo_raio * k, Color(Traco.VERMELHO, 0.25))
-		c.draw_arc(p, f.d.carimbo_raio, 0, TAU, 40, Traco.VERMELHO, 4, true)
-	if f.golpe == Fiscal.Golpe.MULTA:
+	if f.golpe == &"multa":
 		var pts := PackedVector2Array([Vector2.ZERO])
 		for i in 13:
-			pts.append(Vector2.from_angle(f.frente + (i / 12.0 - 0.5) * f.d.multa_abertura) * 330.0)
+			pts.append(Vector2.from_angle(f.frente + (i / 12.0 - 0.5) * f.n("multa_abertura")) * 330.0)
 		c.draw_colored_polygon(pts, Color(Traco.VERMELHO, 0.22))
-	elif f.golpe == Fiscal.Golpe.INTERDITA and is_instance_valid(f.peca_alvo):
+	elif f.golpe == &"marcha":
+		for l in 1 + f.fase:
+			var dir := Vector2.from_angle(f.frente + (l - f.fase / 2.0) * 0.55)
+			c.draw_line(dir * 50.0, dir * 420.0, Color(Traco.VERMELHO, 0.3), 60)
+	elif f.golpe == &"interdita" and is_instance_valid(f.peca_alvo):
 		var p := f.peca_alvo.global_position - f.global_position
 		c.draw_arc(p, 46, tempo * 4, tempo * 4 + 4.6, 30, Traco.AMARELO, 6, true)

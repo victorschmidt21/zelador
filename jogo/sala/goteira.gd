@@ -31,7 +31,7 @@ func _physics_process(dt: float) -> void:
 		alvos.append(Sala.atual.zelador)
 		var a: Node2D = alvos.pick_random()
 		var p := a.position + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 60.0)
-		_marcas.append({p = p.clamp(Sala.AREA.position + Vector2(30, 40), Sala.AREA.end - Vector2(30, 30)), t = AVISO})
+		_marcas.append({p = Sala.atual.mapa.prender(p), t = AVISO})
 	for m in _marcas:
 		m.t -= dt
 		if m.t <= 0.0:
@@ -42,7 +42,7 @@ func _physics_process(dt: float) -> void:
 
 func _cair(p: Vector2) -> void:
 	for i in 3:
-		Efeitos.raio(Vector2(p.x + randf_range(-60, 60), 20), p)
+		Efeitos.raio(p + Vector2(randf_range(-60, 60), -420), p)
 	Efeitos.clarao(p, 70.0, Color("cfe9ff"))
 	Efeitos.impacto(0.03, 9)
 	Som.tocar(&"raio")

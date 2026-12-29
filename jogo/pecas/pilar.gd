@@ -28,3 +28,19 @@ func martelada(m: Martelo) -> void:
 func martelada_na_volta(_m: Martelo) -> void:
 	if desarmada:
 		consertar()
+
+
+## Sem martelo para ricochetear, o pilar solta uma lasca no herói mais próximo.
+func golpeada(direcao: Vector2) -> void:
+	if desarmada:
+		consertar()
+		return
+	if recarregando > 0.0:
+		return
+	reagir(direcao)
+	recarregando = 0.35
+	var h := Heroi.mais_perto(get_tree(), global_position, alcance())
+	if h:
+		MarteloEco.soltar(global_position, global_position.direction_to(h.global_position) * 900.0, 20.0 * multiplicador(), true)
+	Som.tocar(&"ricochete")
+	Efeitos.faiscas(global_position + Vector2(0, -10), 9, Color("cfc6b4"))

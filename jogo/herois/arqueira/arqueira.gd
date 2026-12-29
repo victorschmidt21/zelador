@@ -26,6 +26,9 @@ func _agir(dt: float) -> void:
 			Som.tocar(&"flecha")
 		return
 	frente = ate.angle()
+	if not vendo():
+		andar_ate(alvo.global_position)
+		return
 	if ate.length() < d.distancia_minima:
 		afastar_de(alvo.global_position)
 	elif ate.length() > d.distancia_maxima:

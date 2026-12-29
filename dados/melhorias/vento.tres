@@ -9,3 +9,4 @@ categoria = "Zelador"
 nome = "Vendaval"
 descricao = "A vassourada solta uma lufada que empurra tudo no caminho."
 valor = 10.0
+armas = PackedStringArray("martelo", "desentupidor")

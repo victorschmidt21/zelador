@@ -4,8 +4,5 @@
 
 [resource]
 script = ExtResource("1")
-orcamentos = PackedInt32Array(14, 19, 24, 0, 34, 42, 56, 0)
-grupos = PackedInt32Array(2, 2, 3, 0, 3, 4, 4, 0)
-ocorrencias_depois_de = PackedInt32Array(1, 4)
-cartoes = PackedStringArray("Vou ali e já volto. Não deixe ninguém entrar. Ass.: o Senhor das Trevas.", "A praia é linda. Regue a planta carnívora. Use luvas.", "Fiz amizade com um lich do camping. Ele perguntou se você aceita hora extra. Eu disse que sim.", "Esqueci de avisar: a fiscalização passa hoje. Sorria.", "Lembrei agora: a garantia da porta venceu em 1342.", "O hotel tem café da manhã até as dez. Aqui ninguém invade nada. Estranhei.", "Comprei um ímã de geladeira para você. Desconta do salário.", "Um tal de Sir Galante pediu nosso endereço. Achei simpático e passei.")
-periculosidade = PackedStringArray("Heróis com 12% mais vida.", "O segundo aviso do mural também traz risco.", "Tudo na máquina custa 50% mais.", "Os chefes ficam 20% mais rápidos.", "Os grupos entram com menos espera.", "Você começa com um coração a menos.")
+roteiro = PackedStringArray("luta", "escolha", "escolha", "luta", "escolha", "copa", "chefe")
+periculosidade = PackedStringArray("Heróis com 12% mais vida.", "Aparecem mais portas com risco.", "Tudo na máquina custa 50% mais.", "Os chefes ficam 20% mais rápidos.", "Os grupos entram com menos espera.", "Você começa com um coração a menos.")

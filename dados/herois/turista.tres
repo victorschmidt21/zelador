@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DadosHeroi" format=3]
+
+[ext_resource type="Script" path="res://jogo/herois/dados_heroi.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nome = "Turista"
+plural = "Turistas"
+vida = 20.0
+velocidade = 122.0
+raio = 16.0
+leveza = 1.25
+golpe_distancia = 46.0
+golpe_alcance = 66.0
+golpe_preparo = 0.5
+golpe_recarga = 1.3
+giro = 8.0
+custo = 1
+desde = 0

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="DadosBoneco" format=3]
+
+[ext_resource type="Script" path="res://jogo/nucleo/dados_boneco.gd" id="1"]
+[ext_resource type="Texture2D" path="res://arte/personagens/objetos.png" id="2"]
+[ext_resource type="Texture2D" path="res://arte/personagens/objetos_relevo.png" id="3"]
+
+[sub_resource type="CanvasTexture" id="t"]
+diffuse_texture = ExtResource("2")
+normal_texture = ExtResource("3")
+
+[resource]
+script = ExtResource("1")
+textura = SubResource("t")
+escala = 4.0
+partes = {
+&"armadura": [Rect2(0, 0, 330, 551), Vector2(-39.00, -100.00), Vector2(0.00, 0.00)],
+&"armario": [Rect2(334, 0, 298, 543), Vector2(-37.00, -98.00), Vector2(0.00, 0.00)],
+&"maquina": [Rect2(636, 0, 298, 531), Vector2(-37.00, -95.00), Vector2(0.00, 0.00)],
+&"coluna": [Rect2(0, 555, 302, 484), Vector2(-38.00, -81.00), Vector2(0.00, 0.00)],
+&"estante": [Rect2(306, 555, 280, 473), Vector2(-34.75, -86.75), Vector2(0.00, 0.00)],
+&"bebedouro": [Rect2(590, 555, 240, 456), Vector2(-24.75, -80.50), Vector2(0.00, 0.00)],
+&"fogao": [Rect2(0, 1043, 356, 439), Vector2(-47.50, -72.00), Vector2(0.00, 0.00)],
+&"lustre": [Rect2(360, 1043, 588, 389), Vector2(-73.25, -47.75), Vector2(0.00, 0.00)],
+&"machado": [Rect2(0, 1486, 322, 335), Vector2(-40.00, -41.50), Vector2(0.00, 0.00)],
+&"gancho": [Rect2(326, 1486, 162, 333), Vector2(-15.75, -57.75), Vector2(0.00, 0.00)],
+&"espinho_base": [Rect2(492, 1486, 326, 327), Vector2(-40.50, -40.50), Vector2(0.00, 0.00)],
+&"chapa": [Rect2(0, 1825, 326, 327), Vector2(-40.50, -40.50), Vector2(0.00, 0.00)],
+&"estante_caida": [Rect2(330, 1825, 462, 316), Vector2(-0.75, -39.50), Vector2(0.00, 0.00)],
+&"espinho": [Rect2(0, 2156, 228, 304), Vector2(-28.25, -50.00), Vector2(0.00, 0.00)],
+&"papel": [Rect2(232, 2156, 296, 282), Vector2(-36.75, -37.00), Vector2(0.00, 0.00)],
+&"chapa_quente": [Rect2(532, 2156, 262, 262), Vector2(-32.75, -32.75), Vector2(0.00, 0.00)],
+&"saco": [Rect2(0, 2464, 228, 253), Vector2(-28.25, -35.75), Vector2(0.00, 0.00)],
+&"vaso": [Rect2(232, 2464, 281, 249), Vector2(-35.00, -34.75), Vector2(0.00, 0.00)],
+&"papelada": [Rect2(517, 2464, 224, 237), Vector2(-27.75, -33.75), Vector2(0.00, 0.00)],
+&"barril": [Rect2(745, 2464, 220, 235), Vector2(-27.25, -30.25), Vector2(0.00, 0.00)],
+&"caixote": [Rect2(0, 2721, 216, 225), Vector2(-26.75, -30.75), Vector2(0.00, 0.00)],
+&"panela": [Rect2(220, 2721, 302, 193), Vector2(-23.75, -23.75), Vector2(0.00, 0.00)]
+}
+

@@ -7,7 +7,7 @@ signal conquistou(feito: DadosFeito)
 
 const ARQUIVO := "user://perfil.json"
 const RESERVA := "user://perfil.bak"
-const MARTELOS: Array[StringName] = [&"padrao", &"borracha", &"bumerangue", &"bigorna", &"gelado"]
+const MARTELOS: Array[StringName] = [&"padrao", &"borracha", &"bumerangue", &"bigorna", &"gelado", &"rodo", &"pregadora", &"desentupidor"]
 const NIVEL_MAXIMO := 6
 
 var vales := 0
@@ -125,10 +125,10 @@ func conferir() -> void:
 ## Paga os vales do turno e devolve o extrato: [texto, vales] por linha.
 func fechar_turno(venceu: bool) -> Array:
 	var run := Turno.run
-	var vencidas := Turno.invasao + int(venceu)
+	var vencidas := Turno.salas_vencidas
 	var extrato := []
 	if vencidas > 0:
-		extrato.append(["%d %s" % [vencidas, "invasão vencida" if vencidas == 1 else "invasões vencidas"], vencidas * run.vales_por_invasao])
+		extrato.append(["%d %s" % [vencidas, "sala limpa" if vencidas == 1 else "salas limpas"], vencidas * run.vales_por_sala])
 	if not Turno.chefes.is_empty():
 		extrato.append(["Chefes", Turno.chefes.size() * run.vales_por_chefe])
 	if venceu:
@@ -143,7 +143,7 @@ func fechar_turno(venceu: bool) -> Array:
 	vales += soma
 	turnos += 1
 	expulsos += Turno.expulsos
-	ultimo = {venceu = venceu, invasao = Turno.invasao, algoz = Turno.algoz, martelo = String(Turno.martelo), memorando = String(Turno.memorando)}
+	ultimo = {venceu = venceu, andar = Turno.andar, algoz = Turno.algoz, martelo = String(Turno.martelo), memorando = String(Turno.memorando)}
 	if venceu:
 		vitorias += 1
 		vitorias_com[String(Turno.martelo)] = maxi(int(vitorias_com.get(String(Turno.martelo), 0)), Turno.nivel)
