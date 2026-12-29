@@ -53,6 +53,9 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
+	# A chama não precisa de 60 desenhos por segundo no console.
+	if com_luz and Plataforma.switch and (Engine.get_process_frames() % 2 == 0 or not Plataforma.vale_desenhar(global_position)):
+		return
 	_chama.queue_redraw()
 	if _calor:
 		_calor.queue_redraw()

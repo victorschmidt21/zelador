@@ -7,8 +7,10 @@ signal mudou
 const OPCOES := "user://opcoes.cfg"
 const XBOX := {a = "A", b = "B", x = "X", y = "Y", rt = "RT", lt = "LT", start = "Menu"}
 const PLAYSTATION := {a = "Cruz", b = "Círculo", x = "Quadrado", y = "Triângulo", rt = "R2", lt = "L2", start = "Options"}
+## A posição é a do Xbox; os nomes são os que estão escritos no Joy-Con.
+const NINTENDO := {a = "A", b = "B", x = "Y", y = "X", rt = "ZR", lt = "ZL", start = "+"}
 
-var no_controle := false
+var no_controle := Plataforma.switch
 var vibracao := true
 
 var _aparelho := 0
@@ -30,7 +32,7 @@ func _input(e: InputEvent) -> void:
 
 
 func _trocar(controle: bool) -> void:
-	if controle == no_controle:
+	if controle == no_controle or Plataforma.switch:
 		return
 	no_controle = controle
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if controle else Input.MOUSE_MODE_VISIBLE
@@ -39,6 +41,8 @@ func _trocar(controle: bool) -> void:
 
 ## Nome do botão no controle em uso: a, b, x, y, rt, lt ou start.
 func botao(qual: String) -> String:
+	if Plataforma.switch:
+		return NINTENDO[qual]
 	var nome := Input.get_joy_name(_aparelho).to_lower()
 	for marca: String in ["ps3", "ps4", "ps5", "playstation", "dualshock", "dualsense", "sony"]:
 		if marca in nome:

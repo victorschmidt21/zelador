@@ -67,7 +67,7 @@ func _ready() -> void:
 			var antes := _sala.estado
 			await get_tree().physics_frame
 			if OS.has_environment("RASTRO") and _sala.estado != antes:
-				print("%6.1fs %s a%d p%d %s vida %d herois %d relogio %d" % [(Engine.get_physics_frames() - inicio) / 120.0, Sala.Estado.keys()[_sala.estado], Turno.andar, Turno.passo, Turno.sala.get("planta", ""), Turno.vida, get_tree().get_node_count_in_group(&"herois"), Time.get_ticks_msec() / 1000])
+				print("%6.1fs %s a%d p%d %s vida %d herois %d relogio %d" % [(Engine.get_physics_frames() - inicio) / float(Engine.physics_ticks_per_second), Sala.Estado.keys()[_sala.estado], Turno.andar, Turno.passo, Turno.sala.get("planta", ""), Turno.vida, get_tree().get_node_count_in_group(&"herois"), Time.get_ticks_msec() / 1000])
 			if OS.has_environment("RASTRO") and Engine.get_physics_frames() % 2400 == 0:
 				print("   ... ", _sala.zelador.global_position, _sala.zelador.direcao, " herois ", get_tree().get_nodes_in_group(&"herois").map(func(h: Heroi) -> Array: return [h.tipo, h.global_position.round(), h.vida, h.fuga]), " grupos ", (_sala.get("_grupos") as Array).size(), " portas ", get_tree().get_nodes_in_group(&"saidas").map(func(q: Saida) -> Array: return [q.global_position, q.aberta]))
 			if _sala.estado == Sala.Estado.LUTA and antes != Sala.Estado.LUTA:
@@ -86,8 +86,8 @@ func _ready() -> void:
 						_sala.venceu = true
 						break
 			if _sala.estado in [Sala.Estado.LUTA, Sala.Estado.EXPLORAR]:
-				_jogar(1.0 / 120.0)
-			if Engine.get_physics_frames() - inicio > 120 * 3600:
+				_jogar(1.0 / Engine.physics_ticks_per_second)
+			if Engine.get_physics_frames() - inicio > Engine.physics_ticks_per_second * 3600:
 				print("PRESO em ", Turno.sala, _sala.estado, _sala.zelador.global_position, get_tree().get_nodes_in_group(&"herois").map(func(h: Heroi) -> Array: return [h.tipo, h.global_position]))
 				break
 		total += Turno.tempo

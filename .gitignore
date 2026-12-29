@@ -4,3 +4,6 @@
 pronto/*.exe
 exportado/
 versoes/
+# Motor do Switch (baixado de fora, ver SWITCH.md) e a pasta gerada para o cartão
+addons/switch_exporter/
+pronto/switch/

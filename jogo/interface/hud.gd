@@ -176,7 +176,8 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _notification(o_que: int) -> void:
-	if o_que == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and _em_jogo() and sala.zelador.vida > 0:
+	# No PC chega um aviso; no Switch, com o botão HOME, só o outro.
+	if o_que in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED] and is_node_ready() and not get_tree().paused and _em_jogo() and sala.zelador.vida > 0:
 		_pausar(true)
 
 
@@ -206,7 +207,9 @@ func _ao_mudar_estado(e: Sala.Estado) -> void:
 	if e in [Sala.Estado.EXPLORAR, Sala.Estado.PREMIO] and not is_same(_sala_mostrada, Turno.sala):
 		_sala_mostrada = Turno.sala
 		_piscar_cortina()
-	if _em_jogo():
+	if Plataforma.switch:
+		pass
+	elif _em_jogo():
 		Input.set_custom_mouse_cursor(MIRA, Input.CURSOR_ARROW, Vector2(24, 24))
 	else:
 		Input.set_custom_mouse_cursor(CURSOR, Input.CURSOR_ARROW, Vector2(5, 4))
@@ -283,6 +286,10 @@ func _por_botoes(caixa: BoxContainer, acoes: Array) -> void:
 		var b := Button.new()
 		b.text = a[0]
 		b.custom_minimum_size = Vector2(280 if caixa == menu_capa else 200, 58)
+		if caixa == botoes and acoes.size() > 3:
+			# Quatro botões só cabem na folha se encolherem.
+			b.custom_minimum_size.x = 142
+			b.add_theme_font_size_override(&"font_size", 17)
 		b.pressed.connect(a[1])
 		caixa.add_child(b)
 	_liberar_botoes([caixa])
@@ -335,9 +342,19 @@ func _ver_opcoes() -> void:
 	texto.visible = false
 	ajustes.visible = true
 	_esvaziar(ajustes)
-	for linha: Array in [["Volume geral", &"geral"], ["Música", &"musica"], ["Efeitos", &"efeitos"], ["Tremor da tela", &"tremor"], ["Clarões nas pancadas", &"claroes"], ["Tela cheia (F11)", &"tela_cheia"]]:
+	var linhas: Array = [["Volume geral", &"geral"], ["Música", &"musica"], ["Efeitos", &"efeitos"], ["Tremor da tela", &"tremor"], ["Clarões nas pancadas", &"claroes"]]
+	if not Plataforma.switch:
+		linhas.append(["Tela cheia (F11)", &"tela_cheia"])
+	for linha: Array in linhas:
 		ajustes.add_child(LinhaOpcao.criar(linha[0], Opcoes.get(linha[1]), func(v: Variant) -> void: Opcoes.mudar(linha[1], v)))
 	ajustes.add_child(LinhaOpcao.criar("Vibração do controle", Entrada.vibracao, func(_v: Variant) -> void: Entrada.alternar_vibracao()))
+	if Plataforma.switch:
+		for linha: Array in [["Tela mais leve", &"tela_leve"], ["Medidor de quadros", &"medidor"]]:
+			ajustes.add_child(LinhaOpcao.criar(linha[0], Plataforma.get(linha[1]), func(v: Variant) -> void: Plataforma.mudar(linha[1], v)))
+		# Oito linhas: um pouco mais juntas, para não encostar no botão.
+		ajustes.add_theme_constant_override(&"separation", 0)
+		for l: LinhaOpcao in ajustes.get_children():
+			l.custom_minimum_size.y = 33.0
 	_liberar_botoes([ajustes, botoes])
 
 

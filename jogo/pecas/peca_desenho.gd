@@ -27,7 +27,8 @@ func _ready() -> void:
 
 
 func _process(_dt: float) -> void:
-	queue_redraw()
+	if Plataforma.vale_desenhar(global_position):
+		queue_redraw()
 
 
 func _draw() -> void:

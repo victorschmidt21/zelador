@@ -230,7 +230,7 @@ func _bater_em(x: Node2D, dir: Vector2) -> void:
 func _empurrar(dt: float) -> void:
 	investindo -= dt
 	var dir := Vector2.from_angle(_angulo)
-	if Engine.get_physics_frames() % 3 == 0:
+	if Plataforma.a_cada(0.025):
 		Efeitos.fumaca(dono.global_position + Vector2(0, 16), 1, Color("bfe9ff"), 26.0)
 	for h: Heroi in get_tree().get_nodes_in_group(&"herois"):
 		var ate := h.global_position - dono.global_position

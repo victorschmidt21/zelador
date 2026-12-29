@@ -165,7 +165,7 @@ func _physics_process(dt: float) -> void:
 		if Turno.tem(&"rodo"):
 			_atropelar()
 		if not _investida:
-			if Turno.tem(&"c_sola") and Engine.get_physics_frames() % 5 == 0:
+			if Turno.tem(&"c_sola") and Plataforma.a_cada(0.042):
 				Sala.atual.fogo.acender(global_position + Vector2(0, 10), 30.0, Turno.valor(&"c_sola", 0.0))
 			if esquivando <= 0.0:
 				Reacao.acabou_a_esquiva(self)

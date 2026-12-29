@@ -1,6 +1,8 @@
 # O Zelador
 
 - `pronto/O Zelador.exe`: o jogo pronto, sem precisar da Godot. Não vai para o GitHub, porque passa do limite de 100 MB; gere pela Godot em Projeto > Exportar.
+- `gerar-switch.bat`: gera a versão de Nintendo Switch. Leia antes o `SWITCH.md`.
+- `switch-no-pc.bat`: abre no PC a versão do Switch, para testar com um controle.
 - `jogar.bat`: abre o jogo a partir do projeto. Use este depois de mudar alguma coisa.
 - `abrir-na-godot.bat`: abre o projeto no editor. F5 roda o jogo.
 - `testar.bat`: roda os testes das regras.

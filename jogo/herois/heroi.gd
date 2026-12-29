@@ -301,7 +301,7 @@ func _physics_process(dt: float) -> void:
 		_rolar(dt)
 	elif empurrao.length() > 330.0 and Turno.tem(&"boliche"):
 		_derrubar_outros()
-	if empurrao.length() > 380.0 and Turno.tem(&"x_alcool") and Engine.get_physics_frames() % 7 == 0:
+	if empurrao.length() > 380.0 and Turno.tem(&"x_alcool") and Plataforma.a_cada(0.058):
 		Sala.atual.fogo.acender(global_position + Vector2(0, 8), 26.0, Turno.valor(&"x_alcool", 0.0))
 
 

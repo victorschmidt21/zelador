@@ -21,7 +21,7 @@ Entre os turnos fica o **quartinho do Zé**: vales compram móveis, feitos liber
 
 ## Decisões tomadas
 - Godot 4.7.2, GDScript, renderizador Compatibility, para rodar em PC simples.
-- Física a 120 quadros por segundo. A tela mostra 1200 × 700; as salas são maiores e a câmera segue o Zé.
+- Física a 120 quadros por segundo no PC e 60 no Switch: nunca conte quadros, use tempo (`Plataforma.a_cada(segundos)`). A tela mostra 1200 × 700; as salas são maiores e a câmera segue o Zé.
 - Números ficam em `dados/*.tres`, nunca soltos no código.
 - Sala, capa e interface são imagens em `arte/`. Personagens são pintados em partes (`arte/personagens/`) e animados por `Boneco`. Sons e música são arquivos em `sons/` e `musica/`.
 - Nomes em português sem acento no código; textos do jogo com acento.
@@ -51,6 +51,7 @@ Entre os turnos fica o **quartinho do Zé**: vales compram móveis, feitos liber
 - **Música em camadas sincronizadas:** calma, luta e tensão têm o mesmo tamanho; o jogo só muda o volume.
 - **Nunca mude `volume_db` de um tocador que está tocando.** Na Godot 4.7.2 isso derruba o jogo de vez em quando (reproduzido em 28/12/2026). Use o volume da camada ou pare antes.
 - Tremor e clarões têm opção para desligar. Efeito novo que pisca precisa respeitar `Opcoes.claroes`.
+- **Switch:** tudo o que muda lá passa por `Plataforma.switch`; no PC nada muda. Detalhes e motivos em `SWITCH.md`. O processador é o gargalo: cenário parado é pintado uma vez, nada se redesenha fora da tela, e plugin nativo ou C# não funcionam.
 - No máximo 9 peças (`limite_de_pecas`).
 - Martelada em peça desarmada ou estátua caída conserta. Um toque do martelo vale uma vez.
 - O jogo inteiro funciona no controle, menus e preparação incluídos. Toda ação nova precisa de botão no controle e texto para os dois (`Entrada.no_controle`, `Entrada.botao()`).
@@ -74,7 +75,7 @@ Desenho animado de contorno grosso numa masmorra escura, iluminada por tochas.
 | Pasta | Conteúdo |
 | --- | --- |
 | `dados/` | Números e textos. `run.tres`: roteiro do andar e preços; `andares/`; `plantas/` (geradas); `temas/`: turmas; `condicoes/`: riscos; `setores/`; `bonus/`: prêmios; `martelos/`: todas as armas; `ocorrencias/`; `maquina/` |
-| `jogo/nucleo/` | `Reacao` (o que os setores fazem), `Efeitos` (faíscas, tremor, congelamento), `Som`, `Musica`, `Opcoes`, `Traco` (desenho), `Boneco` (animação), `Entrada` (teclado ou controle, vibração) |
+| `jogo/nucleo/` | `Plataforma` (o que muda no Switch, medidor), `Reacao` (o que os setores fazem), `Efeitos` (faíscas, tremor, congelamento), `Som`, `Musica`, `Opcoes`, `Traco` (desenho), `Boneco` (animação), `Entrada` (teclado ou controle, vibração) |
 | `jogo/turno/` | `Turno`: estado da run, melhorias, sorteio das portas, gorjetas e jogo salvo. `Perfil`: o que fica entre os turnos |
 | `jogo/zelador/` | Jogador |
 | `jogo/armas/` | `arma.gd` é a base; `Martelo`, `Rodo` (e `Vapor`), `Pregadora` (e `Prego`), `Desentupidor` |
@@ -111,6 +112,7 @@ Desenho animado de contorno grosso numa masmorra escura, iluminada por tochas.
 - **Feito novo:** `dados/feitos/<id>.tres`, a conta em `Perfil.progresso()` e o postal em `quarto.py`.
 - **Som novo:** receita em `arte/como_foi_feita/sons.py`, arquivos em `sons/`.
 - **Gerar o `.exe`:** Projeto > Exportar > Windows, na Godot. Na primeira vez ela pede para baixar os modelos de exportação.
+- **Gerar para o Switch:** `gerar-switch.bat` (o guia é o `SWITCH.md`). `switch-no-pc.bat` abre a mesma versão no PC. Os testes rodam nos dois modos: com `ZELADOR_SWITCH=1` e `--fixed-fps 60` para o Switch.
 - **Turma, risco ou ocorrência:** crie o arquivo na pasta de `dados/`. Risco novo age com `Turno.regra(&"id", padrao)`.
 
 ## Dificuldade medida
@@ -142,6 +144,7 @@ São amostras pequenas: servem para comparar antes e depois, não como verdade.
 - [x] **5. Acabamento:** música própria, sons gravados, opções, peças pintadas e `.exe`. Montado em 28/12/2026; aprovada em 28/12/2026.
 - [ ] **6. A Ronda:** quatro andares, 21 salas desenhadas, portas, salas de compra e cura, quatro chefes com três fases, turista e alquimista, e três armas novas com 14 melhorias. Montada em 28/12/2026; jogada em 29/12/2026: gostou das armas, mas a pregadora parecia o martelo, o rodo se jogava sozinho e dava para pegar todas as melhorias.
 - [ ] **7. Builds:** setores, crachá com limite, níveis, dez combinações de setores, rodo com ritmo, pregadora refeita e seis modelos de arma. Montada em 29/12/2026; falta jogar e aprovar.
+- [ ] **Switch:** port caseiro com `bavvtm/godot-platform-switch`. Jogo adaptado em 29/12/2026; falta gerar o `.nro` e medir no console.
 
 Versões: https://github.com/victorschmidt21/zelador, direto na `main`.
 

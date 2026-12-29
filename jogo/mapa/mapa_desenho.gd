@@ -24,7 +24,12 @@ var _onde_marcas: Array = []
 var _onde_enfeites: Array = []
 
 
+## Onde entram o piso, as paredes e as manchas: direto na sala ou no forno.
+var _base: Node = self
+
+
 func montar(semente: int) -> void:
+	_base = self
 	for f in get_children():
 		remove_child(f)
 		f.queue_free()
@@ -50,12 +55,14 @@ func montar(semente: int) -> void:
 		_sombra.height = 64
 	_espalhar()
 	var t := mapa.tamanho()
+	if Plataforma.switch:
+		_base = _forno(t)
 	for y in range(0, t.y, PEDACO):
 		for x in range(0, t.x, PEDACO):
 			var n := Node2D.new()
 			var r := Rect2i(x, y, mini(PEDACO, t.x - x), mini(PEDACO, t.y - y))
 			n.draw.connect(_pintar.bind(n, r))
-			add_child(n)
+			_base.add_child(n)
 	# Manchas e capacho cruzam a emenda dos pedaços: cada um é um nó.
 	for m: Array in _onde_marcas:
 		_pousar(_marcas[m[0]], m[1], Vector2(120, 120) * m[3], m[2])
@@ -68,7 +75,30 @@ func _pousar(t: Texture2D, p: Vector2, tamanho: Vector2, giro: float) -> void:
 	s.position = p
 	s.rotation = giro
 	s.scale = tamanho / t.get_size()
-	add_child(s)
+	_base.add_child(s)
+
+
+## No Switch, a sala parada é pintada uma vez só, numa imagem, e a cada quadro
+## só a imagem é desenhada: são 400 chamadas a menos. O preço é o relevo das
+## pedras, que não reage às tochas. Continua dividida por causa das 16 luzes.
+func _forno(t: Vector2i) -> SubViewport:
+	var v := SubViewport.new()
+	v.size = t * int(Mapa.CELULA)
+	v.world_2d = World2D.new()
+	v.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(v)
+	var lado := PEDACO * Mapa.CELULA
+	for y in range(0, v.size.y, int(lado)):
+		for x in range(0, v.size.x, int(lado)):
+			var s := Sprite2D.new()
+			s.texture = v.get_texture()
+			s.centered = false
+			s.region_enabled = true
+			s.region_filter_clip_enabled = true
+			s.region_rect = Rect2(x, y, minf(lado, v.size.x - x), minf(lado, v.size.y - y))
+			s.position = Vector2(x, y)
+			add_child(s)
+	return v
 
 
 func _com_relevo(arte: StringName, nome: String) -> CanvasTexture:

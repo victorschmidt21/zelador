@@ -60,6 +60,8 @@ func _extra() -> void:
 
 func _process(dt: float) -> void:
 	boneco.mover(dt, h.passo, clampf(h.velocity.x * signf(cos(h.frente)) / 150.0, -1.0, 1.4))
+	if not Plataforma.vale_desenhar(global_position):
+		return
 	queue_redraw()
 	_avisos.queue_redraw()
 

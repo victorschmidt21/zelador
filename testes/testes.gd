@@ -81,6 +81,7 @@ func _ready() -> void:
 	await _teste("pregadora: crava de longe e a marretada enterra", _pregadora)
 	await _teste("desentupidor: gruda, arremessa e puxa", _desentupidor)
 	await _teste("modelos: liberam com chefes e cada um tem seu poder", _modelos)
+	await _teste("switch: botões, HOME, sala pintada e medidor", _switch)
 	await _teste("armas novas com todas as melhorias e peças", _armas_completas)
 	print("\n%s" % ("TUDO CERTO" if _falhas == 0 else "%d FALHA(S)" % _falhas))
 	get_tree().quit(mini(_falhas, 1))
@@ -113,6 +114,8 @@ func _mirar(p: Vector2) -> void:
 
 
 func _esperar(quadros: int) -> void:
+	# Os testes contam em passos de 1/120 s; no Switch são de 1/60.
+	quadros = ceili(quadros * Engine.physics_ticks_per_second / 120.0)
 	for i in quadros:
 		await get_tree().physics_frame
 
@@ -1065,6 +1068,9 @@ func _eixo(eixo: JoyAxis, v: float) -> void:
 
 
 func _botao(b: JoyButton, apertado: bool) -> void:
+	# "A" aqui é o botão que confirma; no Switch ele fica no outro lugar.
+	if Plataforma.switch and b <= JOY_BUTTON_B:
+		b = (JOY_BUTTON_B if b == JOY_BUTTON_A else JOY_BUTTON_A) as JoyButton
 	var e := InputEventJoypadButton.new()
 	e.button_index = b
 	e.pressed = apertado
@@ -1407,6 +1413,45 @@ func _rodo() -> bool:
 	var ok := primeiro > 0.0 and com_ritmo > primeiro * 4.5 and cheio == 3 and na_pressa < com_ritmo * 0.75 and sem_ganho and segurou <= primeiro + 1.0 and levou and r.investindo <= 0.0
 	if not ok:
 		print("  ", [primeiro, com_ritmo, cheio, na_pressa, sem_ganho, segurou, levou])
+	return ok
+
+
+## Liga o modo do Switch no meio do teste e confere o que ele muda.
+func _switch() -> bool:
+	var era := Plataforma.switch
+	var primeiro := func(acao: StringName) -> int:
+		for e in InputMap.action_get_events(acao):
+			if e is InputEventJoypadButton:
+				return (e as InputEventJoypadButton).button_index
+		return -1
+	Plataforma.switch = true
+	if not era:
+		Plataforma.call("_trocar_a_e_b")
+	# O A do Joy-Con chega como "B" do Xbox: é ele que confirma.
+	var botoes: bool = primeiro.call(&"ui_accept") == JOY_BUTTON_B and primeiro.call(&"ui_cancel") == JOY_BUTTON_A and primeiro.call(&"pegar_peca") == JOY_BUTTON_B
+	var nomes := Entrada.botao("rt") == "ZR" and Entrada.botao("y") == "X" and Entrada.botao("a") == "A"
+	_sala.novo_turno()
+	await _esperar(4)
+	var forno := _sala.mapa.find_children("*", "SubViewport", true, false).size() == 1
+	_sala.comecar_luta()
+	_sala.get_node("Hud").notification(NOTIFICATION_WM_WINDOW_FOCUS_OUT)
+	var pausou := get_tree().paused
+	get_tree().paused = false
+	Plataforma.medidor = true
+	Plataforma.call("_aplicar")
+	Plataforma.set("_tempo", 2500.0)
+	Plataforma.set("_quadros", 100)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var mediu := "qps" in FileAccess.get_file_as_string(Plataforma.MEDICAO)
+	Plataforma.medidor = false
+	Plataforma.call("_aplicar")
+	if not era:
+		Plataforma.call("_trocar_a_e_b")
+	Plataforma.switch = era
+	var ok := botoes and nomes and forno and pausou and mediu
+	if not ok:
+		print("  ", [botoes, nomes, forno, pausou, mediu])
 	return ok
 
 

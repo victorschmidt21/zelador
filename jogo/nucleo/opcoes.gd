@@ -41,7 +41,7 @@ func aplicar() -> void:
 		AudioServer.set_bus_mute(i, v == 0)
 		# Curva de potência: cada passo soa como o mesmo tanto.
 		AudioServer.set_bus_volume_db(i, linear_to_db(pow(maxf(v, 0.5) / 10.0, 1.6)))
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and not Plataforma.switch:
 		var modo := DisplayServer.WINDOW_MODE_FULLSCREEN if tela_cheia else DisplayServer.WINDOW_MODE_WINDOWED
 		var agora := DisplayServer.window_get_mode()
 		if tela_cheia != (agora == DisplayServer.WINDOW_MODE_FULLSCREEN or agora == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN):
