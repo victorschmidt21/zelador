@@ -121,7 +121,7 @@ Desenho animado de contorno grosso numa masmorra escura, iluminada por tochas.
 - **Som novo:** receita em `arte/como_foi_feita/sons.py`, arquivos em `sons/`.
 - **Gerar o `.exe`:** Projeto > Exportar > Windows, na Godot. Na primeira vez ela pede para baixar os modelos de exportação.
 - **Gerar para o Switch:** `gerar-switch.bat` (o guia é o `SWITCH.md`). `switch-no-pc.bat` abre a mesma versão no PC. Os testes rodam nos dois modos: com `ZELADOR_SWITCH=1` e `--fixed-fps 60` para o Switch.
-- **Publicar versão para o Switch:** só quando o dono pedir. Aumente a versão em `project.godot` e no preset do Switch em `export_presets.cfg`, escreva `novidades.txt` (versão na primeira linha), faça commit e push, e rode `publicar-versao.bat`.
+- **Publicar versão para o Switch:** só quando o dono pedir. Aumente a versão em `project.godot` e no preset do Switch em `export_presets.cfg`, escreva `novidades.txt` (versão na primeira linha), faça commit e push, e rode `publicar-versao.bat`. Sem ele, crie o Release `vX.Y.Z` na página do GitHub com `o-zelador.pck` e `versao.json` (sem marcar pre-release).
 - **Turma, risco ou ocorrência:** crie o arquivo na pasta de `dados/`. Risco novo age com `Turno.regra(&"id", padrao)`.
 
 ## Dificuldade medida
@@ -153,7 +153,7 @@ São amostras pequenas: servem para comparar antes e depois, não como verdade.
 - [x] **5. Acabamento:** música própria, sons gravados, opções, peças pintadas e `.exe`. Montado em 28/12/2026; aprovada em 28/12/2026.
 - [ ] **6. A Ronda:** quatro andares, 21 salas desenhadas, portas, salas de compra e cura, quatro chefes com três fases, turista e alquimista, e três armas novas com 14 melhorias. Montada em 28/12/2026; jogada em 29/12/2026: gostou das armas, mas a pregadora parecia o martelo, o rodo se jogava sozinho e dava para pegar todas as melhorias.
 - [ ] **7. Builds:** setores, crachá com limite, níveis, dez combinações de setores, rodo com ritmo, pregadora refeita e seis modelos de arma. Montada em 29/12/2026; falta jogar e aprovar.
-- [ ] **Switch:** port caseiro com `bavvtm/godot-platform-switch`. Jogo adaptado em 29/12/2026; roda no console e o combate está bom. Capa e quartinho refeitos em 29/12/2026 para ficarem fluidos; no console, a capa ficou em 60 quadros por segundo; falta medir o quartinho e as salas (a primeira ficou em 43). Atualização pelo jogo montada na versão 0.8.0: a troca de `.pck` foi provada no console em 29/12/2026; falta testar o botão lá.
+- [ ] **Switch:** port caseiro com `bavvtm/godot-platform-switch`. Jogo adaptado em 29/12/2026; roda no console e o combate está bom. Capa e quartinho refeitos em 29/12/2026 para ficarem fluidos; no console, a capa ficou em 60 quadros por segundo; falta medir o quartinho e as salas (a primeira ficou em 43). Atualização pelo jogo montada na versão 0.8.0: a troca de `.pck` foi provada no console em 29/12/2026; o botão foi usado lá no mesmo dia, da 0.8.0 para a 0.8.1, e funcionou.
 
 Versões: https://github.com/victorschmidt21/zelador, direto na `main`.
 
