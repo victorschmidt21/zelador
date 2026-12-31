@@ -1,2 +1,2 @@
-0.9.0
-Começar o turno e trocar de sala ficou muito mais rápido. Luta com fogo, faíscas e muitos heróis pesa bem menos.
+0.9.1
+Começar o turno e trocar de sala ficou muito mais rápido, e a luta pesa bem menos. A atualização pelo jogo foi consertada.

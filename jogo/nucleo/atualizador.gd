@@ -34,6 +34,7 @@ const DEFEITO := "O arquivo chegou com defeito. Nada mudou. Tente de novo."
 const OUTRO_MOTOR := "Esta versão precisa ser instalada pelo PC."
 const RESPOSTA_RUIM := "O GitHub não respondeu direito. Tente de novo daqui a pouco."
 const CARTAO := "Não deu para gravar no cartão. Nada mudou. Confira o espaço livre."
+const NAO_TROCOU := "A versão nova baixou, mas o console não deixou trocar. Nada mudou. (%s, erro %d)"
 const PASTA_RUIM := "A pasta do jogo não pode ter espaço no nome. Chame de o-zelador."
 const PRONTO := "Versão nova instalada. Feche o jogo e abra de novo."
 
@@ -235,13 +236,27 @@ func baixar() -> void:
 		return
 	# O nome já existe quando uma versão desfeita é baixada de novo.
 	_apagar(alvo)
-	if DirAccess.rename_absolute(parte, alvo) != OK:
-		_falhar(CARTAO, parte)
+	var erro := await _renomear(parte, alvo)
+	if vez != _vez:
+		return
+	if erro != OK:
+		_falhar(NAO_TROCOU % ["guardar", erro], parte)
 		return
 	if _trocar(ficha.versao):
 		_mudar(Estado.PRONTO, PRONTO)
 	else:
-		_falhar(CARTAO, alvo)
+		_falhar(NAO_TROCOU % ["apontar", 0], alvo)
+
+
+## O cartão às vezes demora a soltar um arquivo recém-fechado: tenta por meio segundo.
+func _renomear(de: String, para: String) -> int:
+	var erro := DirAccess.rename_absolute(de, para)
+	for i in 10:
+		if erro == OK:
+			break
+		await get_tree().create_timer(0.05).timeout
+		erro = DirAccess.rename_absolute(de, para)
+	return erro
 
 
 ## B, em qualquer momento antes de a troca terminar.
@@ -273,7 +288,11 @@ func _conferir(arquivo: String, vez: int) -> bool:
 		conta.update(f.get_buffer(PEDACO))
 		await get_tree().process_frame
 		if vez != _vez:
+			f.close()
 			return false
+	# Fechar à mão: depois de um await, a variável ainda segura o arquivo quando
+	# quem chamou continua, e o Switch não renomeia arquivo aberto.
+	f.close()
 	return conta.finish().hex_encode() == ficha.sha256
 
 

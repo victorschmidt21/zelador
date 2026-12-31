@@ -15,7 +15,7 @@ O progresso fica em `switch/o-zelador/data`, no cartão, separado do PC. Apagar 
 ## Atualizar pelo próprio jogo
 No Switch: **Opções > Procurar atualização**, a partir da capa. O jogo mostra versão, tamanho e novidades, baixa com o seu sim, confere e pede para fechar e abrir de novo. Não deixe o console dormir durante o download: o port não tem como impedir, e a conexão cai. Se cair, nada muda.
 
-A primeira versão com o botão (0.8.0) precisa ir por cabo ou FTP.
+**A 0.9.1 precisa ir por cabo ou FTP.** Da 0.8.0 à 0.9.0, o botão baixa mas não consegue trocar o arquivo, e nenhuma delas se conserta sozinha.
 
 **Como funciona.** O jogo não troca o arquivo em uso. A versão nova vai para `data/versoes/` e o `args.txt`, ao lado do `.nro`, passa a apontar para ela. O progresso fica em `data` e não é tocado.
 

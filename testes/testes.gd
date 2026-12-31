@@ -1780,6 +1780,12 @@ func _atualiza_troca() -> bool:
 	var ofereceu: bool = a.estado == Atualizador.Estado.NOVA and "99.0.0" in a.mensagem
 	await a.baixar()
 	var alvo := p.path_join("data/versoes/o-zelador-99.0.0.pck")
+	# O Switch não renomeia arquivo aberto. Aqui o Linux deixa, então conferimos.
+	var solto: bool = await a.call("_conferir", alvo, a.get("_vez"))
+	if OS.get_name() == "Linux":
+		var abertos := []
+		OS.execute("ls", ["-l", "/proc/%d/fd" % OS.get_process_id()], abertos)
+		solto = solto and ".pck" not in str(abertos).replace("/tmp/pk", "")
 	var args := FileAccess.get_file_as_string(p.path_join("args.txt"))
 	var trocou: bool = a.estado == Atualizador.Estado.PRONTO and FileAccess.get_file_as_bytes(alvo) == _pacote and a.call("_apontado", args) == alvo and args.ends_with("--main-pack %s\n" % alvo) and " " not in alvo
 	var limpo := not FileAccess.file_exists(alvo + ".parte") and not FileAccess.file_exists(p.path_join("args.txt.novo"))
@@ -1816,9 +1822,9 @@ func _atualiza_troca() -> bool:
 	await _esperar(6)
 	var cabo: bool = a.aviso == "" and not FileAccess.file_exists(novo) and "--main-pack" not in FileAccess.get_file_as_string(p.path_join("args.txt"))
 	_desmontar_cartao(era)
-	var ok := ofereceu and trocou and limpo and esperou and confirmou and guardou and tirou and intacto and cabo
+	var ok := solto and ofereceu and trocou and limpo and esperou and confirmou and guardou and tirou and intacto and cabo
 	if not ok:
-		print("  ", [ofereceu, trocou, limpo, esperou, confirmou, guardou, tirou, intacto, cabo])
+		print("  ", [solto, ofereceu, trocou, limpo, esperou, confirmou, guardou, tirou, intacto, cabo])
 	return ok
 
 
