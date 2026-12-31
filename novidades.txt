@@ -1,2 +1,2 @@
-0.9.1
-Começar o turno e trocar de sala ficou muito mais rápido, e a luta pesa bem menos. A atualização pelo jogo foi consertada.
+0.9.2
+Igual à 0.9.1. Serve para provar que o botão de atualizar funciona no console.

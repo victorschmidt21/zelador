@@ -126,7 +126,7 @@ Desenho animado de contorno grosso numa masmorra escura, iluminada por tochas.
 - **Som novo:** receita em `arte/como_foi_feita/sons.py`, arquivos em `sons/`.
 - **Gerar o `.exe`:** Projeto > Exportar > Windows, na Godot. Na primeira vez ela pede para baixar os modelos de exportação.
 - **Gerar para o Switch:** `gerar-switch.bat` (o guia é o `SWITCH.md`). `switch-no-pc.bat` abre a mesma versão no PC. Os testes rodam nos dois modos: com `ZELADOR_SWITCH=1` e `--fixed-fps 60` para o Switch.
-- **Publicar versão para o Switch:** só quando o dono pedir. Aumente a versão em `project.godot` e no preset do Switch em `export_presets.cfg`, escreva `novidades.txt` (versão na primeira linha), faça commit e push, e rode `publicar-versao.bat`. Sem ele, crie o Release `vX.Y.Z` na página do GitHub com `o-zelador.pck` e `versao.json` (sem marcar pre-release).
+- **Publicar versão para o Switch:** só quando o dono pedir. Aumente a versão em `project.godot` e no preset do Switch em `export_presets.cfg`, escreva `novidades.txt` (versão na primeira linha), faça commit e push, e rode `publicar-versao.bat`. O caminho do dia a dia é `publicar-pronto.bat`: publica o que o Claude deixou em `pronto/switch/publicar` (`o-zelador.pck`, `versao.json` e `commit.txt`), com a conta do dono; a sessão do Claude não pode criar Releases. Sem os dois, crie o Release `vX.Y.Z` na página do GitHub com `o-zelador.pck` e `versao.json` (sem marcar pre-release).
 - **Turma, risco ou ocorrência:** crie o arquivo na pasta de `dados/`. Risco novo age com `Turno.regra(&"id", padrao)`.
 
 ## Dificuldade medida
